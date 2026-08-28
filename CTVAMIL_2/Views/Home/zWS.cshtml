@@ -1,0 +1,316 @@
+﻿@model System.Data.DataTable
+
+@{
+    Layout = "~/Views/Shared/_LayoutWide.cshtml";
+}
+
+@section scripts
+{
+    <script>
+        $('#btnLoadRR').click(function () {
+            event.preventDefault();
+            refreshGrid('GridRequestResponse');
+        });
+
+        $('#btnLoadEX').click(function () {
+            event.preventDefault();
+            refreshGrid('GridExceptions');
+        });
+
+        $('#btnLoadIP').click(function () {
+            event.preventDefault();
+            refreshGrid('GridGlosasInProcess');
+        });
+
+
+        $('#btnLoadQ').click(function () {
+            event.preventDefault();
+            console.log('clicked');
+            var grid = $("#GridWhatever").data("kendoGrid");
+            //clear datasource
+            grid.dataSource.data([]);
+            grid.dataSource.read();
+            grid.refresh();
+        });
+
+        function getQ() {
+            var _q = ($('#txtQ').val() == '') ? "SELECT ERROR = 'Please input a valid query.(62)'" : $('#txtQ').val();
+            return { q: _q };
+        }
+
+        function refreshGrid(e) {
+            var grid = $("#" + e).data("kendoGrid");
+            grid.dataSource.read();
+            grid.refresh();
+        }
+
+        $('#btnUnhideRR').click(function () {
+            event.preventDefault();
+            var grid = $("#GridRequestResponse").data("kendoGrid");
+            grid.showColumn("TokenEndpoint");
+        });
+
+        $("#btnExpRR").click(function (e) {
+            e.preventDefault();
+            $('#hdnExportName').val('Export_RequestResponse');
+            var grid = $("#GridRequestResponse").data("kendoGrid");
+            grid.saveAsExcel();
+        });
+
+        $("#btnExpEX").click(function (e) {
+            e.preventDefault();
+            $('#hdnExportName').val('Export_Exceptions');
+            var grid = $("#GridExceptions").data("kendoGrid");
+            grid.saveAsExcel();
+        });
+
+        $("#btnExpIP").click(function (e) {
+            e.preventDefault();
+            $('#hdnExportName').val('Export_GlosasInProcess');
+            var grid = $("#GridGlosasInProcess").data("kendoGrid");
+            grid.saveAsExcel();
+        });
+
+        $("#btnExpQ").click(function (e) {
+            e.preventDefault();
+            $('#hdnExportName').val('Export_zWS_Query');
+            var grid = $("#GridWhatever").data("kendoGrid");
+            grid.saveAsExcel();
+        });
+
+        function onExcelExport(e) {
+            var d = new Date();
+            e.workbook.fileName = $('#hdnExportName').val() + "_" + d.toISOString() + ".xlsx";
+        }
+
+    </script>
+}
+@using (@Html.BeginForm())
+{
+    <input type="hidden" id="hdnExportName" />
+    <link href="~/Content/kendo/2018.3.911/kendo.bootstrap-v4.min.css" rel="stylesheet" />
+    <style>
+        .k-grid tbody tr td {
+            vertical-align: top
+        }
+        #txtQ{font-size:13px;}
+    </style>
+    <br />
+    <br />
+    <div class="row">
+        <div class="col-md-12">
+
+            <h2>WS</h2>
+
+            <div>
+
+                @(Html.Kendo().TabStrip()
+            .Name("tabWS")
+            .Animation(animation =>
+            animation.Open(effect =>
+            effect.Fade(FadeDirection.In)))
+            .Items(tabWS =>
+            {
+            tabWS.Add().Text("Request-Response Table")
+                    .Selected(true)
+                    .Content(@<text>
+
+                <button id="btnLoadRR" class="btn btn-outline-primary btn-xs">Load grid</button>
+                <button id="btnExpRR" class="btn btn-outline-primary btn-xs">Export Results</button>
+                <button id="btnUnhideRR" class="btn btn-outline-primary btn-xs">Show all columns</button>
+                <br />
+
+                @(Html.Kendo().Grid<CTVAMIL_2.Models.uspGetAmilWSRequestResponse_Result>()
+                    .Name("GridRequestResponse")
+                    .AutoBind(false)
+                    .AllowCopy(true)
+                    .Filterable(filtering => filtering.Enabled(true))
+                    .Sortable()
+                    .Events(events => events
+                        .ExcelExport("onExcelExport")
+                    )
+                    .Excel(excel => excel
+                            .AllPages(true)
+                    )
+                    .DataSource(dataSource => dataSource
+                        .Ajax()
+                        .PageSize(15)
+                        .Read(read => read
+                            .Action("GetWSRequestResponse", "Home")
+                        )
+                    )
+                    .Columns(columns =>
+                    {
+                        columns.Bound(r => r.RequestResponseID).Title("RequestResponseID").Width(30).HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:center; ", @title = "RequestResponseID" }).Filterable(false);
+                        columns.Bound(r => r.TokenEndpoint).Title("TokenEndpoint").Hidden(true).Width(60).HtmlAttributes(new { style = "text-align: left;" }).HeaderHtmlAttributes(new { @title = "TokenEndpoint" }).Filterable(true);
+                        columns.Bound(r => r.GlosasEndpoint).Title("GlosasEndpoint").Hidden(true).Width(60).HtmlAttributes(new { style = "text-align: left;" }).HeaderHtmlAttributes(new { @title = "GlosasEndpoint" }).Filterable(true);
+                        columns.Bound(r => r.RequestToken).Title("RequestToken").Hidden(true).Width(60).HtmlAttributes(new { style = "text-align: left;" }).HeaderHtmlAttributes(new { @title = "RequestToken" }).Filterable(true);
+                        columns.Bound(r => r.RequestJSON).Title("RequestJSON").Width(1700).HtmlAttributes(new { style = "text-align: left;" }).HeaderHtmlAttributes(new { @title = "RequestJSON" }).Filterable(true);
+                        columns.Bound(r => r.RequestBody).Title("RequestBody").Hidden(true).HtmlAttributes(new { style = "text-align: left;" }).HeaderHtmlAttributes(new { @title = "RequestBody" }).Filterable(true);
+                        columns.Bound(r => r.RequestDateTime).Title("RequestDateTime").Width(200).HtmlAttributes(new { style = "text-align: left;" }).HeaderHtmlAttributes(new { @title = "RequestDateTime" }).Filterable(true);
+                        columns.Bound(r => r.RequestGUID).Title("RequestGUID").Width(100).HtmlAttributes(new { style = "text-align: left;" }).HeaderHtmlAttributes(new { @title = "RequestGUID" }).Filterable(true);
+                        columns.Bound(r => r.ResponseStatusCode).Title("ResponseStatusCode").Width(100).HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @title = "ResponseStatusCode" }).Filterable(true);
+                        columns.Bound(r => r.ResponseBody).Title("ResponseBody").Width(1700).HtmlAttributes(new { style = "text-align: left;" }).HeaderHtmlAttributes(new { @title = "ResponseBody" }).Filterable(true);
+                        columns.Bound(r => r.ResponseMessage).Title("ResponseMessage").Width(600).HtmlAttributes(new { style = "text-align: left;" }).HeaderHtmlAttributes(new { @title = "ResponseMessage" }).Filterable(true);
+                        columns.Bound(r => r.ResponseDateTime).Title("ResponseDateTime").Width(200).HtmlAttributes(new { style = "text-align: left;" }).HeaderHtmlAttributes(new { @title = "ResponseDateTime" }).Filterable(true);
+                    }
+                    )
+                    .Resizable(resize => resize.Columns(true))
+                    .Selectable(selectable => selectable
+                        .Mode(GridSelectionMode.Multiple))
+                    .Groupable().Scrollable(s => s.Height("600px"))
+                    .Pageable(x => x.PageSizes(new List<object> { 15, 50, 100, "all" }).Refresh(true))
+                )
+
+
+                    </text>);
+
+            tabWS.Add().Text("Exceptions Table")
+                          .Content(@<text>
+
+                <button id="btnLoadEX" class="btn btn-outline-primary btn-xs">Load grid</button>
+                <button id="btnExpEX" class="btn btn-outline-primary btn-xs">Export Results</button>
+                <br />
+
+                @(Html.Kendo().Grid<CTVAMIL_2.Models.uspGetAmilWSExceptions_Result>()
+                    .Name("GridExceptions")
+                    .AutoBind(false)
+                    .AllowCopy(true)
+                    .Filterable(filtering => filtering.Enabled(true))
+                    .Sortable()
+                    .Events(events => events
+                        .ExcelExport("onExcelExport")
+                    )
+                    .Excel(excel => excel
+                            .AllPages(true)
+                    )
+                    .DataSource(dataSource => dataSource
+                        .Ajax()
+                        .PageSize(15)
+                        .Read(read => read
+                            .Action("GetWSExceptions", "Home")
+                        )
+                    )
+                    .Columns(columns =>
+                        {
+                        }
+                    )
+                    .Scrollable(s => s.Height("400px"))
+                    .Selectable(selectable => selectable
+                        .Mode(GridSelectionMode.Multiple))
+                    .Resizable(resize => resize.Columns(true))
+                    .Pageable(x => x.PageSizes(new List<object> { 15, 50, 100, "all" }).Refresh(true))
+                )
+
+ </text>);
+
+            tabWS.Add().Text("Glosas In Process Table")
+                          .Content(@<text>
+                <button id="btnLoadIP" class="btn btn-outline-primary btn-xs">Load grid</button>
+                <button id="btnExpIP" class="btn btn-outline-primary btn-xs">Export Results</button>
+                <br />
+
+                @(Html.Kendo().Grid<CTVAMIL_2.Models.uspGetAmilWSGlosasInProcess_Result>()
+                    .Name("GridGlosasInProcess")
+                    .AutoBind(false)
+                    .AllowCopy(true)
+                    .Filterable(filtering => filtering.Enabled(true))
+                    .Sortable()
+                    .Events(events => events
+                        .ExcelExport("onExcelExport")
+                    )
+                    .Excel(excel => excel
+                            .AllPages(true)
+                    )
+                    .DataSource(dataSource => dataSource
+                        .Ajax()
+                        .PageSize(15)
+                        .Read(read => read
+                            .Action("GetWSGlosasInProcess", "Home")
+                        )
+                    )
+                    .Columns(columns =>
+                        {
+                        }
+                    )
+                    .Scrollable(s => s.Height("400px"))
+                    .Selectable(selectable => selectable
+                        .Mode(GridSelectionMode.Multiple))
+                    .Resizable(resize => resize.Columns(true))
+                    .Pageable(x => x.PageSizes(new List<object> { 15, 50, 100, "all" }).Refresh(true))
+                )
+
+
+
+
+ </text>);
+            tabWS.Add().Text("Q")
+                .Enabled(true)
+                .Content(@<text>
+                <textarea id="txtQ" style="width:750px; height:150px;"></textarea>
+                <button id="btnLoadQ" class="btn btn-outline-primary btn-xs">Run Q</button>
+                <button id="btnExpQ" class="btn btn-outline-primary btn-xs">Export Results</button>
+                <br />
+
+
+
+@(Html.Kendo().Grid<dynamic>()
+    .Name("GridWhatever")
+    .AutoBind(false)
+    .Columns(columns =>
+    {
+        //foreach (System.Data.DataColumn column in Model.Columns)
+        //{
+        //    //var c = columns.Bound(column.ColumnName);
+        //}
+
+    })
+    .Pageable(pageable =>
+    {
+        pageable.Refresh(true);
+        pageable.PageSizes(new List<object> { 5, 10, 25, 50, 100, "all" });
+    })
+    .Sortable()
+    .Resizable(resize => resize.Columns(true))
+    .Filterable()
+    .Groupable()
+    .Scrollable()
+    .Events(events => events
+    .ExcelExport("onExcelExport")
+    )
+    .Excel(excel => excel
+            .AllPages(true)
+    )
+    .DataSource(dataSource => dataSource
+        .Ajax()
+        .Model(model =>
+        {
+            //var id = Model.PrimaryKey[0].ColumnName;
+            //model.Id(id);
+            //foreach (System.Data.DataColumn column in Model.Columns)
+            //{
+            //    var field = model.Field(column.ColumnName, column.DataType);
+            //    //if (column.ColumnName == id)
+            //    //{
+            //    //    field.Editable(false);
+            //    //}
+
+            //}
+        })
+        .Read(read => read.Action("ReadWhatever", "Home").Data("getQ"))
+        .ServerOperation(false)
+    )
+)
+
+
+
+ </text>);
+                })
+                    )
+            </div>
+
+        </div>
+
+    </div>
+
+}

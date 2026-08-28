@@ -1,0 +1,1287 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+@section scripts
+{
+    <script>
+        // ---------------------- Index KPI ----------------------
+        var _culture;
+        var _threshold;
+        var kpiUserID;
+        var _ClaimHeaderID;
+        var _loaded = 0;
+
+        $(document).ready(function () {
+            _culture = $('#hdnCulture').val();
+            _threshold = $('#hdnThreshold').val();
+            kpiUserID = $('#hdnUserID').val() != null ? $('#hdnUserID').val() : 0;
+            _ClaimHeaderID = $('#hdnClaimHeaderID').val();
+
+
+            var kpiCardsTeamResponse;
+            var kpiDonutRuleClaimsTeamResponse;
+            var kpiDonutRuleDollarsTeamResponse;
+            var kpiDonutStatusClaimsTeamResponse;
+            var kpiDonutStatusDollarsTeamResponse;
+            var kpiDonutExpDateClaimsTeamResponse;
+            var kpiDonutExpDateDollarsTeamResponse;
+
+            var kpiCardsUserResponse;
+            var kpiDonutRuleClaimsUserResponse;
+            var kpiDonutRuleDollarsUserResponse;
+            var kpiDonutStatusClaimsUserResponse;
+            var kpiDonutStatusDollarsUserResponse;
+            var kpiDonutExpDateClaimsUserResponse;
+            var kpiDonutExpDateDollarsUserResponse;
+
+            _loaded = _loaded + 7;
+            $('.progress-bar').css('width', _loaded + '%').html(_loaded + '%').attr('aria-valuenow', _loaded);
+
+            //donut charts
+
+            kpiCardsTeam();
+            kpiDonutRuleClaimsTeam();
+            kpiDonutRuleDollarsTeam();
+            kpiDonutStatusClaimsTeam();
+            kpiDonutStatusDollarsTeam();
+            kpiDonutExpDateClaimsTeam();
+            kpiDonutExpDateDollarsTeam();
+
+            kpiCardsUser();
+            kpiDonutRuleClaimsUser();
+            kpiDonutRuleDollarsUser();
+            kpiDonutStatusClaimsUser();
+            kpiDonutStatusDollarsUser();
+            kpiDonutExpDateClaimsUser();
+            kpiDonutExpDateDollarsUser();
+
+            startCheckingAjax();
+
+        });
+
+        $('.loading').show();
+        $('.loading-overlay').show();
+
+        function kpiCardsTeam() {
+            //kpi-cards-team
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("IndexKpiCardsDatapoints", "Home")',
+                cache: false,
+                data: '{ "userid": ' + kpiUserID + ' }',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    $('#kpi-label-total-claims').html(response[0].TotalActiveClaimsFMT);
+                    $('#kpi-label-total-dollars').html(response[0].DollarsTotalActiveClaimsFMT);
+                    $('#kpi-total-claims-assigned').html(response[0].TotalActiveAssignedFMT);
+                    $('#kpi-total-claims-unassigned').html(response[0].TotalActiveUnassignedFMT);
+                    $('#kpi-total-dollars-assigned').html(response[0].DollarsTotalActiveAssignedClaimsFMT);
+                    $('#kpi-total-dollars-unassigned').html(response[0].DollarsTotalActiveUnassignedClaimsFMT);
+                    //$('#kpi-label-my-claims').html(response[0].ActiveAssignedToUserFMT);
+                    //$('#kpi-label-my-dollars').html(response[0].DollarsActiveClaimsAssignedToUserFMT);
+                    _loaded = _loaded + 7;
+                    $('.progress-bar').css('width', _loaded + '%').html(_loaded + '%').attr('aria-valuenow', _loaded);
+                },
+            });
+        }
+
+        function kpiDonutRuleClaimsTeam() {
+            //team-claims-rule
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("IndexKpiClaimCountByRuleByUser", "Home")',
+                cache: false,
+                data: '{ "userid": ' + kpiUserID + ', "team": true }',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    loadTeamClaimsRuleChart(response);
+                },
+            });
+        }
+
+        function loadTeamClaimsRuleChart(jsondata) {
+            var data = {};
+            var rules = [];
+            jsondata.forEach(function (e) {
+                rules.push(e.Abbreviation);
+                data[e.Abbreviation] = e.ClaimCount;
+            })
+            var chart = c3.generate({
+                bindto: '#kpi-donut-chart-claims-team-rule',
+                data: {
+                    json: [data],
+                    keys: {
+                        value: rules,
+                    },
+                    type: 'donut'
+                },
+                donut: {
+                    label: {
+                        format: function (value, ratio, id) {
+                            return formatToLocale(value, _culture);
+                        }
+                    },
+                    title: "..."
+                },
+                tooltip: {
+                    format: {
+                        name: function (name) { return name; },
+                        value: function (value) { return formatToLocale(value, _culture) + " @Resources.Context.claims"; }
+                    }
+                },
+            });
+            _loaded = _loaded + 7;
+            $('.progress-bar').css('width', _loaded + '%').html(_loaded + '%').attr('aria-valuenow', _loaded);
+        }
+
+        function kpiDonutRuleDollarsTeam() {
+            //team-dollars-rule
+            var tdrUserid = '"userid": ' + kpiUserID + ', ';
+            var tdrFormatted = '"formatted": "false", "team": true ';
+
+            var tdrDataString = tdrUserid + tdrFormatted;
+
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("IndexKpiClaimDollarsByRule", "Home")',
+                cache: false,
+                data: '{ ' + tdrDataString + ' }',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    loadTeamDollarsRuleChart(response);
+                },
+            });
+        }
+
+        function loadTeamDollarsRuleChart(jsondata) {
+            var data = {};
+            var rules = [];
+            jsondata.forEach(function (e) {
+                rules.push(e.Abbreviation);
+                data[e.Abbreviation] = e.DollarAmount;
+            })
+            var chart = c3.generate({
+                bindto: '#kpi-donut-chart-dollars-team-rule',
+                data: {
+                    json: [data],
+                    keys: {
+                        value: rules,
+                    },
+                    type: 'donut'
+                },
+                donut: {
+                    label: {
+                        format: function (value, ratio, id) {
+                            return formatCurrencyAbbreviation(value);
+                        }
+                    },
+                    title: ""
+                },
+                tooltip: {
+                    format: {
+                        name: function (name) { return name; },
+                        value: function (value) { return formatCurrencyToLocale(value, _culture); }
+                    }
+                },
+            });
+            _loaded = _loaded + 7;
+            $('.progress-bar').css('width', _loaded + '%').html(_loaded + '%').attr('aria-valuenow', _loaded);
+        }
+
+
+        function kpiDonutStatusClaimsTeam() {
+            //team-claims-status
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("IndexKpiClaimCountByStatusByUser", "Home")',
+                cache: false,
+                data: '{ "userid": ' + kpiUserID + ', "team": true }',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    loadTeamClaimsStatusChart(response);
+                },
+            });
+        }
+
+        function loadTeamClaimsStatusChart(jsondata) {
+            var data = {};
+            var statuses = [];
+            jsondata.forEach(function (e) {
+                statuses.push(e.Status);
+                data[e.Status] = e.ClaimCount;
+            })
+            var chart = c3.generate({
+                bindto: '#kpi-donut-chart-claims-team-status',
+                data: {
+                    json: [data],
+                    keys: {
+                        value: statuses,
+                    },
+                    type: 'donut'
+                },
+                donut: {
+                    label: {
+                        format: function (value, ratio, id) {
+                            return formatToLocale(value, _culture);
+                        }
+                    },
+                    title: ""
+                },
+                tooltip: {
+                    format: {
+                        name: function (name) { return name; },
+                        value: function (value) { return formatToLocale(value, _culture) + " @Resources.Context.claims"; }
+                    }
+                },
+            });
+            _loaded = _loaded + 7;
+            $('.progress-bar').css('width', _loaded + '%').html(_loaded + '%').attr('aria-valuenow', _loaded);
+        }
+
+        function kpiDonutStatusDollarsTeam() {
+            //team-dollars-status
+            var tdsUserid = '"userid": ' + kpiUserID + ', ';
+            var tdsFormatted = '"formatted": "false", "team": true ';
+            var tdsDataString = tdsUserid + tdsFormatted;
+
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("IndexKpiClaimDollarsByStatus", "Home")',
+                cache: false,
+                data: '{ ' + tdsDataString + ' }',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    loadTeamDollarsStatusChart(response);
+                },
+            });
+        }
+
+        function loadTeamDollarsStatusChart(jsondata) {
+            var data = {};
+            var statuses = [];
+            jsondata.forEach(function (e) {
+                statuses.push(e.Status);
+                data[e.Status] = e.DollarAmount;
+            })
+            var chart = c3.generate({
+                bindto: '#kdcdts',
+                data: {
+                    json: [data],
+                    keys: {
+                        value: statuses,
+                    },
+                    type: 'donut'
+                },
+                donut: {
+                    label: {
+                        format: function (value, ratio, id) {
+                            return formatCurrencyAbbreviation(value);
+                        }
+                    },
+                    title: ""
+                },
+                tooltip: {
+                    format: {
+                        name: function (name) { return name; },
+                        value: function (value) { return formatCurrencyToLocale(value, _culture); }
+                    }
+                },
+            });
+            _loaded = _loaded + 7;
+            $('.progress-bar').css('width', _loaded + '%').html(_loaded + '%').attr('aria-valuenow', _loaded);
+        }
+
+
+        function kpiDonutExpDateClaimsTeam() {
+            //team-claims-expdate
+            var _thresholdDays, _thresholdDate, _greenOutsideThreshold, _yellowInsideThreshold, _orangeDueToday, _redPastDue;
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("IndexKpiClaimCountByDueDateByUser", "Home")',
+                cache: false,
+                data: '{ "userid": ' + kpiUserID + ', "team": true }',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    _thresholdDays = response[0].ThresholdDays;
+                    _thresholdDate = response[0].ThresholdDate;
+                    _greenOutsideThreshold = response[0].Green_Outside_Threshold;
+                    _yellowInsideThreshold = response[0].Yellow_Inside_Threshold;
+                    _orangeDueToday = response[0].Orange_Due_Today;
+                    _redPastDue = response[0].Red_Past_Due;
+                    loadTeamClaimsExpDateChart(_thresholdDays, _thresholdDate, _greenOutsideThreshold, _yellowInsideThreshold, _orangeDueToday, _redPastDue);
+                },
+            });
+        }
+
+        function loadTeamClaimsExpDateChart(thresholdDays, thresholdDate, greenOutsideThreshold, yellowInsideThreshold, orangeDueToday, redPastDue) {
+            var donutchart2 = c3.generate({
+                bindto: '#kpi-donut-chart-claims-team-expdate',
+                data: {
+                    columns: [
+                        ['@Resources.Context.KPI_DueMoreThan ' + thresholdDays + ' @Resources.Context.KPI_DaysFromNow.', 'Green', greenOutsideThreshold],
+                        ['@Resources.Context.KPI_DueWithin ' + thresholdDays + ' @Resources.Context.KPI_days.', 'Yellow', yellowInsideThreshold],
+                        ['@Resources.Context.KPI_DueToday', 'Orange', orangeDueToday],
+                        ['@Resources.Context.KPI_PastDue', 'Red', redPastDue],
+                    ],
+                    type: 'donut',
+                    //onclick: function (d, i) { console.log ("onclick", d, i); }//,
+                    //onmouseover: function (d, i) { console.log("onmouseover", d, i); },
+                    //onmouseout: function (d, i) { console.log("onmouseout", d, i); }
+                },
+                color: {
+                    pattern: ['#2ca02c', '#e6e600', '#ff7f0e', '#d62728']
+                },
+                donut: {
+                    label: {
+                        format: function (value, ratio, id) {
+                            return value;
+                        }
+                    },
+                    title: ""
+                },
+                tooltip: {
+                    format: {
+                        //title: function (id) { return id; },
+                        name: function (name) { return name; },
+                        value: function (value) { return value; }
+                    }
+                }
+            });
+            _loaded = _loaded + 7;
+            $('.progress-bar').css('width', _loaded + '%').html(_loaded + '%').attr('aria-valuenow', _loaded);
+        }
+
+        function kpiDonutExpDateDollarsTeam() {
+            //team-dollars-expdate
+            var _thresholdDays, _thresholdDate, _greenOutsideThreshold, _yellowInsideThreshold, _orangeDueToday, _redPastDue;
+            var tdddUserid = '"userid": ' + kpiUserID + ', ';
+            var tdddFormatted = '"formatted": "false", "team": true ';
+            var tdddDataString = tdddUserid + tdddFormatted;
+
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("IndexKpiClaimDollarsByDueDate", "Home")',
+                cache: false,
+                data: '{ ' + tdddDataString + ' }',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    _thresholdDays = response[0].ThresholdDays;
+                    _thresholdDate = response[0].ThresholdDate;
+                    _greenOutsideThreshold = response[0].Green_Outside_Threshold;
+                    _yellowInsideThreshold = response[0].Yellow_Inside_Threshold;
+                    _orangeDueToday = response[0].Orange_Due_Today;
+                    _redPastDue = response[0].Red_Past_Due;
+                    loadTeamDollarsExpDateChart(_thresholdDays, _thresholdDate, _greenOutsideThreshold, _yellowInsideThreshold, _orangeDueToday, _redPastDue);
+                },
+            });
+        }
+
+        function loadTeamDollarsExpDateChart(thresholdDays, thresholdDate, greenOutsideThreshold, yellowInsideThreshold, orangeDueToday, redPastDue) {
+            var donutchart2 = c3.generate({
+                bindto: '#kpi-donut-chart-dollars-team-expdate',
+                data: {
+                    columns: [
+                        ['@Resources.Context.KPI_DueMoreThan ' + thresholdDays + ' @Resources.Context.KPI_DaysFromNow.', 'Green', greenOutsideThreshold],
+                        ['@Resources.Context.KPI_DueWithin ' + thresholdDays + ' @Resources.Context.KPI_days.', 'Yellow', yellowInsideThreshold],
+                        ['@Resources.Context.KPI_DueToday', 'Orange', orangeDueToday],
+                        ['@Resources.Context.KPI_PastDue', 'Red', redPastDue],
+                    ],
+                    type: 'donut',
+                    //onclick: function (d, i) { console.log("onclick", d, i); }//,
+                    //onmouseover: function (d, i) { console.log("onmouseover", d, i); },
+                    //onmouseout: function (d, i) { console.log("onmouseout", d, i); }
+                },
+                color: {
+                    pattern: ['#2ca02c', '#e6e600', '#ff7f0e', '#d62728']
+                },
+                donut: {
+                    label: {
+                        format: function (value, ratio, id) {
+                            return formatCurrencyAbbreviation(value);
+                        }
+                    },
+                    title: ""
+                },
+                tooltip: {
+                    format: {
+                        //title: function (id) { return id; },
+                        name: function (name) { return name; },
+                        value: function (value) { return formatCurrencyAbbreviation(value); }
+                    }
+                }
+            });
+            _loaded = _loaded + 7;
+            $('.progress-bar').css('width', _loaded + '%').html(_loaded + '%').attr('aria-valuenow', _loaded);
+        }
+
+        function kpiCardsUser() {
+            //kpi-cards-user
+
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("IndexKpiCardsDatapoints", "Home")',
+                cache: false,
+                data: '{ "userid": ' + kpiUserID + ' }',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    $('#kpi-label-my-claims').html(response[0].ActiveAssignedToUserFMT);
+                    $('#kpi-label-my-dollars').html(response[0].DollarsActiveClaimsAssignedToUserFMT);
+                    //$('#kpi-total-claims-assigned').html(response[0].TotalActiveAssignedFMT);
+                    //$('#kpi-total-claims-unassigned').html(response[0].TotalActiveUnassignedFMT);
+                    //$('#kpi-total-dollars-assigned').html(response[0].DollarsTotalActiveAssignedClaimsFMT);
+                    //$('#kpi-total-dollars-unassigned').html(response[0].DollarsTotalActiveUnassignedClaimsFMT);
+                },
+            });
+        }
+
+        function kpiDonutRuleClaimsUser() {
+            //user-claims-rule
+            //kpi-donut-chart-claims-user-rule
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("IndexKpiClaimCountByRuleByUser", "Home")',
+                cache: false,
+                data: '{ "userid": ' + kpiUserID + ', "team": false }',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    loadUserClaimsRuleChart(response);
+                },
+            });
+        }
+
+        function loadUserClaimsRuleChart(jsondata) {
+            var data = {};
+            var rules = [];
+            jsondata.forEach(function (e) {
+                rules.push(e.Abbreviation);
+                data[e.Abbreviation] = e.ClaimCount;
+            })
+            var chart = c3.generate({
+                bindto: '#kpi-donut-chart-claims-user-rule',
+                data: {
+                    json: [data],
+                    keys: {
+                        value: rules,
+                    },
+                    type: 'donut'
+                },
+                donut: {
+                    label: {
+                        format: function (value, ratio, id) {
+                            return formatToLocale(value, _culture);
+                        }
+                    },
+                    title: ""
+                },
+                tooltip: {
+                    format: {
+                        name: function (name) { return name; },
+                        value: function (value) { return formatToLocale(value, _culture) + " @Resources.Context.claims"; }
+                    }
+                },
+            });
+            _loaded = _loaded + 7;
+            $('.progress-bar').css('width', _loaded + '%').html(_loaded + '%').attr('aria-valuenow', _loaded);
+        }
+
+        function kpiDonutRuleDollarsUser() {
+            //user-dollars-status
+            //kpi-donut-chart-dollars-user-rule
+            var udrUserid = '"userid": ' + kpiUserID + ', ';
+            var udrFormatted = '"formatted": "false", "team": false ';
+            var udrDataString = udrUserid + udrFormatted;
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("IndexKpiClaimDollarsByRule", "Home")',
+                cache: false,
+                data: '{ ' + udrDataString + ' }',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    loadUserDollarsRuleChart(response);
+                },
+            });
+        }
+
+        function loadUserDollarsRuleChart(jsondata) {
+            var data = {};
+            var rules = [];
+            jsondata.forEach(function (e) {
+                rules.push(e.Abbreviation);
+                data[e.Abbreviation] = e.DollarAmount;
+            })
+            var chart = c3.generate({
+                bindto: '#kpi-donut-chart-dollars-user-rule',
+                data: {
+                    json: [data],
+                    keys: {
+                        value: rules,
+                    },
+                    type: 'donut'
+                },
+                donut: {
+                    label: {
+                        format: function (value, ratio, id) {
+                            //return value;
+                            return formatCurrencyAbbreviation(value);
+                            //return "$" + roundIt((value / 1000), 1) + "k";
+                        }
+                    },
+                    title: ""
+                },
+                tooltip: {
+                    format: {
+                        name: function (name) { return name; },
+                        //value: function (value) { return formatCurrencyAbbreviation(value) + ' dollars'; }
+                        value: function (value) { return formatCurrencyToLocale(value, _culture); }
+                        //value: function (value) { return '$' + formatToLocale(value, 'en-US') + '.00'; }
+                        //value: function (value) { return d3.format('$')(value); }
+                    }
+                },
+            });
+            _loaded = _loaded + 7;
+            $('.progress-bar').css('width', _loaded + '%').html(_loaded + '%').attr('aria-valuenow', _loaded);
+        }
+
+        function kpiDonutStatusClaimsUser() {
+            //user-claims-rule
+            //kpi-donut-chart-claims-user-status
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("IndexKpiClaimCountByStatusByUser", "Home")',
+                cache: false,
+                data: '{ "userid": ' + kpiUserID + ', "team": false }',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    loadUserClaimsStatusChart(response);
+                },
+            });
+        }
+
+        function loadUserClaimsStatusChart(jsondata) {
+            var data = {};
+            var statuses = [];
+            jsondata.forEach(function (e) {
+                statuses.push(e.Status);
+                data[e.Status] = e.ClaimCount;
+            })
+            var chart = c3.generate({
+                bindto: '#kpi-donut-chart-claims-user-status',
+                data: {
+                    json: [data],
+                    keys: {
+                        value: statuses,
+                    },
+                    type: 'donut'
+                },
+                donut: {
+                    label: {
+                        format: function (value, ratio, id) {
+                            return formatToLocale(value, _culture);
+                        }
+                    },
+                    title: ""
+                },
+                tooltip: {
+                    format: {
+                        name: function (name) { return name; },
+                        value: function (value) { return formatToLocale(value, _culture) + " @Resources.Context.claims"; }
+                    }
+                },
+            });
+            //kpiDonutStatusClaimsUserResponse = 'finished';
+            _loaded = _loaded + 7;
+            $('.progress-bar').css('width', _loaded + '%').html(_loaded + '%').attr('aria-valuenow', _loaded);
+        }
+
+
+
+
+        function kpiDonutStatusDollarsUser() {
+            //user-dollars-status
+            //kpi-donut-chart-dollars-user-status
+            var udsUserid = '"userid": ' + kpiUserID + ', ';
+            var udsFormatted = '"formatted": "false", "team": false ';
+            var udsDataString = udsUserid + udsFormatted;
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("IndexKpiClaimDollarsByStatus", "Home")',
+                cache: false,
+                data: '{ ' + udsDataString + ' }',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    loadUserDollarsStatusChart(response);
+                },
+            });
+        }
+
+        function loadUserDollarsStatusChart(jsondata) {
+            var data = {};
+            var statuses = [];
+            jsondata.forEach(function (e) {
+                statuses.push(e.Status);
+                data[e.Status] = e.DollarAmount;
+            })
+            var chart = c3.generate({
+                bindto: '#kpi-donut-chart-dollars-user-status',
+                data: {
+                    json: [data],
+                    keys: {
+                        value: statuses,
+                    },
+                    type: 'donut'
+                },
+                donut: {
+                    label: {
+                        format: function (value, ratio, id) {
+                            return formatCurrencyAbbreviation(value);
+                        }
+                    },
+                    title: ""
+                },
+                tooltip: {
+                    format: {
+                        name: function (name) { return name; },
+                        value: function (value) { return formatCurrencyToLocale(value, _culture); }
+                    }
+                },
+            });
+            //kpiDonutStatusDollarsUserResponse = 'finished';
+            _loaded = _loaded + 7;
+            $('.progress-bar').css('width', _loaded + '%').html(_loaded + '%').attr('aria-valuenow', _loaded);
+        }
+
+
+        function kpiDonutExpDateClaimsUser() {
+            //user-claims-expdate
+            //kpi-donut-chart-claims-user-expdate
+            var _thresholdDays, _thresholdDate, _greenOutsideThreshold, _yellowInsideThreshold, _orangeDueToday, _redPastDue;
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("IndexKpiClaimCountByDueDateByUser", "Home")',
+                cache: false,
+                data: '{ "userid": ' + kpiUserID + ', "team": false }',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    _thresholdDays = response[0].ThresholdDays;
+                    _thresholdDate = response[0].ThresholdDate;
+                    _greenOutsideThreshold = response[0].Green_Outside_Threshold;
+                    _yellowInsideThreshold = response[0].Yellow_Inside_Threshold;
+                    _orangeDueToday = response[0].Orange_Due_Today;
+                    _redPastDue = response[0].Red_Past_Due;
+                    loadUserClaimsExpDateChart(_thresholdDays, _thresholdDate, _greenOutsideThreshold, _yellowInsideThreshold, _orangeDueToday, _redPastDue);
+                },
+            });
+        }
+
+        function loadUserClaimsExpDateChart(thresholdDays, thresholdDate, greenOutsideThreshold, yellowInsideThreshold, orangeDueToday, redPastDue) {
+            var donutchart2 = c3.generate({
+                bindto: '#kpi-donut-chart-claims-user-expdate',
+                data: {
+                    columns: [
+                        ['@Resources.Context.KPI_DueMoreThan ' + thresholdDays + ' @Resources.Context.KPI_DaysFromNow.', 'Green', greenOutsideThreshold],
+                        ['@Resources.Context.KPI_DueWithin ' + thresholdDays + ' @Resources.Context.KPI_days.', 'Yellow', yellowInsideThreshold],
+                        ['@Resources.Context.KPI_DueToday', 'Orange', orangeDueToday],
+                        ['@Resources.Context.KPI_PastDue', 'Red', redPastDue],
+                    ],
+                    type: 'donut',
+                    //onclick: function (d, i) { console.log("onclick", d, i); }//,
+                    //onmouseover: function (d, i) { console.log("onmouseover", d, i); },
+                    //onmouseout: function (d, i) { console.log("onmouseout", d, i); }
+                },
+                color: {
+                    pattern: ['#2ca02c', '#e6e600', '#ff7f0e', '#d62728']
+                },
+                donut: {
+                    label: {
+                        format: function (value, ratio, id) {
+                            return formatCountAbbreviation(value);
+                        }
+                    },
+                    title: ""
+                },
+                tooltip: {
+                    format: {
+                        name: function (name) { return name; },
+                        value: function (value) { return value; }
+                    }
+                }
+            });
+            //kpiDonutExpDateClaimsUserResponse = 'finished';
+            _loaded = _loaded + 7;
+            $('.progress-bar').css('width', _loaded + '%').html(_loaded + '%').attr('aria-valuenow', _loaded);
+        }
+
+
+        function kpiDonutExpDateDollarsUser() {
+            //user-dollars-expdate
+            //kpi-donut-chart-dollars-user-expdate
+            var _thresholdDays, _thresholdDate, _greenOutsideThreshold, _yellowInsideThreshold, _orangeDueToday, _redPastDue;
+            var udddUserid = '"userid": ' + kpiUserID + ', ';
+            var udddFormatted = '"formatted": "false", "team": false ';
+            var udddDataString = udddUserid + udddFormatted;
+
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("IndexKpiClaimDollarsByDueDate", "Home")',
+                cache: false,
+                data: '{ ' + udddDataString + ' }',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (response) {
+                    _thresholdDays = response[0].ThresholdDays;
+                    _thresholdDate = response[0].ThresholdDate;
+                    _greenOutsideThreshold = response[0].Green_Outside_Threshold;
+                    _yellowInsideThreshold = response[0].Yellow_Inside_Threshold;
+                    _orangeDueToday = response[0].Orange_Due_Today;
+                    _redPastDue = response[0].Red_Past_Due;
+                    loadUserDollarsExpDateChart(_thresholdDays, _thresholdDate, _greenOutsideThreshold, _yellowInsideThreshold, _orangeDueToday, _redPastDue);
+                },
+            });
+
+        }
+
+        function loadUserDollarsExpDateChart(thresholdDays, thresholdDate, greenOutsideThreshold, yellowInsideThreshold, orangeDueToday, redPastDue) {
+            var donutchart2 = c3.generate({
+                bindto: '#kpi-donut-chart-dollars-user-expdate',
+                data: {
+                    columns: [
+                        ['@Resources.Context.KPI_DueMoreThan ' + thresholdDays + ' @Resources.Context.KPI_DaysFromNow.', 'Green', greenOutsideThreshold],
+                        ['@Resources.Context.KPI_DueWithin ' + thresholdDays + ' @Resources.Context.KPI_days.', 'Yellow', yellowInsideThreshold],
+                        ['@Resources.Context.KPI_DueToday', 'Orange', orangeDueToday],
+                        ['@Resources.Context.KPI_PastDue', 'Red', redPastDue],
+                    ],
+                    type: 'donut',
+                    //onclick: function (d, i) { console.log("onclick", d, i); }//,
+                    //onmouseover: function (d, i) { console.log("onmouseover", d, i); },
+                    //onmouseout: function (d, i) { console.log("onmouseout", d, i); }
+                },
+                color: {
+                    pattern: ['#2ca02c', '#e6e600', '#ff7f0e', '#d62728']
+                },
+                donut: {
+                    label: {
+                        format: function (value, ratio, id) {
+                            return formatCurrencyAbbreviation(value);
+                        }
+                    },
+                    title: ""
+                },
+                tooltip: {
+                    format: {
+                        //title: function (id) { return id; },
+                        name: function (name) { return name; },
+                        value: function (value) { return formatCurrencyAbbreviation(value); }
+                    }
+                }
+            });
+            //kpiDonutExpDateDollarsUserResponse = 'finished';
+            _loaded = _loaded + 7;
+            $('.progress-bar').css('width', _loaded + '%').html(_loaded + '%').attr('aria-valuenow', _loaded);
+        }
+
+
+        //});
+
+        function startCheckingAjax() {
+            setTimeout(donutTitles, 10000);
+        }
+
+        function donutTitles() {
+            try {
+                var totalClaims = ('#kpi-label-total-claims') ? $('#kpi-label-total-claims').text() : '';
+                //if (totalClaims) {
+                //    d3.select('#kpi-donut-chart-claims-team-rule .c3-chart-arcs-title').node().innerHTML = totalClaims;
+                //    $('#kpi-donut-chart-claims-team-rule .c3-chart-arcs-title text').innerHTML(totalClaims);
+                //}
+                if ($('#kpi-donut-chart-claims-team-rule').length) {
+                    d3.select('#kpi-donut-chart-claims-team-rule .c3-chart-arcs-title').node().innerHTML = totalClaims;
+                }
+                if ($('#kpi-donut-chart-claims-team-status').length) {
+                    d3.select('#kpi-donut-chart-claims-team-status .c3-chart-arcs-title').node().innerHTML = totalClaims;
+                }
+                if ($('#kpi-donut-chart-claims-team-expdate').length) {
+                    d3.select('#kpi-donut-chart-claims-team-expdate .c3-chart-arcs-title').node().innerHTML = totalClaims;
+                }
+
+                var totalDollars = $('#kpi-label-total-dollars').text();
+                if ($('#kpi-donut-chart-dollars-team-rule').length) {
+                    d3.select('#kpi-donut-chart-dollars-team-rule .c3-chart-arcs-title').node().innerHTML = totalDollars;
+                }
+                if ($('#kdcdts').length) {
+                    d3.select('#kdcdts .c3-chart-arcs-title').node().innerHTML = totalDollars;
+                }
+                if ($('#kpi-donut-chart-dollars-team-expdate').length) {
+                    d3.select('#kpi-donut-chart-dollars-team-expdate .c3-chart-arcs-title').node().innerHTML = totalDollars;
+                }
+
+                var myTotalClaims = $('#kpi-label-my-claims').text();
+                var myTotalDollars = $('#kpi-label-my-dollars').text();
+                if ($('#kpi-donut-chart-claims-user-rule').length) { d3.select('#kpi-donut-chart-claims-user-rule .c3-chart-arcs-title').node().innerHTML = myTotalClaims; }
+                if ($('#kpi-donut-chart-dollars-user-rule').length) { d3.select('#kpi-donut-chart-dollars-user-rule .c3-chart-arcs-title').node().innerHTML = myTotalDollars; }
+                if ($('#kpi-donut-chart-claims-user-status').length) { d3.select('#kpi-donut-chart-claims-user-status .c3-chart-arcs-title').node().innerHTML = myTotalClaims; }
+                if ($('#kpi-donut-chart-dollars-user-status').length) { d3.select('#kpi-donut-chart-dollars-user-status .c3-chart-arcs-title').node().innerHTML = myTotalDollars; }
+                if ($('#kpi-donut-chart-claims-user-expdate').length) { d3.select('#kpi-donut-chart-claims-user-expdate .c3-chart-arcs-title').node().innerHTML = myTotalClaims; }
+                if ($('#kpi-donut-chart-dollars-user-expdate').length) { d3.select('#kpi-donut-chart-dollars-user-expdate .c3-chart-arcs-title').node().innerHTML = myTotalDollars; }
+
+
+
+            } catch (e) {
+                //console.log(e.message);
+            }
+            //setKpi(4);
+            //setKpi(0);
+            //$('#btnContainerUser').hide();
+            //$('#user-kpi-row').hide();
+
+            setKpi(0);
+            setKpi(4);
+            $('#btnContainer').hide();
+            $('#team-kpi-row').hide();
+
+
+            //console.log('svg fixing...');
+            $("svg").attr("xmlns", "http://www.w3.org/2000/svg");
+
+            //$('#pnlPerformance').hide();
+            //$('#icon-expando-pnlPerformance-closed').toggle();
+            //$('#icon-expando-pnlPerformance-opened').toggle();
+            //togglePanel('pnlPerformance');
+            //_loaded = _loaded + 7;
+            $('.progress-bar').css('width', '100%').html('Carregando dados... 100%').attr('aria-valuenow', 100);
+
+            $('.loading').fadeOut();
+            $('.loading-overlay').fadeOut();
+
+        }
+
+
+
+
+        function setKpi(e) {
+            $('.kpi-charts-donut').hide();
+            $('.kpi-btn-bar-' + e).show();
+        }
+
+
+        function roundIt(value, precision) {
+            var multiplier = Math.pow(10, precision || 0);
+            return Math.round(value * multiplier) / multiplier;
+        }
+
+        function formatCountAbbreviation(value) {
+            var response = '';
+
+            if (value >= 1000000000) {
+                response = (value / 1000000000).toFixed(1) + 'B';
+            } else if (value >= 1000000 && value < 1000000000) {
+                response = (value / 1000000).toFixed(1) + 'M';
+            } else if (value >= 1000 && value < 1000000) {
+                response = (value / 1000).toFixed(1) + 'k';
+            } else {
+                response = value;
+            }
+            return response;
+        }
+
+        function formatCurrencyAbbreviation(value) {
+            var response = '';
+            var dollarSign;
+            if (_culture == 'pt-BR') {
+                dollarSign = 'R$';
+
+                if (value >= 2000000) {
+                    response = dollarSign + (value / 1000000000).toFixed(1) + ' milhões';
+                } else if (value >= 1000000 && value < 2000000) {
+                    response = dollarSign + (value / 1000000).toFixed(1) + ' milhão';
+                } else if (value >= 1000 && value < 1000000) {
+                    response = dollarSign + (value / 1000).toFixed(1) + ' mil';
+                } else {
+                    response = dollarSign + value;
+                }
+                response = response.replace('.', ',');
+            } else {
+                dollarSign = '$';
+
+                if (value >= 1000000000) {
+                    response = dollarSign + (value / 1000000000).toFixed(1) + 'B';
+                } else if (value >= 1000000 && value < 1000000000) {
+                    response = dollarSign + (value / 1000000).toFixed(1) + 'M';
+                } else if (value >= 1000 && value < 1000000) {
+                    response = dollarSign + (value / 1000).toFixed(1) + 'k';
+                } else {
+                    response = dollarSign + value;
+                }
+            }
+            return response;
+        }
+
+        function formatToLocale(value, locale) {
+            return value.toLocaleString(locale);
+        }
+
+        function formatCurrencyToLocale(value, locale) {
+            var dollarsign = '$ ';
+            switch (locale) {
+                case 'pt-BR':
+                    dollarsign = 'R$ ';
+                    break;
+                default:
+                    dollarsign = '$ ';
+                    break;
+            }
+            return dollarsign + value.toLocaleString(locale);
+        }
+
+
+
+        function teamUserSwitch() {
+            if ($('#kpiSwitch').is(':checked')) {
+                $('#btnContainer').hide();
+                $('#btnContainerUser').show();
+                $('#team-kpi-row').hide();
+                $('#user-kpi-row').show();
+                setKpi(4);
+            } else {
+                $('#btnContainerUser').hide();
+                $('#btnContainer').show();
+                $('#user-kpi-row').hide();
+                $('#team-kpi-row').show();
+                setKpi(0);
+            }
+        }
+
+    </script>
+}
+
+@using (@Html.BeginForm())
+{
+
+
+    <style>
+        .highlighted-row {
+            background-color: #eeffee;
+        }
+
+            .highlighted-row.k-alt {
+                background-color: #ccffcc;
+            }
+
+        #kpi-donut-chart-claims-team-rule > svg > g:nth-child(2) > g.c3-chart > g.c3-chart-arcs > g.c3-chart-arc text {
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 1);
+        }
+
+        #kpi-donut-chart-dollars-team-rule > svg > g:nth-child(2) > g.c3-chart > g.c3-chart-arcs > g.c3-chart-arc text {
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 1);
+        }
+
+        #kpi-donut-chart-claims-team-status > svg > g:nth-child(2) > g.c3-chart > g.c3-chart-arcs > g.c3-chart-arc text {
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 1);
+        }
+
+        #kpi-donut-chart-claims-team-expdate > svg > g:nth-child(2) > g.c3-chart > g.c3-chart-arcs > g.c3-chart-arc text {
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 1);
+        }
+
+        #kpi-donut-chart-dollars-team-expdate > svg > g:nth-child(2) > g.c3-chart > g.c3-chart-arcs > g.c3-chart-arc text {
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 1);
+        }
+
+        #kdcdts > svg > g:nth-child(2) > g.c3-chart > g.c3-chart-arcs > g.c3-chart-arc text {
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 1);
+        }
+
+        #kpi-donut-chart-claims-user-rule > svg > g:nth-child(2) > g.c3-chart > g.c3-chart-arcs > g.c3-chart-arc text {
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 1);
+        }
+
+        #kpi-donut-chart-dollars-user-rule > svg > g:nth-child(2) > g.c3-chart > g.c3-chart-arcs > g.c3-chart-arc text {
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 1);
+        }
+
+        #kpi-donut-chart-claims-user-status > svg > g:nth-child(2) > g.c3-chart > g.c3-chart-arcs > g.c3-chart-arc text {
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 1);
+        }
+
+        #kpi-donut-chart-dollars-user-status > svg > g:nth-child(2) > g.c3-chart > g.c3-chart-arcs > g.c3-chart-arc text {
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 1);
+        }
+
+        #kpi-donut-chart-claims-user-expdate > svg > g:nth-child(2) > g.c3-chart > g.c3-chart-arcs > g.c3-chart-arc text {
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 1);
+        }
+
+        #kpi-donut-chart-dollars-user-expdate > svg > g:nth-child(2) > g.c3-chart > g.c3-chart-arcs > g.c3-chart-arc text {
+            text-shadow: 1px 1px 1px rgba(0, 0, 0, 1);
+        }
+
+        .c3-chart-arcs-title {
+            font-size: 18px !important;
+        }
+
+        .container {
+            max-width: 100% !important;
+        }
+
+        a.k-link {
+            font-weight: bold;
+        }
+    </style>
+
+    <div class="loading-overlay"></div>
+    <div class="loading">
+        Carregando dados...
+        <div class="progress">
+            <div class="progress-bar" role="progressbar"
+                 aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0%; height:24px;">
+                0%
+            </div>
+        </div>
+    </div>
+ 
+ 
+
+    <input type="hidden" name="hdnUserID" id="hdnUserID" value="@Session["USER"].ToString()" />
+    <input type="hidden" name="hdnUserName" id="hdnUserName" value="@Session["USERNAME"].ToString()" />
+    <input type="hidden" name="hdnThreshold" id="hdnThreshold" value="@Session["ExpDateThresholdDays"].ToString()" />
+    <input type="hidden" name="hdnCulture" id="hdnCulture" value="@Session["CULTURE"].ToString()" />
+
+
+    <br />
+    <br />
+    <br />
+
+
+
+
+
+    @*<div class="uhc-pb-header" onclick="togglePanel('pnlPerformance')">
+            <span class="uhc-pb-header-title"><span id="icon-expando-pnlPerformance-closed">►</span><span id="icon-expando-pnlPerformance-opened">▼</span>&nbsp;&nbsp; @Resources.Context.Performance</span>
+        </div>*@
+    <div class="uhc-pb-panel" id="pnlPerformance">
+        <div style="padding:1em">
+            <div class="row">
+                <div class="col-md-4" style="text-align:center; color:#999;">
+                    <span class="kpi-switch-label">
+                        @Resources.Context.Team&nbsp;
+                        <label class="kpi-switch">
+                            <input type="checkbox" id="kpiSwitch" checked="checked" onchange="teamUserSwitch();">
+                            <span class="slider round"></span>
+                        </label> @Resources.Context.Individual
+                    </span>
+                </div>
+                <div class="col-md-8">
+                    <div id="btnContainer">
+                        <button type="button" id="btnRule" class="btn kpi-button" onclick="setKpi(0)">@Resources.Context.Rule</button><button type="button" id="btnStatus" class="btn kpi-button" onclick="setKpi(1)">@Resources.Context.Status</button><button type="button" id="btnExpDate" class="btn kpi-button" onclick="setKpi(2)">@Resources.Context.DueDate</button>
+                    </div>
+                    <div id="btnContainerUser">
+                        <button type="button" id="btnRuleUser" class="btn kpi-button" onclick="setKpi(4)">@Resources.Context.Rule</button><button type="button" id="btnStatusUser" class="btn kpi-button" onclick="setKpi(5)">@Resources.Context.Status</button><button type="button" id="btnExpDateUser" class="btn kpi-button" onclick="setKpi(6)">@Resources.Context.DueDate</button>
+                    </div>
+
+                </div>
+            </div>
+            <br />
+
+            @*begin team kpi row*@
+            <div class="row" id="team-kpi-row">
+
+                <div class="col-md-4">
+                    <div class="kpi-card-container-blue">
+                        <span class="kpi-label-sm">
+                            @Resources.Context.TotalClaims<br />
+                        </span>
+                        <span id="kpi-label-total-claims" class="kpi-label-xl"></span><br />
+                        <span class="kpi-label-sm"> @Resources.Context.Assigned: <span id="kpi-total-claims-assigned" class="kpi-label-lg"></span>&nbsp;&nbsp;&nbsp;&nbsp; @Resources.Context.Unassigned : <span id="kpi-total-claims-unassigned" class="kpi-label-lg"></span></span>
+                    </div>
+                    <br />
+                    <div class="kpi-card-container-green">
+                        <span class="kpi-label-sm">
+                            @Resources.Context.POTENTIALSAVINGSFORALLCLAIMS <br />
+                        </span>
+                        <span id="kpi-label-total-dollars" class="kpi-label-xl"></span><br />
+                        <span class="kpi-label-sm"> @Resources.Context.Assigned: <span id="kpi-total-dollars-assigned" class="kpi-label-lg"></span>&nbsp;&nbsp;&nbsp;&nbsp;@Resources.Context.Unassigned: <span id="kpi-total-dollars-unassigned" class="kpi-label-lg"></span></span>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="row">
+                        @*rule charts*@
+                        <div class="col-md-6 kpi-charts-donut kpi-charts-rule kpi-btn-bar-0">
+                            <div class="kpi-chart-container">
+                                &nbsp; @Resources.Context.ClaimsByRule
+                                <div class="kpi-inside-chart-container">
+                                    <div id="kpi-donut-chart-claims-team-rule"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 kpi-charts-donut kpi-charts-rule kpi-btn-bar-0">
+                            <div class="kpi-chart-container">
+                                &nbsp; @Resources.Context.CurrencyByRule
+                                <div class="kpi-inside-chart-container">
+                                    <div id="kpi-donut-chart-dollars-team-rule"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        @*status charts*@
+                        <div class="col-md-6 kpi-charts-donut kpi-charts-status kpi-btn-bar-1">
+                            <div class="kpi-chart-container">
+                                &nbsp; @Resources.Context.ClaimsByStatus
+                                <div class="kpi-inside-chart-container">
+                                    <div id="kpi-donut-chart-claims-team-status"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 kpi-charts-donut kpi-charts-status kpi-btn-bar-1">
+                            <div class="kpi-chart-container">
+                                &nbsp; @Resources.Context.CurrencyByStatus
+                                <div class="kpi-inside-chart-container">
+                                    <div id="kdcdts"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        @*expdate charts*@
+                        <div class="col-md-6 kpi-charts-donut kpi-charts-expdate kpi-btn-bar-2">
+                            <div class="kpi-chart-container">
+                                &nbsp;  @Resources.Context.ClaimsByExpirationDate
+                                <div class="kpi-inside-chart-container">
+                                    <div id="kpi-donut-chart-claims-team-expdate"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 kpi-charts-donut kpi-charts-expdate kpi-btn-bar-2">
+                            <div class="kpi-chart-container">
+                                &nbsp; @Resources.Context.CurrencyByExpirationDate
+                                <div class="kpi-inside-chart-container">
+                                    <div id="kpi-donut-chart-dollars-team-expdate"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            @*end team kpi row*@
+
+            @*begin user kpi row*@
+            <div class="row" id="user-kpi-row">
+
+                <div class="col-md-4">
+                    @*<br />*@
+                    <div class="kpi-card-container-blue">
+                        <span class="kpi-label-sm">
+                            @Resources.Context.MyClaims<br />
+                        </span>
+                        <span id="kpi-label-my-claims" class="kpi-label-xl"></span><br />
+                        @*<small>ASSIGNED: <span id="kpi-my-claims-assigned" class="kpi-label-lg"></span>&nbsp;&nbsp;&nbsp;&nbsp;UNASSIGNED: <span id="kpi-my-claims-unassigned" class="kpi-label-lg"></span></small>*@
+                    </div>
+                    <br />
+                    <div class="kpi-card-container-green">
+                        <span class="kpi-label-sm">
+                            @Resources.Context.POTENTIALSAVINGSFORMYCLAIMS<br />
+                        </span>
+                        <span id="kpi-label-my-dollars" class="kpi-label-xl"></span><br />
+                        @*<small>ASSIGNED: <span id="kpi-my-dollars-assigned" class="kpi-label-md"></span>&nbsp;&nbsp;&nbsp;&nbsp;UNASSIGNED: <span id="kpi-my-dollars-unassigned" class="kpi-label-lg"></span></small>*@
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <div class="row">
+                        @*rule charts*@
+                        <div class="col-md-6 kpi-charts-donut kpi-charts-rule kpi-btn-bar-4">
+                            <div class="kpi-chart-container">
+                                &nbsp;  @Resources.Context.ClaimsByRule
+                                <div class="kpi-inside-chart-container">
+                                    <div id="kpi-donut-chart-claims-user-rule"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 kpi-charts-donut kpi-charts-rule kpi-btn-bar-4">
+                            <div class="kpi-chart-container">
+                                &nbsp; @Resources.Context.CurrencyByRule
+                                <div class="kpi-inside-chart-container">
+                                    <div id="kpi-donut-chart-dollars-user-rule"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        @*status charts*@
+                        <div class="col-md-6 kpi-charts-donut kpi-charts-status kpi-btn-bar-5">
+                            <div class="kpi-chart-container">
+                                &nbsp;  @Resources.Context.ClaimsByStatus
+                                <div class="kpi-inside-chart-container">
+                                    <div id="kpi-donut-chart-claims-user-status"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 kpi-charts-donut kpi-charts-status kpi-btn-bar-5">
+                            <div class="kpi-chart-container">
+                                &nbsp;@Resources.Context.CurrencyByStatus
+                                <div class="kpi-inside-chart-container">
+                                    <div id="kpi-donut-chart-dollars-user-status"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        @*expdate charts*@
+                        <div class="col-md-6 kpi-charts-donut kpi-charts-expdate kpi-btn-bar-6">
+                            <div class="kpi-chart-container">
+                                &nbsp;  @Resources.Context.ClaimsByExpirationDate
+                                <div class="kpi-inside-chart-container">
+                                    <div id="kpi-donut-chart-claims-user-expdate"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 kpi-charts-donut kpi-charts-expdate kpi-btn-bar-6">
+                            <div class="kpi-chart-container">
+                                &nbsp; @Resources.Context.CurrencyByExpirationDate
+                                <div class="kpi-inside-chart-container">
+                                    <div id="kpi-donut-chart-dollars-user-expdate"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            @*end user kpi row*@
+
+            <br />
+
+
+            @*begin line chart row*@
+            @*<div class="row">
+                    <div class="col-md-12" style="padding:0 30px;">
+
+                        <div class="kpi-chart-container" onclick="togglePanel('kpi-linechart-1')">
+                            &nbsp;<span id="icon-expando-kpi-linechart-1-closed">►</span><span id="icon-expando-kpi-linechart-1-opened">▼</span>&nbsp;&nbsp;Open vs Closed Claims Last 90 Days
+                            <div class="kpi-inside-chart-container" id="kpi-linechart-1" style="padding:30px 40px 20px 30px;">
+                                <div id="kpi-linechart"></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                <br />*@
+            @*end line chart row*@
+        </div>
+    </div> @*panel*@
+
+}

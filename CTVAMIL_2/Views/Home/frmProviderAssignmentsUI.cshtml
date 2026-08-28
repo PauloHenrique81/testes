@@ -1,0 +1,426 @@
+﻿@model  CTVAMIL_2.Models.frmProviderAssignments
+@{
+    ViewBag.Title = "frmProviderAssignmentsUI";
+    PageData["ShowMenu"] = true;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    if (ViewBag.ShouldClose == null)
+    {
+        ViewBag.ShouldClose = false;
+
+    }
+
+    if (ViewBag.ShouldClose)
+    {
+        <script type="text/javascript">
+            window.close();
+            history.go(-1);
+        </script>
+
+    }
+}
+
+
+@section scripts
+ {
+    <script>
+
+    $(document).ready(function () {
+      
+        $('.loading').fadeOut();
+      
+    });
+
+    </script>
+
+    <script type="text/javascript">
+    
+        $(function () {
+
+            $('#btnUpdateProviderAssignment').click(function () {
+                //alert('btnUpdateProviderAssignment ');
+
+                var gview = $("#GridProviderAssignments").data("kendoGrid");
+                var rows = gview.select();
+                var SelectedProviderIDArray = new Array();
+                var count = 0;
+                var prevClaimID = '0';
+                var error= false;
+                var rowFound = false;
+                var currentUser = '';
+
+
+                
+                rows.each(function (index, row) {
+
+                    var selectedItem = gview.dataItem(row);
+
+                    rowFound = true;
+
+                   SelectedProviderIDArray[count] = selectedItem.ProviderCode;
+                    
+                    
+
+                    count++;
+                });  //row each
+
+                console.log('currentUser ' + currentUser);
+
+                //console.log('btnUpdateProviderAssignment SelectedProviderIDArray  ' + SelectedProviderIDArray);
+
+                if ((error != true) && (rowFound == true) )
+                {
+                    var link = 'frmProviderAssignmentDetailUI?PROVIDERIDSET=' + SelectedProviderIDArray;
+
+                    if (link.length > 0) {
+                        $("#GridProviderAssignments").data("kendoGrid").dataSource.sync();
+                       
+
+                        var url =  '@(Url.Action("frmProviderAssignmentDetailUI", "Home", new { PROVIDERIDSET = "PLACEHOLDER"  }))';
+
+
+                        window.open(url.replace('PLACEHOLDER', SelectedProviderIDArray ));
+
+                        //alert('url ' + url);
+                        //window.open( url     ,  'frmReassignBatch');
+
+                    }
+                    else
+                    {
+                        alert('Please select a row');
+                    }
+
+                }
+
+            }); //btnUpdateProviderAssignment
+
+        })
+
+
+
+    </script>
+
+    <script>
+  
+
+        
+              
+    $('#btnRefreshProviderAssignmentsGrid').click(function () {
+        //alert('btnRefreshProviderAssignmentsGrid')
+            $('#GridProviderAssignments').data('kendoGrid').dataSource.read();
+            $('#GridProviderAssignments').data('kendoGrid').refresh();
+
+          });
+
+    function SearchProviderAssignmentDetails() {
+
+             //e.preventDefault();
+
+            //alert('SearchProviderAssignmentDetails');
+          
+
+            //var myOwn = document.getElementById("OwnerChkbx").checked;
+
+            var myProviderID = document.getElementById("txtSearchProvider").value;
+            
+            var myRefMonth = document.getElementById("SelectReferenceMonthID").value;
+             
+
+            var myNurseID = document.getElementById("SelectNurseID").value;
+            
+            var myDoctorID = document.getElementById("SelectDoctorID").value;
+             
+                        
+            if (myNurseID < 1 || myNurseID === null || isEmptyOrSpaces(myNurseID))
+            {
+                myNurseID = 0;
+            }
+            if (myDoctorID < 1 || myDoctorID === null || isEmptyOrSpaces(myDoctorID)) {
+                myDoctorID = 0;
+            }
+            if (myProviderID < 1 || myProviderID === null || isEmptyOrSpaces(myProviderID)) {
+                myProviderID = 0;
+            }
+
+            if (myRefMonth < 1 || myRefMonth === null || isEmptyOrSpaces(myRefMonth)) {
+                myRefMonth = 0;
+            }
+            console.log('myNurseID  before' + myNurseID);
+            console.log('myDoctorID ' + myDoctorID);
+            console.log('myProviderID ' + myProviderID);
+            console.log('myRefMonth ' + myRefMonth);
+
+             //var hdnProvider =  $('#hdnProviderID').val();
+
+             //$('#hdntxtSearchProvider').val(myProviderID);
+
+             //var billedQuantity = $('#txtQuantBilled').val();
+            //var billedAmount = $('#txtBilledAmount').val();
+            $('#hdntxtSearchProvider').val(myProviderID);
+
+
+            var hdntxtSearchProvider = $('#hdntxtSearchProvider').val();
+            
+            console.log('hdntxtSearchProvider ' + hdntxtSearchProvider);
+
+            //alert('SearchProviderAssignmentDetails before ajax call');
+            
+            $.ajax({
+                url: '@Url.Action("GetProviderAssignmentSearchKeys", "Home")',
+                data: { 'ProviderID': myProviderID, 'NurseID': myNurseID, 'DoctorID': myDoctorID, 'RefMonthID': myRefMonth },
+                type: 'GET',
+                //  contentType: 'application/json',
+                datatype: 'json',
+                success: function (data) {
+                    //alert('Success!');
+                },
+                error: function () { alert('Javascript error occured while processing the search items!'); }
+            });
+
+            console.log('myNurseID  after' + myNurseID);
+
+            var grid = $("#GridProviderAssignments").data("kendoGrid");
+            //e.preventDefault();
+
+            grid.dataSource.page(1);
+            grid.dataSource.read();
+            //e.preventDefault();
+             
+
+
+        }
+
+        function isEmptyOrSpaces(str) {
+            return str === null || str.match(/^ *$/) !== null;
+        }
+
+       
+
+    </script>
+    @*<script src="@Url.Content("~/Scripts/kendo.culture.es-ES.min.js")"></script>*@
+
+    @*<script src="@Url.Content("~/Scripts/cultures/kendo.culture.pt-BR.min.js/")"></script>*@
+
+  
+    @*<script src="http://kendo.cdn.telerik.com/2018.3.911/js/cultures/kendo.culture.pt-BR.min.js"></script>*@
+
+    @*<script type="text/javascript">
+    kendo.culture("pt-BR");
+    </script>*@
+}
+
+@using (@Html.BeginForm())
+     
+    {
+    <div style="clear:both;">&nbsp;</div>
+    <br />
+    <br />
+    
+   
+    <div class="row">
+        <div class="col-md-4">&nbsp;</div>
+        <div class="col-md-3">
+            <div class="details-header-container">
+                <div class="details-header-container-left-item">
+                    <h3 title="Atribuição de provedor (Provider Assignments)">Atribuição de Prestador</h3>
+                </div>
+                               
+                <div class="clearboth"></div>
+            </div>
+        </div>
+        <div class="col-md-5">&nbsp;</div>
+    </div>
+
+    
+
+    <div class="profile-details-container-group">
+        <div class="row">
+           
+            <div class="col-md-2">
+                &nbsp;&nbsp;  <label id="ProviderAsgnt_ProviderID_Label" title=@Resources.Context.ProviderID > @Resources.Context.ProviderID</label>
+            </div>
+            @*<div class="col-md-1"> </div>*@
+            <div class="col-md-3">
+                &nbsp;&nbsp;  <label id="ProviderAsgnt_Nurse_Label" title=@Resources.Context.Nurse> @Resources.Context.Nurse</label>
+            </div>
+            <div class="col-md-1"></div>
+
+            <div class="col-md-3">
+                &nbsp;&nbsp;<label id="ProviderAsgnt_Doctor_Label" title=@Resources.Context.Doctor> @Resources.Context.Doctor</label>
+            </div>
+            <div class="col-md-1"> </div>
+            <div class="col-md-2">
+                &nbsp;&nbsp;<label id="ProviderAsgnt_ReferenceMonthYear_Label" title=@Resources.Context.RefMonth> @Resources.Context.RefMonth</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="profile-details-container-group">
+        <div class="row">
+            @*<div class="col-md-1"> </div>*@
+            <div class="col-md-2">
+                <input name="txtSearchProvider" id="txtSearchProvider" class="copyFields" style="background-color:#daecf4;" type="text" size="15"  maxlength="15" value="" title=@Resources.Context.ProviderID /> 
+             
+            </div>
+            @*<div class="col-md-1"> </div>*@
+            <div class="col-md-3">
+                @(Html.Kendo().DropDownListFor(model => model.SelectNurseID)
+                        .Name("SelectNurseID")
+                        .Enable(true)
+                        .DataTextField("FirstLastName")
+                        .DataValueField("UserDetailID")
+                        .DataSource(dataSource => dataSource.Read(read => read.Action("NurseList", "Home")))
+                        .HtmlAttributes(new { style = "width:300px;" })
+                        .OptionLabel(" ")
+                )
+            </div>
+            <div class="col-md-1"></div>
+
+            <div class="col-md-3">
+                @(Html.Kendo().DropDownListFor(model => model.SelectDoctorID)
+                        .Name("SelectDoctorID")
+                        .Enable(true)
+                        .DataTextField("FirstLastName")
+                        .DataValueField("UserDetailID")
+                        .DataSource(dataSource => dataSource.Read(read => read.Action("DoctorList", "Home")))
+                        .HtmlAttributes(new { style = "width:300px;" })
+                        .OptionLabel(" ")
+                )
+                                 
+            </div>
+            <div class="col-md-1"> </div>
+
+            <div class="col-md-2">
+
+
+                    @(Html.Kendo().DropDownListFor(model => model.SelectReferenceMonthID)
+                        .Name("SelectReferenceMonthID")
+                        .Enable(true)
+                        .DataTextField("MonthYearReferenceFMT")
+                        .DataValueField("MonthYearReferenceID")
+                        .DataSource(dataSource => dataSource.Read(read => read.Action("ActiveReferenceMonthList", "Home")))
+                        .HtmlAttributes(new { style = "width:120px;" })
+                    )
+
+
+            </div>
+
+            </div>
+    </div>
+    <br />     
+
+    <div class="row">
+       
+        <div class="col-md-8"> </div>
+        @*<div class="col-md-1"><img src="~/Content/img/search.jpg" )" style="height:45px;width:45px;" /> </div>*@
+        <div class="col-md-2"> </div>
+        <div class="col-md-2">
+                
+                @*<img src="~/Content/img/search.jpg" )" style="height:45px;width:45px;" />
+
+                <input type="submit" id="BtnSearchProviderAssignment" value=@Resources.Context.Search class="k-button btn-primary btn-lg btn-block k-button-icontext" name="BtnSearchProviderAssignment" onclick="SearchProviderAssignmentDetails(event);" />*@
+
+            <input type="image" id="BtnSearchProviderAssignment" src="~/Content/img/search.jpg"  style="height:45px;width:45px;"  alt=@Resources.Context.Search  name="BtnSearchProviderAssignment" onclick="SearchProviderAssignmentDetails(event);" />
+
+
+        </div>
+        
+
+        </div>
+
+
+    <br />
+    
+   
+    
+
+
+
+   <div class="row">
+            @*<div class="col-md-1">&nbsp;</div>*@
+
+            <div class="col-md-12">
+
+
+
+                <div id="profile-grid-inner-container">
+
+                     
+                     @(Html.Kendo().Grid<CTVAMIL_2.Models.uspSearchProviderAssignments_Result>()
+                    .Name("GridProviderAssignments")
+                    .Events(events =>
+                    {
+                        //events.Change("onRowSelected");
+
+                    })
+                    .DataSource(dataSource => dataSource
+                    .Ajax() // Specify that ajax binding is used
+                            // Set the action method which will return the data in JSON format
+                    .Read(read => read.Action("GetProviderAssignments_Result_Read", "Home"))
+                    .PageSize(10000)
+                    )
+                        //.ToolBar(toolBar => toolBar.Template("<div id='toolBarContainer'><a id='btnAddProfile' class='k-button k-button-icontext' href='#'>" + @Resources.Context.AddUser + "</a>  </div>  "))
+
+                        //.ToolBar(toolBar => toolBar.Template("<div id='toolBarContainer'><a id='btnAddProfile' class='k-button k-button-icontext' href='#'>" + @Resources.Context.AddUser + "</a> <a id='btnRefreshProviderAssignmentsGrid' class='k-button k-button-icontext' href='#' >" + @Resources.Context.Refresh + "</a></div>  "))
+
+                        .ToolBar(toolBar => toolBar.Template("<div id='toolBarContainer'><a id='btnUpdateProviderAssignment' class='k-button k-button-icontext' href='#'>" + @Resources.Context.Update + "</a> <a id='btnRefreshProviderAssignmentsGrid' class='k-button k-button-icontext' href='#' >" + @Resources.Context.Refresh + "</a></div>  "))
+
+                                               .Columns(columns =>
+                                               {
+
+                                                   columns.Bound(ProfilesDetailViews => ProfilesDetailViews.ProviderCode).Title(@Resources.Context.ProviderID).Width("70px");
+                                                   columns.Bound(ProfilesDetailViews => ProfilesDetailViews.ProviderName).Title(@Resources.Context.Provider).Width("300px");
+                                                   // columns.Bound(ProfilesDetailViews => ProfilesDetailViews.MonthYearReference).Title(@Resources.Context.RefMonth).Format("{0:dd/MM/yyyy hh:mm:ss}").Width("75px");
+                                                   columns.Bound(ProfilesDetailViews => ProfilesDetailViews.MonthYearReference).Title(@Resources.Context.RefMonth).Width("100px");
+
+                                                   columns.Bound(ProfilesDetailViews => ProfilesDetailViews.LoginName).Title(@Resources.Context.UserName).Width("65px");
+
+
+                                                   columns.Bound(ProfilesDetailViews => ProfilesDetailViews.ReviewerRoleName).Title(@Resources.Context.Role).Width("85px");
+
+
+                                                   columns.Bound(ProfilesDetailViews => ProfilesDetailViews.ProviderCode).ClientTemplate(@Html.ActionLink("#=ProviderCode#", "frmProviderAssignmentDetailUI", "Home", new { ProviderCode = "#=ProviderCode#", target = "_blank", id = "provid#=ProviderCode#" }).ToHtmlString()).Width(50).Title("ProviderCode").Hidden(true);
+
+
+                                               })
+
+
+
+
+
+    .Groupable()
+
+    .Pageable(x => x.PageSizes(new List<object> { 100, 200, 300, 400, "all" }).Refresh(true))
+    .Sortable()
+    .Resizable(resize => resize.Columns(true))
+    //.Reorderable(reorder => reorder.Columns(true))
+    .Scrollable(s => s.Height("480px"))
+    .Filterable()
+    .Selectable(selectable => selectable.Mode(GridSelectionMode.Multiple))
+
+
+                    )
+                  
+                    <script type="text/javascript">
+                    $(document).ready(function () {
+                       // var ProviderAssignmentFirstTime = '<%=Session["ProviderAssignmentFirstTime"]%>';
+                       // if (ProviderAssignmentFirstTime = 'firstTime') {
+                           // SearchProviderAssignmentDetails();
+                       // }
+                    });
+                    </script> 
+
+                </div>
+
+            </div>
+
+            @*<div class="col-md-1">&nbsp;</div>*@
+        </div>
+
+        <input type="hidden" name="hdntxtSearchProvider" id="hdntxtSearchProvider" value="" class="" />
+
+
+
+}
+
+

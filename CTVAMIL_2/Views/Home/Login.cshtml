@@ -1,0 +1,84 @@
+@{
+    Layout = "~/Views/Shared/_LayoutAnimBg.cshtml";
+    ViewBag.Title = "CTV Amil - Conecte-se";
+}
+
+@section scriptsTop
+{
+    <script src="@Url.Content("~/Scripts/prepAccentsLigaturesForJS.js")"></script>
+    <script src="@Url.Content("~/Scripts/particles.js")"></script>
+    <script>
+        particlesJS.load('particles-js', '../particles.json',
+            function () {
+                console.log("particles.json loaded...");
+            });
+    </script>
+}
+
+@section scripts
+{
+    <script>
+        $(document).ready(function () {
+            $('#userid').focus();
+        });
+
+        @if (Session["loginError"] != null)
+        {
+            if (Session["loginError"].ToString() != "")
+            {
+                var message = Session["loginError"].ToString();
+                Session.Remove("loginError");
+                <text>alert(htmlDecode('@HttpUtility.JavaScriptStringEncode(message)'));</text>
+            }
+        }
+    </script>
+}
+
+
+@using (Html.BeginForm("DoLogin", "Home", FormMethod.Post))
+{
+
+    <div id="particles-js"></div>
+    <div class="login-form">
+        @*<h2>CTV <span>amil</span></h2>*@
+        <div class="login-form-header">
+            <img src="~/Content/img/CTVamil_trans_sm.png" />
+        </div>
+        <br />
+        <div class="login-form-body">
+            <label for="loginUserID">@Resources.Context.UserName</label>
+            <input id="userid" name="userid" type="text" class="form-control" title="@Resources.Context.UserName" />
+            <br />
+            <label for="loginUserID">@Resources.Context.Password</label>
+            <input id="password" name="password" type="password" class="form-control" title="@Resources.Context.Password" />
+            <br />
+            <input type="submit" class="btn btn-dark btn-block" style="margin-top:15px;" title="Conecte-se (Login)" value="Conecte-se" />
+        </div>
+    </div>
+
+
+    @*<div class="container-fluid">
+            <div class="row">
+                <div class="col-md-3"></div>
+                <div class="col-md-6  login-form-container" id="login-form-container-div">
+                    <p style="margin-left:13px;"> <img src="~/Content/img/CTVAMILLOGINSCREEN5.jpg" alt='AMIL' /></p>
+                    <br />
+                    <div class="row" style="margin-right:50px;">
+                        <div class="col-md-3"> </div>
+                        <div class="col-md-6">
+                            <label for="loginUserID">@Resources.Context.UserName</label>
+                            <input id="userid" name="userid" type="text" class="form-control" style="width:300px;" />
+                            <br />
+                            <label for="loginUserID">@Resources.Context.Password</label>
+                            <input id="password" name="password" type="password" class="form-control" style="width:300px;" />
+                            <br />
+                            <input type="submit" class="btn btn-primary btn-block" title="Login" value=@Resources.Context.Enter style="width:300px;" />
+                        </div>
+                        <div class="col-md-3"> </div>
+                    </div>
+                </div>
+                <div class="col-md-3"></div>
+            </div>
+        </div>*@
+
+}

@@ -1,0 +1,2335 @@
+@model  CTVAMIL_2.Models.frmProviderAssignments
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section scripts
+{
+
+    <script src="~/Scripts/summernote.min.js"></script>
+    <script src="~/Scripts/summernote-pt-BR.min.js"></script>
+    <!--<script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>-->
+    <script src="~/Scripts/sweetalert.min.js"></script>
+    <script>
+
+        $(document).ready(function () {
+
+            //initialize the text editor
+            $('#txtInstructions').summernote({
+                lang: 'pt-BR',
+                toolbar: [
+                    ['style', ['bold', 'italic', 'underline', 'clear']]
+                ]
+            });
+
+            ////save & get the grid state
+            //Publicação: 16/04/2026 09:00
+            //var options = localStorage["grid-options"];
+            //var grid = $("#GridRules").data("kendoGrid");
+            //if (options) {
+            //    grid.setOptions(JSON.parse(options));
+            //}
+
+            //window.onbeforeunload = function () {
+            //    localStorage["grid-options"] = kendo.stringify(grid.getOptions());
+            //    return;
+            //}
+
+            //check search field radio button status, highlight appropriate grid
+            //rdoExclude
+
+            checkGridContainerRadio();
+            checkActiveBulkImportRadio();
+            getRuleCountSummary();
+        });
+
+        function checkGridContainerRadio() {
+            console.log('checkGridContainerRadio()');
+            if ($("#rdoSearchExcl").is(":checked")) {
+                console.log('ex');
+                highlightGrid('gridExclusions-container-search');
+                $('#hdnActiveSearchGrid').val('ex');
+                $('#gridExclusions-container').hide();
+                $('#gridExclusions-container-search').show();
+            } else if ($("#rdoSearchIncl").is(":checked")) {
+                console.log('in');
+                highlightGrid('gridInclusions-container');
+                $('#hdnActiveSearchGrid').val('in');
+                $('#gridExclusions-container').show();
+                $('#gridExclusions-container-search').hide();
+            }
+        }
+
+        function highlightGrid(e) {
+            console.log('highlightGrid(): ' + e);
+            $('.grid-container').removeClass('highlighted-grid-container');
+            $('#' + e).addClass('highlighted-grid-container');
+        }
+
+        //function getActive() {
+        //    console.log(document.querySelector('.rdoSearchExclIncl:checked').value);
+        //}
+
+        //document.querySelectorAll(".rdoSearchExclIncl").forEach(input => input.addEventListener('click', getActive));
+
+        $('#rdoSearchExcl').change(function () {
+            console.log('#rdoSearchExcl clicked');
+            clearIncludedGrid();
+            checkGridContainerRadio();
+        })
+
+        $('#rdoSearchIncl').change(function () {
+            console.log('#rdoSearchIncl clicked');
+            clearExcludedSearchGrid();
+            checkGridContainerRadio();
+        })
+
+        //Aqui é a linha selecionada
+        function onRowSelected(e) {
+            //$('#hdnSelectedRow').val(JSON.stringify(e));
+            var row = this.select();
+            if (row.length > 0) {
+
+                selectedRow = e.sender.select();
+                var dataItem = e.sender.dataItem(selectedRow);
+                var _claimRuleID = dataItem.ClaimRuleID
+                var _claimRuleName = dataItem.ClaimRuleName
+                var _claimRuleAbbreviationTitleNew = "Regra selecionada: " + dataItem.Abbreviation
+                document.getElementById("hidden-regra").value = dataItem.Abbreviation;
+                sessionStorage.setItem('_nomeRegraSelecionada', dataItem.Abbreviation);
+
+                var _claimRuleAbbreviation= dataItem.Abbreviation
+                var _isActive = (dataItem.IsActive) ? true : false;
+                var _claimRuleSortOrder = dataItem.SortORder;
+                var _isAutoDenial = (dataItem.IsAutoDenial) ? 1 : 0;
+                var _isRobotEligible = (dataItem.IsRobotEligible) ? true : false;
+                var _instructions = dataItem.Instructions;
+                var _excluded_total = dataItem.ExcludedProviders;
+                var _included_total = dataItem.IncludedProviders;
+
+                $('#hdnRuleID').val(_claimRuleID);
+
+                $('#txtClaimRuleName').val(_claimRuleName);
+
+
+                //Fazer rotina aqui que quando o usuário clicar irá Habilitar ou Desabilitar o botão de Importação de DML
+
+                var url = '@Url.Action("GetListaDeItens", "Home")';
+
+                const _nomeRegra = dataItem.Abbreviation;
+
+                //Botão de Importar DML
+                var myInput1 = document.getElementById('btnImportarDML');
+                myInput1.disabled = true;
+
+                //Botão Exportação Arquivo Importado
+                var btnExptArqImpt = document.getElementById('btnExportarArqImportado');
+                btnExptArqImpt.disabled = true;
+
+
+                //Limpa o seletor de arquivo
+                //document.getElementById('seletorDeArquivo').value = null;
+
+                $.post(url, { NomeRegra: _nomeRegra, })
+                    .done(function (data, textStatus, jqXHR) {
+
+                        // Itera sobre os dados retornados e adiciona como opções
+                        $.each(data, function (index, item) {
+                            if (item.value != '' || item.value!=null)
+                            {
+                                myInput1.disabled = false
+                            }
+
+                        });
+
+
+                    });
+
+                $('#txtSortOrder').val(_claimRuleSortOrder);
+                $('#ModalAbbreviationRuleDetails').html(_claimRuleAbbreviationTitleNew);
+                $('#ModalAbbreviationImportacao').html(_claimRuleAbbreviationTitleNew);
+                $('#hdnRuleAbbreviation').val(_claimRuleAbbreviation);
+                $('#chkAtivo').prop('checked', _isActive);
+                $('#chkRobo').prop('checked', _isRobotEligible);
+                $('#txtInstructions').summernote('code', _instructions);
+
+                //Aqui chama o Popup - comando JQUERY
+                $('#ruleDetailsModal').modal('show');
+                $('.settings-row').hide();
+                $('.settings-' + _claimRuleID).show();
+
+                $('#excluded_total').html(_excluded_total);
+                $('#excluded_search_total').html(_excluded_total);
+                $('#included_total').html(_included_total);
+
+                if (_claimRuleID == 45 || _claimRuleID == 48) {
+                    console.log('_claimRuleID: ' + _claimRuleID);
+                    getEntities(_claimRuleID);
+                //} else if (_claimRuleID == 36 || _claimRuleID == 37 || _claimRuleID == 38 || _claimRuleID == 39 || _claimRuleID == 40 || _claimRuleID == 41 || _claimRuleID == 42 || _claimRuleID == 43) {
+
+                } else if (_claimRuleID == 7 || _claimRuleID == 8) {
+                    refreshGrid('GridQVMC');
+                    refreshGrid('GridOPD');
+                    refreshGrid('GridDF');
+                }
+
+                refreshGrid('GridExclusions');
+
+                $('#included_counts').hide();
+            }
+        }
+
+        //$('#grid-test').click(function (e) {
+        //    e.preventDefault();
+        //    refreshGrid('GridExclusions');
+        //});
+
+        function onProviderRowSelected(e, GridName) {
+            //First, remove selected items from hidden fields for all grids excpt grid sent...
+            switch (GridName) {
+                case 'GridExclusionsSearch':
+                    $('#hdnSelectedGridExclusionsProviderIDs').val('');
+                    $('#hdnSelectedGridInclusionsProviderIDs').val('');
+                    break;
+                case 'GridExclusions':
+                    $('#hdnSelectedGridExclusionsSearchProviderIDs').val('');
+                    $('#hdnSelectedGridInclusionsProviderIDs').val('');
+                    break;
+                case 'GridInclusions':
+                    $('#hdnSelectedGridExclusionsProviderIDs').val('');
+                    $('#hdnSelectedGridExclusionsSearchProviderIDs').val('');
+                    break;
+            }
+
+            var rows = e.sender.select();
+            var arr = [];
+            rows.each(function (e) {
+                var grid = $("#" + GridName).data("kendoGrid");
+                var dataItem = grid.dataItem(this);
+                //console.log(JSON.stringify(dataItem));
+                if (arr.indexOf(dataItem.ProviderCode) >= 0) {
+                    arr.pop(dataItem.ProviderCode);
+                } else {
+                    arr.push(dataItem.ProviderCode);
+                }
+            })
+            $('#hdnSelected' + GridName + 'ProviderIDs').val(arr.toString());
+            //console.log('selected: ' + $('#hdnSelected' + GridName + 'ProviderIDs').val());
+            if (GridName == 'GridInclusions' || GridName == 'GridExclusionsSearch') {
+                //remove this if statement when the excluded grid is updated with selected count labels. For now just the included grid is affected.
+                $('#' + GridName + '_selected').html('<b>' + arr.length + '</b> SELECIONADO EM ');
+            }
+
+            $('#inputSearchProviders').blur();
+        }
+
+        $('#btnRuleDetailsUpdate').click(function () {
+            event.preventDefault();
+
+            //check for blank text or empty tags:
+            var _txtInstructions = ($('#txtInstructions').summernote('code') == '' || $('#txtInstructions').summernote('code') == '<p><br></p>' || $('#txtInstructions').summernote('code') == '<br>' || $('#txtInstructions').summernote('code') == '<p></p>') ? '' : $('#txtInstructions').summernote('code');
+
+            if ($('#txtName').val() == '') {
+                alert('Forneça um nome.\n\n(Please provide a name.)');
+            } else {
+                var _isActive = $("#chkAtivo").prop("checked");
+                var _isRobotEligible = $("#chkRobo").prop("checked");
+
+                var _data = JSON.stringify({
+                    ClaimRuleID: $('#hdnRuleID').val(),
+                    ClaimRuleName: $('#txtClaimRuleName').val(),
+                    IsActive: _isActive,
+                    //SortOrder: $('#txtSortOrder').val(),
+                    IsRobotEligible: _isRobotEligible,
+                    Instructions: _txtInstructions
+                });
+                console.log(_data);
+                $.ajax({
+                    type: "POST",
+                    url: '@Url.Action("UpdateRule", "Home")',
+                    cache: false,
+                    data: _data,
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (response) {
+                        if (response.indexOf('OK') >= 0) {
+                            refreshGrid('GridRules');
+                            alert('Detalhes da regra salvos com sucesso.\n(Rule details saved successfully.)');
+                        }
+                        else {
+                            alert('Ocorreu um erro durante a atualização.\n(An error occurred during the update.)\n\n' + response);
+                            $('#hdnUpdateResponse').val(response);
+                        }
+                        //Aqui esconde o MODAL
+                        $('#ruleDetailsModal').modal('hide');
+                    },
+                    error: function (response) {
+                        alert('Se produjo un error durante la actualización.' + response);
+                        $('#hdnUpdateResponse').val(response);
+                        //Aqui esconde o MODAL
+                        $('#ruleDetailsModal').modal('hide');
+                    }
+                });
+            }
+        });
+
+        function refreshGrid(e) {
+            console.log('refreshGrid: ' + e);
+            var grid = $("#" + e).data("kendoGrid");
+
+            grid.dataSource.read();
+            //grid.refresh();
+            //$('#spinner-container').css({ 'visibility': 'hidden'});
+            //console.log('refreshGrid 2: ' + e);
+        }
+
+        function getEntities(claimRuleId) {
+            console.log('getEntities');
+            $('.settings-' + claimRuleId).show();
+            getEntityCodes(claimRuleId);
+            getExclusions(claimRuleId);
+        }
+
+        function getEntityCodes(claimRuleId) {
+            //if rows exist, replace with latest...
+            if ($('#tbl' + claimRuleId + 'Codes >tbody >tr').length > 0) {
+                $('#tbl' + claimRuleId + 'Codes tr').remove();
+            }
+            //get codes
+            var _tblCodeID = '',
+                _tblCode = '',
+                _itemHTML = '';
+            var _params = JSON.stringify({
+                RuleID: claimRuleId,
+                RuleEntity: 'Codes'
+            });
+            var ruleCodes = $.ajax({
+                type: "POST",
+                url: '@Url.Action("GetRuleEntities", "Home")',
+                cache: false,
+                data: _params,
+                contentType: "application/json; charset=utf-8",
+                dataType: "json"
+            });
+            ruleCodes.done(function (response) {
+
+                if (response.length > 0) {
+                    $.each(response, function () {
+                        $.each(this, function (name, value) {
+                            switch (name) {
+                                case 'EntityID':
+                                    _tblCodeID = value;
+                                    break;
+                                case 'EntityCode':
+                                    _tblCode = value;
+                                    break;
+                            }
+                        });
+                        _itemHTML = '<tr><td>' + _tblCode + '</td><td style="width:30px;"><i class="far fa-trash-alt delete-entity-icon" title="Excluir este código." onclick="deleteEntity(' + claimRuleId + ', ' + _tblCodeID + ', \'CODES\');"></i></td></tr>';
+                        $('#tbl' + claimRuleId + 'Codes').append(_itemHTML);
+                    });
+                }
+                else {
+                    _itemHTML = '<tr><td colspan="2">Sem registros encontrados.</td></tr>';
+                    $('#tbl' + claimRuleId + 'Codes').append(_itemHTML);
+                }
+            });
+            ruleCodes.fail(function (response) {
+                console.log('ERROR - ruleCodes: ' + response)
+            });
+            //ruleCodes.always(function(response){});
+        }
+
+        function getExclusions(claimRuleId) {
+            //if rows exist, replace with latest...
+            if ($('#tbl' + claimRuleId + 'Exclusions >tbody >tr').length > 0) {
+                $('#tbl' + claimRuleId + 'Exclusions tr').remove();
+            }
+            //get provider codes
+            var _ExclusionID = '',
+                _ExclusionCode = '', _ExclusionName = '',
+                _itemHTML = '';
+            var _params = JSON.stringify({
+                RuleID: claimRuleId,
+                RuleEntity: 'Exclusions'
+            });
+            var ruleExclusions = $.ajax({
+                type: "POST",
+                url: '@Url.Action("GetRuleEntities", "Home")',
+                cache: false,
+                data: _params,
+                contentType: "application/json; charset=utf-8",
+                dataType: "json"
+            });
+            ruleExclusions.done(function (response) {
+                if (response.length > 0) {
+                    $.each(response, function () {
+                        $.each(this, function (name, value) {
+                            switch (name) {
+                                case 'EntityID':
+                                    _ExclusionID = value;
+                                    break;
+                                case 'EntityCode':
+                                    _ExclusionCode = value;
+                                    break;
+                                case 'EntityName':
+                                    _ExclusionName = value;
+                                    break;
+                            }
+                        });
+                        _itemHTML = '<tr><td style="width:40px;" title="' + _ExclusionName + '">' + _ExclusionCode + '</td><td class="ellipsis" title="' + _ExclusionName + '"><span>' + _ExclusionName + '</span></td><td style="width:12px;"><i class="far fa-trash-alt delete-entity-icon" title="Excluir este código de prestador." onclick="deleteEntity(' + claimRuleId + ', ' + _ExclusionID + ', \'EXCLUSIONS\');"></i></td></tr>';
+                        $('#tbl' + claimRuleId + 'Exclusions').append(_itemHTML);
+                    });
+                }
+                else {
+                    _itemHTML = '<tr><td colspan="2">Sem registros encontrados.</td></tr>';
+                    $('#tbl' + claimRuleId + 'Exclusions').append(_itemHTML);
+                }
+            });
+            ruleExclusions.fail(function (response) {
+                console.log('ERROR - ruleExclusions: ' + JSON.stringify(response))
+            });
+            //ruleExclusions.always(function(response){});
+        }
+
+        function deleteEntity(ruleID, entityID, entityTable) {
+            if (confirm('Tem certeza de que deseja remover este item?\n(Are you sure you want to remove this item?)')) {
+                var _params = JSON.stringify({
+                    RuleID: ruleID,
+                    EntityItemID: entityID,
+                    RuleEntity: entityTable,
+                    EntityCode: null,
+                    EntityAction: 'delete'
+                });
+                var deactivateRuleEntity = $.ajax({
+                    type: "POST",
+                    url: '@Url.Action("DeactivateRuleEntity", "Home")',
+                    cache: false,
+                    data: _params,
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json"
+                });
+                deactivateRuleEntity.done(function (response) {
+                    console.log('response: ' + response);
+                    if (response == 'OK') {
+                        getEntities(ruleID);
+                        alert('Item removido.\n(Item removed.)');
+                    } else {
+                        alert('Um erro ocorreu: ' + response);
+                    }
+                });
+                deactivateRuleEntity.fail(function (response) {
+                    console.log('response: ' + JSON.stringify(response));
+                    alert('Um erro ocorreu: ' + response);
+                });
+                //deactivateRuleEntity.always(function (response) {});
+            }
+        }
+
+        function addEntity(ruleID, entityTable, entityCode) {
+            var _params = JSON.stringify({
+                RuleID: ruleID,
+                EntityItemID: null,
+                RuleEntity: entityTable,
+                EntityCode: entityCode,
+                EntityAction: 'add'
+            });
+            var addRuleEntity = $.ajax({
+                type: "POST",
+                url: '@Url.Action("AddRuleEntity", "Home")',
+                cache: false,
+                data: _params,
+                contentType: "application/json; charset=utf-8",
+                dataType: "json"
+            });
+            addRuleEntity.done(function (response) {
+                console.log('response: ' + response);
+                if (response == 'OK') {
+                    getEntities(ruleID);
+                    alert('Item adicionado.\n(Item added.)');
+                    $('#input' + ruleID + 'Codes').val('');
+                    $('#input' + ruleID + 'Exclusions').val('');
+                } else {
+                    alert('Um erro ocorreu: ' + response);
+                }
+            });
+            addRuleEntity.fail(function (response) {
+                console.log('response: ' + JSON.stringify(response));
+                alert('Um erro ocorreu: ' + response);
+            });
+            //addRuleEntity.always(function (response) {});
+        }
+
+        $('#btn45AddNewCode').click(function () {
+            event.preventDefault();
+            addEntity($('#hdnRuleID').val(), 'CODES', $('#input45Codes').val());
+        });
+
+        $('#btn45AddNewExclusion').click(function () {
+            event.preventDefault();
+            //make sure there's a value being entered
+            if ($('#input45Exclusions').val() == '') {
+                alert('Para adicionar um novo código de prestador, você deve inserir um número válido.\n\n(To add a new provider code, you must enter a valid number.)');
+            } else {
+                //check first char, make sure it's a number
+                var _val = $('#input45Exclusions').val();
+                var _firstChar = _val.substr(0, 1);
+                if (isNaN(_firstChar)) {
+                    alert('Para adicionar um novo código de prestador, você deve inserir um número válido.\n\n(To add a new provider code, you must enter a valid number.)');
+                } else {
+                    //check for a name value after the number
+                    if (_val.search(" ") > 0) {
+                        var n = _val.indexOf(" ");
+                        var num = _val.slice(0, n);
+                        var name = _val.substr(n + 1);
+                        addEntity($('#hdnRuleID').val(), 'EXCLUSIONS', num, name);
+                    } else {
+                        alert('To add a new item, enter a number and name, separated by a space.');
+                    }
+
+                }
+
+            }
+
+            //if (isNaN($('#input45Exclusions').val())) {
+            //    alert('Para adicionar um novo código de prestador, você deve inserir um número válido.\n\n(To add a new provider code, you must enter a valid number.)');
+            //} else {
+            //    console.log('tbl45Exclusions row length: ' + $('#tbl45Exclusions >tbody >tr').length);
+            //    addEntity($('#hdnRuleID').val(), 'EXCLUSIONS', $('#input45Exclusions').val());
+            //}
+        });
+
+        $('#btn48AddNewCode').click(function () {
+            event.preventDefault();
+            addEntity($('#hdnRuleID').val(), 'CODES', $('#input48Codes').val());
+        });
+
+        //$('#btn48AddNewExclusion').click(function () {
+        //    event.preventDefault();
+        //    if (isNaN($('#input48Exclusions').val())) {
+        //        alert('Para adicionar um novo código de prestador, você deve inserir um número válido.\n\n(To add a new provider code, you must enter a valid number.)');
+        //    } else {
+        //        console.log('tbl48Exclusions row length: ' + $('#tbl48Exclusions >tbody >tr').length);
+        //        addEntity($('#hdnRuleID').val(), 'EXCLUSIONS', $('#input48Exclusions').val());
+        //    }
+        //});
+
+        //$('#inputSearchProviders').focus(function () {
+        //    $('.search-arrow-up').show();
+        //})
+
+        //$('#inputSearchProviders').focusout(function () {
+        //    $('.search-arrow-up').hide();
+        //})
+    </script>
+
+    <script>
+
+        function searchTable(inputField, tableID) {
+            var input, filter, table, tr, td, i, txtValue, td1, txtValue1;
+            input = document.getElementById(inputField);
+            filter = input.value.toUpperCase();
+            table = document.getElementById(tableID);
+            tr = table.getElementsByTagName("tr");
+            for (i = 0; i < tr.length; i++) {
+                td = tr[i].getElementsByTagName("td")[0];
+                td1 = tr[i].getElementsByTagName("td")[1];
+                if (td || td1) {
+                    txtValue = td.textContent || td.innerText;
+                    txtValue1 = td1.textContent || td1.innerText;
+                    if ((txtValue.toUpperCase().indexOf(filter) > -1) || (txtValue1.toUpperCase().indexOf(filter) > -1)) {
+                        tr[i].style.display = "";
+                    } else {
+                        tr[i].style.display = "none";
+                    }
+                }
+            }
+        }
+
+        function getRuleID() {
+            var _ruleID = parseInt($('#hdnRuleID').val(), 10);
+            if (isNaN(_ruleID)) {
+                _ruleID = 0;
+            }
+            return { RuleID: _ruleID };
+        }
+
+        function getSearchParams() {
+            console.log('getSearchParams ');
+            var _ruleID = ($('#hdnRuleID').val() != null) ? $('#hdnRuleID').val() : 0;
+            var _activeSearchGrid = $('#hdnActiveSearchGrid').val();
+            var _search_phrase = $('#inputSearchProviders').val();
+            console.log('getSearchParams: _ruleID: ' + _ruleID + ', _activeSearchGrid: ' + _activeSearchGrid + ', _search_phrase: ' + _search_phrase);
+            ////var _params = '';
+            //if (g == 'ex' && _activeSearchGrid == 'in') {
+            //    return { RuleID: _ruleID, SearchPhrase: '', GridType: g };
+            //} else {
+            //    return { RuleID: _ruleID, SearchPhrase: _search_phrase, GridType: g };
+            //}
+            ////console.log('getSearchParams: _params: ' + JSON.stringify(_params));
+            ////return _params;
+            return { RuleID: _ruleID, SearchPhrase: _search_phrase, GridType: _activeSearchGrid };
+        }
+
+        function doSearch() {
+            //console.log('doSearch: hdnGrid: ' + $('#hdnActiveSearchGrid').val());
+            var _search_phrase = $('#inputSearchProviders').val();
+            //console.log('_search_phrase: ' + _search_phrase);
+            if (_search_phrase.length >= 3) {
+                if ($('#hdnActiveSearchGrid').val() == 'in') {
+                    refreshGrid('GridInclusions');
+                } else if ($('#hdnActiveSearchGrid').val() == 'ex') {
+                    refreshGrid('GridExclusionsSearch');
+                }
+                //refreshGrid('GridInclusions');
+
+            } else if (_search_phrase.length == 0) {
+                //clear searchable grids...
+                clearSearchableGrids();
+            }
+        }
+
+        function onSearchDataBound() {
+            console.log('onSearchDataBound');
+            totalNoOfRows('GridInclusions');
+        }
+
+        function onExcludedSearchDataBound() {
+            totalNoOfRows('GridExclusionsSearch');
+        }
+
+        function totalNoOfRows(grid) {
+            console.log('totalNoOfRows: ' + grid);
+            var kendoGrid = $("#" + grid).data("kendoGrid");
+            var _grdTotal = kendoGrid.dataSource.total();
+            console.log('grdTotal: ' + _grdTotal);
+            $('#' + grid + '_included_found').html(_grdTotal);
+            $('#' + grid + '_included_counts').show();
+        }
+
+        function loadExclusionsGrid() {
+
+        }
+
+        function mergeProviders(providerCodes, isActive, isBulk) {
+            var _ruleID = $('#hdnRuleID').val();
+            var _activeSearch = $('#hdnActiveSearchGrid').val();
+            console.log('_ruleID: ' + _ruleID);
+            console.log('_activeSearch: ' + _activeSearch);
+            console.log('isActive: ' + isActive);
+            var _isActive = (isActive == 1) ? true : false;
+            var _params = JSON.stringify({
+                ProviderCodes: providerCodes,
+                RuleID: _ruleID,
+                IsActive: _isActive
+            });
+            console.log(JSON.stringify(_params));
+            var mergeResponse = $.ajax({
+                type: "POST",
+                url: '@Url.Action("MergeProviders", "Home")',
+                cache: false,
+                data: _params,
+                contentType: "application/json; charset=utf-8",
+                dataType: "json"
+            });
+            mergeResponse.done(function (response) {
+                console.log('mergeResponse.done: ' + response);
+                if (response == 'OK') {
+                    //getEntities(ruleID);
+                    var alertMsg = (isActive == '1') ? 'Exclusões de prestador removidas. (Provider exclusions removed.)' : 'Prestadores excluídos. (Providers excluded.)';
+                    alert(alertMsg);
+                    refreshGrid('GridExclusions');
+                    refreshGrid('GridRules');
+                    if (!isBulk) {
+                        if (_activeSearch == 'in') {
+                            refreshGrid('GridInclusions');
+                        } else if (_activeSearch == 'ex') {
+                            refreshGrid('GridExclusionsSearch')
+                        }
+                    }
+                    getExcludedProviderCounts();
+                } else {
+                    alert('Um erro ocorreu: ' + response);
+                }
+            });
+            mergeResponse.fail(function (response) {
+                console.log('mergeResponse.fail: ' + JSON.stringify(response));
+                alert('Um erro ocorreu: ' + response);
+            });
+            mergeResponse.always(function (response) {
+                clearHdnSelectedFields();
+            });
+        }
+
+        function clearHdnSelectedFields() {
+            $('#hdnSelectedGridExclusionsProviderIDs').val('');
+            $('#hdnSelectedGridInclusionsProviderIDs').val('');
+            $('#hdnSelectedGridExclusionsSearchProviderIDs').val('');
+        }
+
+        function updateAllProviderExclusions(isActive) {
+            var _ruleID = $('#hdnRuleID').val();
+            console.log('updateAllProviderExclusions _ruleID: ' + _ruleID);
+            console.log('updateAllProviderExclusions isActive: ' + isActive);
+            var _isActive = (isActive == 1) ? true : false;
+            var _params = JSON.stringify({
+                RuleID: _ruleID,
+                IsActive: _isActive
+            });
+            //console.log(JSON.stringify(_params));
+            var updateResponse = $.ajax({
+                type: "POST",
+                url: '@Url.Action("UpdateAllProviderExclusions", "Home")',
+                cache: false,
+                data: _params,
+                contentType: "application/json; charset=utf-8",
+                dataType: "json"
+            });
+            updateResponse.done(function (response) {
+                console.log('update done response: ' + response);
+                if (response == 'OK') {
+                    var alertMsg = (isActive == 1) ? 'Todos os prestadores incluídos. (All providers included.)' : 'Todos os prestadores excluídos. (All providers excluded.)';
+                    alert(alertMsg);
+                    refreshGrid('GridRules');
+                    //onRowSelected($('#hdnSelectedRow').val());
+                    refreshGrid('GridExclusions');
+                    refreshGrid('GridInclusions');
+                    refreshGrid('GridExclusionsSearch')
+
+                    getExcludedProviderCounts();
+                } else {
+                    alert('Um erro ocorreu: ' + response);
+                }
+            });
+            updateResponse.fail(function (response) {
+                console.log('fail response: ' + JSON.stringify(response));
+                alert('Um erro ocorreu: ' + response);
+            });
+            //updateResponse.always(function (response) {});
+        }
+
+        function getExcludedProviderCounts() {
+            var _ruleID = $('#hdnRuleID').val();
+            var _params = JSON.stringify({
+                RuleID: _ruleID
+            });
+
+            console.log('getExcludedProviderCounts: ' + JSON.stringify(_params));
+            var providerCounts = $.ajax({
+                type: "POST",
+                url: '@Url.Action("GetExcludedProviderCounts", "Home")',
+                cache: false,
+                data: _params,
+                contentType: "application/json; charset=utf-8",
+                dataType: "json"
+            });
+            providerCounts.done(function (response) {
+                $('#excluded_total').html(response[0].excluded);
+                $('#included_total').html(response[0].included);
+            });
+            providerCounts.fail(function (response) {
+                console.log('providerCounts fail response: ' + JSON.stringify(response));
+                alert('Um erro ocorreu.');
+            });
+            //providerCounts.always(function (response) {});
+        }
+
+        $('#btnExclSelected').click(function () {
+            event.preventDefault();
+            var providerCodes = $('#hdnSelectedGridInclusionsProviderIDs').val();
+            if (providerCodes.length == 0) {
+                alert('Não há códigos selecionados.\n(There are no codes selected.)');
+            } else {
+                var providerCodeCount = providerCodes.split(',').length;
+                if (confirm('Tem certeza de que deseja excluir ' + providerCodeCount + ' prestadores?\n(Are you sure you want to exclude ' + providerCodeCount + ' providers?)')) {
+                    mergeProviders(providerCodes, '0', false);
+                    $('#GridInclusions_selected').html('');
+                } else {
+                    alert('Nenhuma mudança foi feita.\n(No changes were made.)');
+                }
+            }
+        });
+
+        $('#btnInclSelected').click(function () {
+            event.preventDefault();
+            var _activeSearch = $('#hdnActiveSearchGrid').val();
+            var providerCodes = (_activeSearch == 'in') ? $('#hdnSelectedGridExclusionsProviderIDs').val() : $('#hdnSelectedGridExclusionsSearchProviderIDs').val();
+            if (providerCodes.length == 0) {
+                alert('Não há códigos selecionados.\n(There are no codes selected.)');
+            } else {
+                var providerCodeCount = providerCodes.split(',').length;
+                if (confirm('Tem certeza de que deseja remover as exclusões para esses ' + providerCodeCount + ' prestadores?\n(Are you sure you want to remove the exclusions for these ' + providerCodeCount + ' providers?)')) {
+                    mergeProviders(providerCodes, '1', false);
+                } else {
+                    alert('Nenhuma mudança foi feita.\n(No changes were made.)');
+                }
+            }
+        });
+
+        $('#btnExclAll').click(function () {
+            event.preventDefault();
+            if (confirm('Tem certeza de que deseja excluir TODOS os prestadores? Isso impedirá efetivamente que essa regra seja atingida.\n(Are you sure you want to exclude ALL providers? This will effectively prevent this rule from being hit.)')) {
+                //alert('confirmed');
+                var element = $('#exclusions-row')
+                //kendo.ui.progress(element, true);
+                updateAllProviderExclusions(0);
+            } else {
+                alert('Nenhuma mudança foi feita.\n(No changes were made.)');
+            }
+        });
+
+        $('#btnInclAll').click(function () {
+            event.preventDefault();
+            if (confirm('Tem certeza de que deseja incluir TODOS os prestadores? Isso removerá todas as exclusões de prestador desta regra.\n(Are you sure you want to include ALL providers? This will remove all provider exclusions from this rule.)')) {
+                //alert('confirmed');
+                var element = $('#exclusions-row')
+                //kendo.ui.progress(element, true);
+                updateAllProviderExclusions(1);
+            } else {
+                alert('Nenhuma mudança foi feita.\n(No changes were made.)');
+            }
+        });
+
+        //$('#inputSearchProviders').change(function () {
+        //    var searchPhrase = $('#inputSearchProviders').val();
+        //    console.log('searchPhrase: ' + searchPhrase);
+        //    console.log('searchPhrase len: ' + searchPhrase.length);
+        //    if (searchPhrase.length < 3) {
+        //        clearGrid();
+        //    //} else {
+        //    //    doSearch();
+        //    }
+        //});
+
+        $("#ruleDetailsModal").on("hidden.bs.modal", function () {
+            // Clear provider grids.
+            clearSearchableGrids();
+            clearExcludedGrid();
+        });
+
+        function clearGrid() {
+            if ($('#hdnActiveSearchGrid').val() == 'in') {
+                clearExcludedGrid();
+            } else if ($('#hdnActiveSearchGrid').val() == 'ex') {
+                clearIncludedGrid();
+            }
+        }
+
+        function clearSearchableGrids() {
+            clearIncludedGrid();
+            clearExcludedSearchGrid();
+        }
+
+        function clearIncludedGrid() {
+            var _gridInclusions = $("#GridInclusions").data("kendoGrid");
+            _gridInclusions.dataSource.data([]);
+        }
+
+        function clearExcludedGrid() {
+            var _gridExclusions = $("#GridExclusions").data("kendoGrid");
+            _gridExclusions.dataSource.data([]);
+        }
+
+        function clearExcludedSearchGrid() {
+            var _gridExclusionsSearch = $("#GridExclusionsSearch").data("kendoGrid");
+            _gridExclusionsSearch.dataSource.data([]);
+        }
+
+        function onExcelExport(e) {
+            var d = new Date();
+            e.workbook.fileName = $('#hdnRuleAbbreviation').val() + "_Excluded-Providers_" + d.toISOString() + ".xlsx";
+        }
+
+        $("#excluded_total").click(function (e) {
+            e.preventDefault();
+            var grid = $("#GridExclusions").data("kendoGrid");
+            grid.saveAsExcel();
+        });
+
+        //begin bulk provider exclusions
+
+        $('#rdoExclude').change(function () {
+            console.log('#rdoExclude clicked');
+            checkActiveBulkImportRadio();
+        })
+
+        $('#rdoInclude').change(function () {
+            console.log('#rdoInclude clicked');
+            checkActiveBulkImportRadio();
+        })
+
+        function checkActiveBulkImportRadio() {
+            console.log('checkActiveBulkImportRadio()');
+            if ($("#rdoExclude").is(":checked")) {
+                console.log('bulk-ex');
+                $('#hdnActiveBulkRadio').val('ex');
+            } else if ($("#rdoInclude").is(":checked")) {
+                console.log('bulk-in');
+                $('#hdnActiveBulkRadio').val('in');
+            }
+        }
+
+        $('#btnSaveBulk').click(function (e) {
+            e.preventDefault();
+            if ($('#txtBulkCodes').val() == '') {
+                alert('Cole ou digite códigos de prestador válidos no campo de entrada.\nPaste or type valid provider codes in the entry field.');
+            } else if ($('#txtBulkCodes').val().length >= 9000) {
+                alert('O número de prestadores que você está atualizando é muito grande. Você pode atualizar no máximo 1000 prestadores por vez.\n(The number of providers you are updating is too large. You can update a maximum of 1000 providers at a time.)')
+            } else {
+                var _codes = $('#txtBulkCodes').val();
+                var _codesFixed = _codes.replace(/[\n\r]/g, ',').replace(' ', '').substring(0, _codes.length - 1);
+                var _lastChar = _codes.substring(_codes.length - 1);
+                if (_lastChar.isNaN) {
+                    _codesFixed = _codesFixed.substring(0, _codesFixed.length - 1);
+                }
+                var _isActive = ($('#hdnActiveBulkRadio').val() == 'ex') ? 0 : 1;
+
+                mergeProviders(_codesFixed, _isActive, true);
+                clearSearchableGrids();
+                $('#txtBulkCodes').val('');
+            }
+        });
+
+        $('#btnClearBulk').click(function (e) {
+            e.preventDefault();
+            $('#txtBulkCodes').val('');
+        });
+
+        $('#testgrid').click(function (e) {
+            e.preventDefault();
+            refreshGrid('GridQVMC');
+        });
+
+        $("#btnExportExcel").click(function (e) {
+            e.preventDefault();
+            var grid = $("#GridRules").data("kendoGrid");
+
+            grid.showColumn("IsActiveYN");
+            grid.hideColumn("IsActiveHTML");
+
+            grid.showColumn("IsAutoDenialYN");
+            grid.hideColumn("IsAutoDenialHTML");
+
+            grid.showColumn("IsRobotEligibleYN");
+            grid.hideColumn("IsRobotEligibleHTML");
+
+            grid.showColumn("HasInstructionsYN");
+            grid.hideColumn("HasInstructions");
+
+            grid.saveAsExcel();
+
+        });
+
+        function resetGridAfterExport(e) {
+            e.sender.hideColumn("IsActiveYN");
+            e.sender.showColumn("IsActiveHTML");
+
+            e.sender.hideColumn("IsAutoDenialYN");
+            e.sender.showColumn("IsAutoDenialHTML");
+
+            e.sender.hideColumn("IsRobotEligibleYN");
+            e.sender.showColumn("IsRobotEligibleHTML");
+
+            e.sender.hideColumn("HasInstructionsYN");
+            e.sender.showColumn("HasInstructions");
+
+        };
+
+        function getRuleCountSummary() {
+            var ruleCountSummary = $.ajax({
+                type: "POST",
+                url: '@Url.Action("GetRuleCountSummary", "Home")',
+                cache: false,
+                //data: _params,
+                contentType: "application/json; charset=utf-8",
+                dataType: "json"
+            });
+            ruleCountSummary.done(function (response) {
+                $('#rules_ctv_val').html(response[0].CTV_RULE_COUNT);
+                $('#rules_pi_val').html(response[0].PI_RULE_COUNT);
+                $('#rules_tot_val').html(response[0].ACTIVE_RULE_COUNT);
+                $('#rules_chg_val_30').html(response[0].CHANGED_LAST_30);
+                $('#rules_chg_val_60').html(response[0].CHANGED_LAST_60);
+                $('#rules_chg_val_90').html(response[0].CHANGED_LAST_90);
+                $('#rules_ctv_val_inactive').html(response[0].INACTIVE_CTV_RULE_COUNT);
+                $('#rules_pi_val_inactive').html(response[0].INACTIVE_PI_RULE_COUNT);
+                $('#rules_tot_val_inactive').html(response[0].INACTIVE_RULE_COUNT);
+            });
+            ruleCountSummary.fail(function (response) {
+                console.log('getRuleCountSummary fail response: ' + JSON.stringify(response));
+                alert('Um erro ocorreu.');
+            });
+            //ruleCountSummary.always(function (response) {});
+        }
+        function getSelectNurseValue() {
+            return $('#SelectNurseID').val() || '';
+        }
+
+        function getSelectNurseText() {
+            return $('#SelectNurseIDText').text() || '';
+        }
+
+        function hasSelectNurseSelection() {
+            return getSelectNurseValue() !== '';
+        }
+
+        function resetSelectNurseDropdown() {
+            $('#SelectNurseID').val('');
+            $('#SelectNurseIDText').text('Selecione um item');
+            $('#SelectNurseIDColorDot').hide().css('background-color', '');
+            $('#SelectNurseIDMenu').empty();
+            $('#SelectNurseIDToggle').prop('disabled', true);
+        }
+
+        function bindSelectNurseDropdown(data) {
+            var $menu = $('#SelectNurseIDMenu');
+            $menu.empty();
+            resetSelectNurseDropdown();
+
+            $.each(data, function (index, item) {
+                var $a = $('<a href="#" role="menuitem"></a>')
+                    .attr('data-value', item.Value)
+                    .attr('data-text', item.Text);
+                if (item.CorFundo) {
+                    $a.attr('data-cor', item.CorFundo);
+                }
+                var $opt = $('<span class="dml-tabela-option"></span>');
+                $opt.append($('<span class="dml-tabela-option-text"></span>').text(item.Text));
+                if (item.CorFundo) {
+                    $opt.append($('<span class="dml-color-dot"></span>').css('background-color', item.CorFundo));
+                }
+                $a.append($opt);
+                $menu.append($('<li></li>').append($a));
+            });
+
+            $('#SelectNurseIDToggle').prop('disabled', false);
+        }
+
+        $(document).on('click', '#SelectNurseIDMenu a', function (e) {
+            e.preventDefault();
+            var $a = $(this);
+            $('#SelectNurseID').val($a.attr('data-value'));
+            $('#SelectNurseIDText').text($a.attr('data-text'));
+            var cor = $a.attr('data-cor');
+            if (cor) {
+                $('#SelectNurseIDColorDot').css('background-color', cor).show();
+            } else {
+                $('#SelectNurseIDColorDot').hide();
+            }
+            HabilitaBotao();
+        });
+
+        function abrirModalImportacaoDML(_nomeRegra) {
+            var myInput = document.getElementById('btnImportarDMLExec');
+            myInput.disabled = true;
+            var myInputValidEstrut1 = document.getElementById('btnValidarEstrutura');
+            myInputValidEstrut1.disabled = true;
+            var btnImportarModelo = document.getElementById('btnImportarModelo');
+            btnImportarModelo.disabled = true;
+
+            document.getElementById('seletorDeArquivo').value = null;
+            document.getElementById('minhaDivOK').textContent = '';
+            document.getElementById('minhaDivErro').textContent = '';
+            document.getElementById('minhaDivErroDetalhes').innerHTML = '';
+
+            var tituloRegra = 'Regra selecionada: ' + _nomeRegra;
+            $('#ModalAbbreviationImportacao').html(tituloRegra);
+            $('#ModalAbbreviationRuleDetails').html(tituloRegra);
+
+            var url = '@Url.Action("GetListaDeItens", "Home")';
+            var $modalImportacao = $('#frmImportacaoDML');
+
+            if (!$modalImportacao.parent().is('body')) {
+                $modalImportacao.appendTo('body');
+            }
+
+            $modalImportacao.one('shown.bs.modal', function () {
+                $modalImportacao.css('z-index', 1060);
+                $('.modal-backdrop').last().css('z-index', 1055);
+
+                resetSelectNurseDropdown();
+
+                $.post(url, { NomeRegra: _nomeRegra })
+                    .done(function (data) {
+                        bindSelectNurseDropdown(data);
+                        document.getElementById('btnValidarEstrutura').disabled = true;
+                    });
+            });
+
+            $modalImportacao.modal('show');
+        }
+
+        $('#btnImportarDML').click(function () {
+            const _nomeRegra = document.getElementById('hidden-regra').value;
+            abrirModalImportacaoDML(_nomeRegra);
+        });
+        $('#btnExportarArqImportado').click(async function (e)
+        {
+            try {
+                document.getElementById("loadingOverlay").style.display = "block";
+
+                e.preventDefault();
+
+                e.stopPropagation();
+
+                var valor = getSelectNurseValue();
+                var textoSelecionado = getSelectNurseText();
+
+                const campoOculto = document.getElementById('hidden-regra');
+                const _nomeRegra = campoOculto.value;
+
+                var nome_arquivoOficial = _nomeRegra +"_" + textoSelecionado +"-EXPORTAÇÃO-ARQUIVO-IMPORTADO.xlsx";
+                const response = await fetch('@Url.Action("ExportacaoArqImportadoAutomacao", "Home")?ValorSelecionado=' + valor + '&nomedoarquivo=' + nome_arquivoOficial + '&NomeRegra=' + _nomeRegra, {
+
+                    method: 'GET',
+
+                });
+
+                if (!response.ok) {
+                    swal("Atenção!", "Erro na Rede, por favor tente mais tarde.", "error",);
+                }
+
+                // 2. Obtém o cabeçalho Content-Type
+                const contentType = response.headers.get("content-type");
+
+                // 3. Verifica se o tipo é JSON
+                if (contentType && contentType.includes("application/json")) {
+                    const data = await response.json();
+
+                    if (data.codigo == 1) {
+                        document.getElementById("loadingOverlay").style.display = "none";
+                        swal("Atenção!", data.message, "error",);
+                    }
+
+                }
+                else {
+
+
+                    // Receber a resposta como Blob (binary data)
+                    const blob = await response.blob();
+
+                    // Criar uma URL temporária para o Blob
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+
+                    // Definir o nome do arquivo
+                    a.download = nome_arquivoOficial;
+                    document.body.appendChild(a);
+
+                    // Clicar automaticamente para iniciar o download
+                    a.click();
+
+                    // Limpar
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    document.getElementById("loadingOverlay").style.display = "none";
+
+                    $('#frmImportacaoDML').modal({
+                        backdrop: 'static',
+                        keyboard: false,
+                        show: true
+                    });
+                    swal("Atenção!", "O Download foi realizado com Sucesso!!", "success",);
+
+                }
+
+            } catch (error) {
+                document.getElementById("loadingOverlay").style.display = "none";
+                swal("Atenção!", "Erro ao fazer a requisição. Arquivo pode não existir:", "error",);
+            }
+        });
+
+
+        $('#btnCancelar').click(function (e) {
+
+            document.getElementById("loadingOverlay").style.display = "block";
+
+            e.preventDefault();
+
+            e.stopPropagation();
+
+            var btnExpArqImpt = document.getElementById('btnExportarArqImportado');
+            btnExpArqImpt.disabled = true;
+
+
+            document.getElementById("loadingOverlay").style.display = "none";
+
+        });
+
+
+
+        $('#btnValidarEstrutura').click(function (e) {
+
+            document.getElementById("loadingOverlay").style.display = "block";
+            e.preventDefault();
+            e.stopPropagation();
+
+            var formData = new FormData();
+            var fileInput = document.getElementById('seletorDeArquivo');
+            var file = fileInput.files[0];
+
+            if (file === undefined) {
+                document.getElementById("loadingOverlay").style.display = "none";
+                $('#frmImportacaoDML').modal({
+                    backdrop: 'static',
+                    keyboard: false,
+                    show: true
+                });
+                swal("Atenção!", "Por favor selecione um arquivo para Validar Estrutura!", "error",);
+            }
+            //if (str.includes(substr) == true)
+            else
+            {
+                if (hasSelectNurseSelection()) {
+
+                    const nomeDoArquivo = file.name;
+                    const str = nomeDoArquivo;
+                    const substr = '.xlsx';
+                    formData.append('seletorDeArquivo', file);
+                    formData.append('ValorRuleIdParam', getSelectNurseValue());
+
+                    const campoOculto = document.getElementById('hidden-regra');
+                    const _nomeRegra = campoOculto.value;
+                    formData.append('NomeRegra', _nomeRegra);
+
+                    fetch('@Url.Action("ValidarEstrutura", "Home")', {
+                        method: 'POST',
+                        body: formData
+
+
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            //SUCESS RETORNO POST
+                            if (data.codigo == 1) {
+
+                                //Atribui o valor da variavel - ProcessLogId
+                                let _processlogId = document.getElementById('Processlogid');
+                                _processlogId.value = data.ProcessLogId;
+
+                                swal("Atenção!", data.message, "success",);
+
+                                // alert(ProcessLogId);
+                                //SUCESSO
+                                let minhaDivSucesso = document.getElementById('minhaDivOK');
+                                minhaDivSucesso.textContent = data.msgStatus;
+
+                                //ERRO
+                                let minhaDivErro1 = document.getElementById('minhaDivErro');
+                                minhaDivErro1.textContent = "0 Erros.";
+
+
+                                var myInputOK = document.getElementById('btnImportarDMLExec');
+                                myInputOK.disabled = false;
+
+                                var myInputOKValidarEstrutc = document.getElementById('btnValidarEstrutura');
+                                myInputOKValidarEstrutc.disabled = true;
+
+
+                                document.getElementById('minhaDivErroDetalhes').innerHTML = 'Não contém erros';
+
+
+                            }
+                            //ERROR RETORNO POST
+                            else if (data.codigo == 2) {
+
+                                swal("Atenção!", data.message, "error",);
+
+                                var myInputErro = document.getElementById('btnImportarDMLExec');
+                                // Disable the input field
+                                myInputErro.disabled = true;
+
+                                //SUCESSO
+                                let minhaDivSucesso1 = document.getElementById('minhaDivOK');
+                                minhaDivSucesso1.textContent = "Validação não realizada.";
+
+                                //Erro
+                                let minhaDiv = document.getElementById('minhaDivErro');
+                                minhaDiv.textContent = data.msgStatus;
+
+                                let minhaDivErroDetalhes = document.getElementById('minhaDivErroDetalhes');
+
+                                let textoFormat = data.msgStatusDetalhes;
+                                let resultFin = textoFormat.replaceAll('!!', '<br>');
+
+                                minhaDivErroDetalhes.innerHTML = resultFin;//;
+
+
+
+                            }
+
+                        })
+                        .catch(error => {
+
+                            $('#frmImportacaoDML').modal({
+                                backdrop: 'static',
+                                keyboard: false,
+                                show: true
+                            });
+                            swal("Atenção!", data.message, "error",);
+                        })
+                        .finally(() => {
+
+                            $('#frmImportacaoDML').modal({
+                                backdrop: 'static',
+                                keyboard: false,
+                                show: true
+                            });
+                            // 2. Esconder loading independente de sucesso ou erro
+                            document.getElementById("loadingOverlay").style.display = "none";
+                        });
+                }
+                else
+                {
+                    $('#frmImportacaoDML').modal({
+                        backdrop: 'static',
+                        keyboard: false,
+                        show: true
+                    });
+                    document.getElementById("loadingOverlay").style.display = "none";
+                    swal("Atenção!", "Por favor selecione um item da lista de tabelas cadastradas para esta regra!", "error",);
+                }
+
+            }
+            
+            $('#frmImportacaoDML').modal({
+                backdrop: 'static',
+                keyboard: false,
+                show: true
+            });
+        });
+
+        const botao = document.getElementById("btnImportarDMLExec");
+        botao.addEventListener("click", function (e) {
+            document.getElementById("loadingOverlay").style.display = "block";
+            e.preventDefault();
+            e.stopPropagation();
+
+            var formData = new FormData();
+            var fileInput = document.getElementById('seletorDeArquivo');
+            var file = fileInput.files[0];
+
+            // O primeiro argumento 'arquivo' deve corresponder ao nome do parâmetro C#
+            formData.append('seletorDeArquivo', file);
+
+            formData.append('ValorRuleIdParam', getSelectNurseValue());
+
+            const campoOculto = document.getElementById('hidden-regra');
+            const _nomeRegra = campoOculto.value;
+            formData.append('NomeRegra', _nomeRegra);
+
+            //Atribui o valor da variavel - ProcessLogId - VALIDADO
+            let _processlogIdExec = document.getElementById('Processlogid');
+            const ProcesslogIdExecDML = _processlogIdExec.value;
+            formData.append('ProcesslogidExec', ProcesslogIdExecDML);
+            
+            fetch('@Url.Action("UpLoadFile", "Home")', {
+                method: 'POST',
+                body: formData
+
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.codigo == 1) {
+
+
+                        //SUCESSO
+                        let minhaDivSucesso1 = document.getElementById('minhaDivOK');
+                        minhaDivSucesso1.textContent = data.message;
+
+                        //ERRO
+                        let minhaDivErro2 = document.getElementById('minhaDivErro');
+                        minhaDivErro2.textContent = "0 Erros.";
+
+                        let minhaDivDetalhes = document.getElementById('minhaDivErroDetalhes');
+
+                        let textoFormat = data.msgStatusDetalhes;
+                        let resultFin = textoFormat.replaceAll('!!', '<br>');
+
+                        minhaDivDetalhes.innerHTML = resultFin;//;
+
+                        //Deixa o botão de Imoprta DML Execute desabilitado
+                        var myInputOK = document.getElementById('btnImportarDMLExec');
+                        // Disable the input field
+                        myInputOK.disabled = true;
+
+
+                        swal("Atenção!", data.message, "success",);
+                    }
+                    else if (data.codigo == 2) {
+
+                        swal("Atenção!", data.message, "error",);
+                    }
+
+                })
+                .catch(error => {
+                    $('#frmImportacaoDML').modal({
+                        backdrop: 'static',
+                        keyboard: false,
+                        show: true
+                    });
+                    swal("Atenção!", data.message, "error",);
+                })
+                .finally(() => {
+                    $('#frmImportacaoDML').modal({
+                        backdrop: 'static',
+                        keyboard: false,
+                        show: true
+                    });
+                    // 2. Esconder loading independente de sucesso ou erro
+                    document.getElementById("loadingOverlay").style.display = "none";
+                });
+            $('#frmImportacaoDML').modal({
+                backdrop: 'static',
+                keyboard: false,
+                show: true
+            });
+        });
+
+
+        function UploadArquivoDML(path) {
+            var formData = new FormData();
+            var fileInput = document.getElementById('seletorDeArquivo');
+            var file = fileInput.files[0];
+
+            var myInputErroValidEstrut = document.getElementById('btnValidarEstrutura');
+            myInputErroValidEstrut.disabled = false;
+
+            var btnImpExec = document.getElementById('btnImportarDMLExec');
+            btnImpExec.disabled = true;
+
+            // O primeiro argumento 'arquivo' deve corresponder ao nome do parâmetro C#
+            formData.append('seletorDeArquivo', file);
+
+        }
+
+        function HabilitaBotao() {
+            var btnDownModel = document.getElementById('btnImportarModelo');
+            btnDownModel.disabled = false;
+
+            var btnImpExec = document.getElementById('btnImportarDMLExec');
+            btnImpExec.disabled = true;
+
+            var btnExpArqImpt = document.getElementById('btnExportarArqImportado');
+            btnExpArqImpt.disabled = false;
+
+        }
+
+        $('#btnImportarModelo').click(async function (e)
+        {
+        //async function downloadExcel() {
+            try {
+                document.getElementById("loadingOverlay").style.display = "block";
+
+                e.preventDefault();
+                e.stopPropagation();
+
+                var valor = getSelectNurseValue();
+                var textoSelecionado = getSelectNurseText();
+
+                const campoOculto = document.getElementById('hidden-regra');
+                const _nomeRegra = campoOculto.value;
+                var nome_arquivoOficial = _nomeRegra + "_" + textoSelecionado + ".xlsx";
+
+                const response = await fetch('@Url.Action("DownloadArquivoModelo", "Home")?ValorSelecionado=' + valor + '&NomeRegra=' + _nomeRegra + '&NomArqOficial=' + nome_arquivoOficial, {
+
+                    method: 'GET',
+
+                 });
+
+                if (!response.ok) {
+                    swal("Atenção!", "Erro na Rede, por favor tente mais tarde.", "error",);
+                }
+
+                // Receber a resposta como Blob (binary data)
+                const blob = await response.blob();
+
+                // Criar uma URL temporária para o Blob
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+
+                // Definir o nome do arquivo
+                a.download = nome_arquivoOficial;
+                document.body.appendChild(a);
+
+                // Clicar automaticamente para iniciar o download
+                a.click();
+
+                // Limpar
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+                document.getElementById("loadingOverlay").style.display = "none";
+
+                            $('#frmImportacaoDML').modal({
+                                                backdrop: 'static',
+                                                keyboard: false,
+                                                show: true
+                                            });
+                                            swal("Atenção!", "O Download foi realizado com Sucesso!!", "success",);
+
+            } catch (error) {
+                swal("Atenção!", "Erro ao fazer a requisição. Arquivo pode não existir:", "error",);
+            }
+        });
+
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+        //$('#btnImportarModelo').click(function (e) {
+        //    document.getElementById("loadingOverlay").style.display = "block";
+        //    e.preventDefault();
+        //    e.stopPropagation();
+
+        //    //Homologação
+        //    //var url = "/CTV_AMIL/Home/DownloadArquivoModelo";
+
+        //    //Local
+        //    var url = "/Home/DownloadArquivoModelo";
+
+
+        //    var nome = "Teste OK";
+        //    var valor = $('#SelectNurseID').val();
+
+        //    // 1. Seleciona o elemento <select> pelo ID
+        //    var combo = document.getElementById("SelectNurseID");
+
+        //    // 2. Obtém o texto da opção selecionada
+        //    var textoSelecionado = combo.options[combo.selectedIndex].text;
+
+
+
+        //    const campoOculto = document.getElementById('hidden-regra');
+        //    const _nomeRegra = campoOculto.value;
+        //    var test_nome_arquivo = _nomeRegra + "_" + textoSelecionado + ".xlsx";
+        //    $.post(url, { ValorSelecionado: valor, NomeRegra: _nomeRegra, NomArqOficial: test_nome_arquivo })
+        //        .done(function (data, textStatus, jqXHR) {
+
+        //            // Valide os dados retornados aqui
+        //            if (data.error === false) {
+        //                // Ação se a validação personalizada do backend for OK
+        //                $('#frmImportacaoDML').modal({
+        //                    backdrop: 'static',
+        //                    keyboard: false,
+        //                    show: true
+        //                });
+        //                alert("Erro ao fazer o POST");
+        //            }
+        //            else
+        //            {
+                      
+
+        //                // Receber a resposta como Blob (binary data)
+        //                const blob = response.blob();
+
+        //                // Criar uma URL temporária para o Blob
+        //                const url = window.URL.createObjectURL(blob);
+        //                const a = document.createElement('a');
+        //                a.style.display = 'none';
+        //                a.href = url;
+
+        //                // Definir o nome do arquivo
+        //                a.download = test_nome_arquivo;
+        //                document.body.appendChild(a);
+
+        //                // Clicar automaticamente para iniciar o download
+        //                a.click();
+
+        //                // Limpar
+        //                window.URL.revokeObjectURL(url);
+        //                document.body.removeChild(a);
+
+        //                ////25/02/2026 11:41
+        //                ////Homologação
+        //                ////fetch('http://amlwebe1sp0256.grupoamil.com.br/CTV_AMIL/Content/' + test_nome_arquivo)
+
+        //                ////Local
+        //                ////fetch('http://10.29.80.123/Content/' + test_nome_arquivo)
+
+        //                ////Desenvolvimento
+        //                //fetch('http://localhost:60461/Content/' + test_nome_arquivo)
+        //                //    .then(response => {
+        //                //        if (response.ok) {
+        //                //            const link = document.createElement('a');
+
+        //                //            //Homologação
+        //                //            //link.href = 'http://amlwebe1sp0256.grupoamil.com.br/CTV_AMIL/Content/' + test_nome_arquivo;
+
+
+        //                //            //Local
+        //                //            //link.href = 'http://10.29.80.123/Content/' + test_nome_arquivo;
+
+        //                //            //Desenvolvimento
+        //                //            //link.href = 'http://localhost:60461/Content/' + test_nome_arquivo;
+
+
+        //                //            //link.download = test_nome_arquivo;
+        //                //            //link.click();
+
+
+
+
+
+
+        //                //            $('#frmImportacaoDML').modal({
+        //                //                backdrop: 'static',
+        //                //                keyboard: false,
+        //                //                show: true
+        //                //            });
+        //                //            swal("Atenção!", "O Download foi realizado com Sucesso!!", "success",);
+        //                //        } else {
+        //                //            $('#frmImportacaoDML').modal({
+        //                //                backdrop: 'static',
+        //                //                keyboard: false,
+        //                //                show: true
+        //                //            });
+        //                //            swal("Atenção!", "O arquivo não existe ou não está acessível.", "error",);
+        //                //        }
+        //                //    })
+        //                //    .catch(error => {
+        //                //        $('#frmImportacaoDML').modal({
+        //                //            backdrop: 'static',
+        //                //            keyboard: false,
+        //                //            show: true
+        //                //        });
+        //                //        swal("Atenção!", "Erro ao fazer a requisição. Arquivo pode não existir:", "error",);
+        //                //    })
+        //                //    //Teste
+        //                //    .finally(() => {
+        //                //        $('#frmImportacaoDML').modal({
+        //                //            backdrop: 'static',
+        //                //            keyboard: false,
+        //                //            show: true
+        //                //        });
+        //                //        // 2. Esconder loading independente de sucesso ou erro
+        //                //        document.getElementById("loadingOverlay").style.display = "none";
+        //                //    });
+
+
+
+        //            }
+
+        //    });
+
+
+        //});
+
+        function abrirSeletorDeArquivo(path) {
+
+            alert(path);
+            // Obtém o elemento input
+            const inputArquivo = document.getElementById('seletorDeArquivo');
+
+            // Simula um clique no input, o que abre a janela de busca do sistema
+            inputArquivo.click();
+        }
+    </script>
+}
+<style>
+    #c:hover {
+        color: #ffffff;
+    }
+</style>
+@using (@Html.BeginForm())
+{
+    <link href="~/Content/Rules.css" rel="stylesheet" />
+    <link href="~/Content/summernote.min.css" rel="stylesheet" />
+    <input type="hidden" id="hdnSelectedGridExclusionsProviderIDs" value="" />
+    <input type="hidden" id="hdnSelectedGridInclusionsProviderIDs" value="" />
+    <input type="hidden" id="hdnSelectedGridExclusionsSearchProviderIDs" value="" />
+    <input type="hidden" id="hdnActiveSearchGrid" value="" />
+    <input type="hidden" id="hdnActiveBulkRadio" value="" />
+    <input type="hidden" id="hdnRuleID" />
+    <input type="hidden" id="hdnRuleAbbreviation" />
+    <input type="hidden" id="hdnUpdateResponse" />
+
+    <br />
+    <br />
+
+
+    <div class="row">
+        <div class="col-md-12">
+            <div>
+                <div style="float:left;">
+                    <h2>Regras</h2>
+                </div>
+                <div style="float:right; padding-top:20px;">
+                    <span class="rules_ativo">Ativo:&nbsp; CTV <span id="rules_ctv_val"></span>,&nbsp; PI <span id="rules_pi_val"></span>,&nbsp; Total <span id="rules_tot_val"></span></span>
+                    <span class="rules_inativo">Inativo:&nbsp; CTV <span id="rules_ctv_val_inactive"></span>,&nbsp; PI <span id="rules_pi_val_inactive"></span>,&nbsp; Total <span id="rules_tot_val_inactive"></span></span>
+                    <span class="rules_chg">Alterações últimas 30 dias: <span id="rules_chg_val_30"></span> &nbsp;60 dias: <span id="rules_chg_val_60"></span> &nbsp;90 dias: <span id="rules_chg_val_90"></span></span>
+                    <button id="btnExportExcel" class="btn btn-xs btn-primary" title="Exportar para Excel. (Export to Excel.)">Exportar para Excel. <i class="far fa-file-excel"></i></button>
+                </div>
+                <div class="clearboth"></div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+
+            <div>
+                @(Html.Kendo().Grid<CTVAMIL_2.Models.uspGetRules_Result>()
+                    .Name("GridRules")
+                    .Filterable(filterable => filterable
+                        .Extra(false)
+                        .Operators(operators => operators
+                            .ForString(str => str.Clear()
+                                .StartsWith("Começa com")
+                                .IsEqualTo("É igual a")
+                                .IsNotEqualTo("Não é igual a")
+                                .Contains("Contém")
+                                .EndsWith("Termina com")
+                        ))
+                    )
+                    //.Filterable(ftb => ftb.Mode(GridFilterMode.Row))
+                    .Sortable()
+                    .Pageable(p =>
+                    {
+                        p.PageSizes(new[] { 5, 15, 30 });
+                    })
+                    .Events(events => events
+                        .Change("onRowSelected")
+                        .ExcelExport("function(e){ resetGridAfterExport(e) }")
+                    )
+                    .Excel(excel => excel
+                        .AllPages(true)
+                    )
+                    .DataSource(dataSource => dataSource
+                        .Ajax()
+                        //.Model(m =>
+                        //{
+                        //    m.Id("ClaimRuleID");
+                        //    m.Field("AddDate", typeof(string));
+                        //    m.Field("ChangeDate", typeof(DateTime));
+                        //})
+                        .PageSize(15)
+                        .Read(read => read
+                            .Action("GetRules", "Home")
+                        )
+                    )
+                    .Selectable(selectable => selectable
+                        .Mode(GridSelectionMode.Single))
+                        .Columns(columns =>
+                        {
+                            columns.Bound(claimRule => claimRule.IsActiveHTML).Title("Ativo").Encoded(false).HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;" });
+                            columns.Bound(claimRule => claimRule.IsActiveYN).Title("Ativo").Hidden(true);
+                            columns.Bound(claimRule => claimRule.Abbreviation).Title("Abreviação").HeaderHtmlAttributes(new { @title = "Abreviação" });
+                            columns.Bound(claimRule => claimRule.ClaimRuleName).Title("Nome").Width(300);
+                            columns.Bound(claimRule => claimRule.SortORder).Title("Seqüência").HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;" });
+                            columns.Bound(claimRule => claimRule.IsAutoDenialHTML).Title("Glosa automática").Encoded(false).HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;", @title = "Glosa automática" });
+                            columns.Bound(claimRule => claimRule.IsAutoDenialYN).Title("Glosa automática").Hidden(true);
+                            columns.Bound(claimRule => claimRule.RuleSourceID).Title("Hieraquia usuario").HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;", @title = "Hieraquia Usuario" });
+                            columns.Bound(claimRule => claimRule.IsRobotEligibleHTML).Title("Qualificado").Encoded(false).HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;", @title = "Elegível para enviar ao serviço da web." });
+                            columns.Bound(claimRule => claimRule.IsRobotEligibleYN).Title("Qualificado").Hidden(true);
+                            columns.Bound(claimRule => claimRule.HasInstructions).Title("Tem instruções").Encoded(false).HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;", @title = "Tem instruções" });
+                            columns.Bound(claimRule => claimRule.HasInstructionsYN).Title("Tem instruções").Hidden(true);
+                            //columns.Bound(claimRule => claimRule.ExcludedProviders).Title("Prest. Excl.").Encoded(false).HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;", @title = "Prestadores excluídos" });
+                            //columns.Bound(claimRule => claimRule.IncludedProviders).Title("Prest. Incl.").Encoded(false).HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;", @title = "Prestadores incluídos" });
+                            columns.Bound(claimRule => claimRule.AddDate).Width(150).Format("{0:d/M/yyyy, H:mm}").Title("Em produção").Encoded(false).HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;", @title = "Data colocada em produção" });
+                            columns.Bound(claimRule => claimRule.ChangeDate).Width(150).Format("{0:d/M/yyyy, H:mm}").Title("Última mudança").Encoded(false).HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;", @title = "Data da última mudança" });
+                            columns.Bound(claimRule => claimRule.LoginName).Title("Alterado por").Encoded(false).HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;", @title = "Alterado por" }).HtmlAttributes(new { @title = "#=ChangeByName#" });
+                            columns.Bound(claimRule => claimRule.ClaimRuleID).Title("ID").Width(30).HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;" }).Filterable(false);
+
+                            //columns.Bound(claimRule => claimRule.Instructions).Hidden(true);
+                        }
+                    )
+                    .Groupable()
+                    .Scrollable(s => s.Height("400px"))
+                    .Pageable(x => x.PageSizes(new List<object> { 15, 50, 100, "all" }).Refresh(true))
+                    .Resizable(resize => resize.Columns(true))
+                )
+            </div>
+
+        </div>
+    </div>
+    <!-- Oculto por padrão (display: none) -->
+    <div id="loadingOverlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.7); z-index:9999; text-align:center; padding-top:20%;">
+        <div class="spinner"></div> <!-- Você pode usar um GIF ou CSS -->
+        <p>Carregando, por favor aguarde...</p>
+    </div>
+    //Desenvolvimento da tela de IMPORTAÇÃO DE DML - Igor
+    <div id="frmImportacaoDML" class="modal fade" role="dialog">
+        <div class="modal-dialog modal-dialog-scrollable" style="width:350px;">
+            <!-- Modal content-->
+            <div class="modal-content" style="background-color:#f6f6f6;">
+                <div class="modal-header" style="background-color:#428bca; color:#ffffff; border-radius:6px 6px 0 0;">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title"><span id="ModalAbbreviationImportacao"></span></h4>
+                </div>
+                <div class="modal-body" style="width:100%;">
+
+
+                    @*Detalhes da regra*@
+                    <div class="row">
+
+                        <!-- <div class="col-md-11">
+                        &nbsp;
+
+                            </div>-->
+
+
+                        <div class="col-md-11 importacao-dml-content">
+                            <input type="hidden" name="_nmregra" id="hidden-regra">
+                            <h4 class="importacao-dml-title">Atualização DML</h4>
+                            <div class="importacao-dml-label">Tabela(s):</div>
+                            <div class="importacao-dml-tabela-field">
+                                <div class="dropdown dml-tabela-dropdown">
+                                    <input type="hidden" id="SelectNurseID" name="SelectNurseID" value="" />
+                                    <button type="button" class="btn btn-default form-control dml-tabela-dropdown-toggle" id="SelectNurseIDToggle" data-toggle="dropdown" disabled>
+                                        <span class="dml-tabela-option">
+                                            <span class="dml-tabela-option-text" id="SelectNurseIDText">Selecione um item</span>
+                                            <span class="dml-color-dot" id="SelectNurseIDColorDot" style="display:none;"></span>
+                                        </span>
+                                        <span class="caret dml-tabela-caret"></span>
+                                    </button>
+                                    <ul class="dropdown-menu dml-tabela-dropdown-menu" id="SelectNurseIDMenu" role="menu"></ul>
+                                </div>
+                            </div>
+
+                            <button id="btnImportarModelo" type="button" class="btn btn-default importacao-dml-btn" data-dismiss="modal" style="background-color: #428bca; color: #ffffff; width: 273px;">Download Modelo</button>
+                            <button id="btnValidarEstrutura" type="button" class="btn btn-default importacao-dml-btn" data-dismiss="modal" style="background-color: #428bca; color: #ffffff;width:273px;">Validar Estrutura</button>
+                            <button id="btnExportarArqImportado" type="button" class="btn btn-default importacao-dml-btn" data-dismiss="modal" style="background-color: #428bca; color: #ffffff;width:273px;">Exportação Arquivo Importado</button>
+
+                            <div style="border: 1px solid black; background-color: #dcdcdc; width: 273px; margin-top: 12px;">
+                                <p class="importacao-dml-status-title">Status do Processamento</p>
+                                <!--<img src="~/Content/img/check_img.png" width="13" height="13">  Processamento concluído com sucesso<br>
+                                <img src="~/Content/img/check_img.png" width="13" height="13">  12 registros inseridos com sucess<br>
+                                <img src="~/Content/img/check_img.png" width="13" height="13">  5 registros atualizados<br>
+                                <img src="~/Content/img/check_img.png" width="13" height="13">  3 excluídos <br> <img src="~/Content/img/reg_dupli.png" width="18" height="18">-->
+
+                                <img src="~/Content/img/check_img.png" width="13" height="13"><label id="minhaDivOK"></label> <br />
+                                <img src="~/Content/img/erro.png" width="13" height="13"><label id="minhaDivErro"></label><br />
+                                <label id="minhaDivErroDetalhes"></label>
+                                <!--<div id="minhaDiv"></div>-->
+
+                                <input type="hidden" id="txtDupli" name="txtDupli" value="" />
+                                <input type="hidden" id="Processlogid" name="Processlogid" value="" />
+                            </div>
+                            <br>
+                            <div>
+                                <input type="hidden" id="FileNome" name="FileNome" value="" />
+                                <input type="hidden" id="FileBody" name="FileBody" value="" />
+
+                                <!-- Homologação  25/02/2026-->
+                                <form action="http://amlwebe1sp0256.grupoamil.com.br/CTV_AMIL/Home/UpLoadFile" method="post" enctype="multipart/form-data">
+                                    <!-- Local
+                                    <form action="/Home/UpLoadFile" method="post" enctype="multipart/form-data">-->
+
+
+                                    <input type="file" id="seletorDeArquivo" name="seletorDeArquivo" onchange="UploadArquivoDML(this.value)">
+                                    <br>
+                                    <div class="importacao-dml-footer-buttons">
+                                        <button id="btnCancelar" type="button" class="btn btn-default importacao-dml-btn importacao-dml-btn-cancel" data-dismiss="modal">Cancelar</button>
+                                        <button id="btnImportarDMLExec" type="button" class="btn btn-default importacao-dml-btn importacao-dml-btn-primary" data-dismiss="modal">Importação DML</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="col-md-11">
+
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    //Add/update modal - Igor
+    <div id="ruleDetailsModal" class="modal fade" role="dialog">
+        <div class="modal-dialog modal-dialog-scrollable" style="width:1200px;">
+            <!-- Modal content-->
+            <div class="modal-content" style="background-color:#f6f6f6;">
+                <div class="modal-header" style="background-color:#428bca; color:#ffffff; border-radius:6px 6px 0 0;">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title"><span id="ModalAbbreviationRuleDetails"></span></h4>
+                </div>
+                <div class="modal-body" style="width:100%;">
+                    <br />
+
+                    @*Detalhes da regra*@
+                    <div class="row">
+                        <div class="col-md-1">&nbsp;</div>
+                        <div class="col-md-11">
+                            <h4>Detalhes da regra</h4>
+                        </div>
+                    </div>
+                    <br />
+                    <div class="row">
+                        <div class="col-md-1">&nbsp;</div>
+                        <div class="col-md-1 txt-right" title="Nome da regra (Rule name)"><label for="txtClaimRuleName" style="margin-top:10px;">Nome:</label></div>
+                        <div class="col-md-4">
+                            <input class="form-control" id="txtClaimRuleName" type="text" />
+                        </div>
+                        <div class="col-md-5" style="text-align:right;">
+                            <label for="chkAtivo">Ativo:</label> <input type="checkbox" id="chkAtivo" />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                            <label for="chkRobo">Qualificado para web service:</label> <input type="checkbox" id="chkRobo" />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                            <label>Seqüência:</label> <span style="font-size:x-large;">12</span>
+                        </div>
+                        <div class="col-md-1">&nbsp;</div>
+                    </div>
+
+                    <br />
+
+                    @*<div class="row">
+                            <div class="col-md-1">&nbsp;</div>
+                            <div class="col-md-10" style="text-align:right; font-size:9px; text-transform:uppercase; color:#bbb; margin-bottom:6px;" title="Os campos acima são obrigatórios. (The fields above are mandatory.)"><br />Os campos acima são obrigatórios.</div>
+                            <div class="col-md-1">&nbsp;</div>
+                        </div>*@
+
+                    <div class="row" style="margin:6px 0;">
+                        <div class="col-md-1">&nbsp;</div>
+                        <div class="col-md-1 txt-right" title="Instruções (Instructions)"><label for="txtInstructions" style="margin-top:10px;">Instruções:</label></div>
+                        <div class="col-md-9">
+                            <textarea class="form-control" id="txtInstructions"></textarea>
+                        </div>
+                        <div class="col-md-1">&nbsp;</div>
+                    </div>
+
+
+                    <div class="row">
+                        <div class="col-md-1">&nbsp;</div>
+                        <div class="col-md-10" style="text-align:right;">
+                            <button id="btnRuleDetailsUpdate" type="button" class="btn btn-default">Atualizar</button>
+                            <button id="btnRuleDetailsModalClose" type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+
+                            <button id="btnImportarDML" type="button" class="btn btn-default" style="background-color: #428bca; color: #ffffff;">Importação DML Automática</button>
+
+                        </div>
+                        <div class="col-md-1">&nbsp;</div>
+                    </div>
+
+                    <div class="row" style="margin:6px 0;">
+                        <div class="col-md-1">&nbsp;</div>
+                        <div class="col-md-10" style="border-bottom:1px solid #898989;">&nbsp;</div>
+                        <div class="col-md-1">&nbsp;</div>
+                    </div>
+
+                    <br />
+
+                    <div class="row">
+                        <div class="col-md-1">&nbsp;</div>
+                        <div class="col-md-11">
+                            <h4>
+                                Exclusões de prestador
+                            </h4>
+                        </div>
+                    </div>
+                    @*<br />*@
+
+                    <div class="row" id="exclusions-row">
+                        <br />
+                        <div class="col-md-1">&nbsp;</div>
+                        <div class="col-md-4 grid-container" id="gridExclusions-container-search" style="display:none;">
+                            <span class="sm-labels"><span id="GridExclusionsSearch_included_counts">Excluído: <span id="GridExclusionsSearch_selected"></span><span id="GridExclusionsSearch_included_found"></span> ENCONTRADOS EM <span id="excluded_search_total"></span> TOTAL.</span><br /></span>
+                            @(Html.Kendo().Grid<CTVAMIL_2.Models.uspSearchProvider_Result>()
+                                .Name("GridExclusionsSearch")
+                                .AutoBind(false)
+                                .Events(events => events
+                                    .Change("function(e){onProviderRowSelected(e, 'GridExclusionsSearch')}")
+                                    .DataBound("onExcludedSearchDataBound")
+                                )
+                                .DataSource(dataSource => dataSource
+                                    .Ajax()
+                                    .Read(read => read.Action("SearchProviders", "Home").Data("getSearchParams"))
+                                    .PageSize(1000)
+                                )
+                                .Columns(columns =>
+                                {
+                                    columns.Bound(c => c.ProviderID).Title("ProviderID").Hidden(true);
+                                    columns.Bound(c => c.ProviderCodeHL).Title("Codigo").Encoded(false).Width("55px").HeaderHtmlAttributes(new { @title = "Codigo" });
+                                    columns.Bound(c => c.ProviderNameHL).Title(Resources.Context.Provider).Encoded(false).Width("200px").HeaderHtmlAttributes(new { @title = "Nome" });
+                                })
+                                .Sortable(x => x.SortMode(GridSortMode.MultipleColumn).AllowUnsort(true).ShowIndexes(true))
+                                .Resizable(resize => resize.Columns(true))
+                                .Scrollable(s => s.Height("200px"))
+                                .Selectable(selectable => selectable
+                                .Mode(GridSelectionMode.Multiple))
+                                //.NoRecords("Procurando...")
+                            )
+                        </div>
+                        <div class="col-md-4 grid-container" id="gridExclusions-container">
+                            <span id="excluded_counts" class="sm-labels">Excluído: <span class="btn-link" id="excluded_total" title="Baixe uma lista dos prestadores excluídos. (Download a list of the excluded providers.)"></span></span><br />
+                            @(Html.Kendo().Grid<CTVAMIL_2.Models.uspProviderExclusions_Result>()
+                                .Name("GridExclusions")
+                                .AutoBind(false)
+                                .Events(events => events
+                                    .Change("function(e){onProviderRowSelected(e, 'GridExclusions')}")
+                                    .ExcelExport("onExcelExport")
+                                )
+                                .DataSource(dataSource => dataSource
+                                    .Ajax()
+                                    .Read(read => read.Action("GetExcludedProviders", "Home").Data("getRuleID"))
+                                    .PageSize(100)
+                                )
+                                .Columns(columns =>
+                                {
+                                    columns.Bound(c => c.ProviderID).Title("ProviderID").Hidden(true);
+                                    columns.Bound(c => c.ProviderCode).Title("Codigo").Encoded(false).Width("55px").HeaderHtmlAttributes(new { @title = "Codigo" });
+                                    columns.Bound(c => c.ProviderName).Title(Resources.Context.Provider).Encoded(false).Width("200px").HeaderHtmlAttributes(new { @title = "Nome" });
+                                })
+                                .Sortable(x => x.SortMode(GridSortMode.MultipleColumn).AllowUnsort(true).ShowIndexes(true))
+                                .Resizable(resize => resize.Columns(true))
+                                .Scrollable(s => s.Height("200px"))
+                                .Selectable(selectable => selectable
+                                .Mode(GridSelectionMode.Multiple))
+                                .NoRecords("Nada encontrado.")
+                            )
+
+                        </div>
+                        <div class="col-md-2">
+                            <br /><br /><br /><br /><br />
+                            <button id="btnExclSelected" class="btn btn-default btn-lg btn-block" title="Excluir selecionado(s) (Exclude selected)">&lt;</button><br />
+                            <button id="btnInclSelected" class="btn btn-default btn-lg btn-block" title="Remova as exclusões selecionadas (Remove selected exclusions)">&gt;</button><br />
+                            <details>
+                                <summary class="sm-labels" style="outline: none;cursor:pointer;">Mais...</summary>
+                                <button id="btnExclAll" class="btn btn-default btn-xs" style="width:79px;" title="Excluir TODOS os prestadores (Exclude ALL providers)">&lt;&lt;</button>
+                                <button id="btnInclAll" class="btn btn-default btn-xs" style="width:79px;" title="Remova todas as exclusões de prestador. (Remove all provider exclusions.)">&gt;&gt;</button><br />
+                            </details>
+                        </div>
+                        <div class="col-md-4 grid-container" id="gridInclusions-container">
+                            <span class="sm-labels"><span id="GridInclusions_included_counts">Incluído: <span id="GridInclusions_selected"></span><span id="GridInclusions_included_found"></span> ENCONTRADOS EM <span id="included_total"></span> TOTAL.</span><br /></span>
+                            @(Html.Kendo().Grid<CTVAMIL_2.Models.uspSearchProvider_Result>()
+                                .Name("GridInclusions")
+                                .AutoBind(false)
+                                .Events(events => events
+                                    .Change("function(e){onProviderRowSelected(e, 'GridInclusions')}")
+                                    .DataBound("onSearchDataBound")
+                                )
+                                .DataSource(dataSource => dataSource
+                                    .Ajax()
+                                    .Read(read => read.Action("SearchProviders", "Home").Data("getSearchParams"))
+                                    .PageSize(1000)
+                                )
+                                .Columns(columns =>
+                                {
+                                    columns.Bound(c => c.ProviderID).Title("ProviderID").Hidden(true);
+                                    columns.Bound(c => c.ProviderCodeHL).Title("Codigo").Encoded(false).Width("55px").HeaderHtmlAttributes(new { @title = "Codigo" });
+                                    columns.Bound(c => c.ProviderNameHL).Title(Resources.Context.Provider).Encoded(false).Width("200px").HeaderHtmlAttributes(new { @title = "Nome" });
+                                })
+                                .Sortable(x => x.SortMode(GridSortMode.MultipleColumn).AllowUnsort(true).ShowIndexes(true))
+                                .Resizable(resize => resize.Columns(true))
+                                .Scrollable(s => s.Height("200px"))
+                                .Selectable(selectable => selectable
+                                .Mode(GridSelectionMode.Multiple))
+                                //.NoRecords("Procurando...")
+                            )
+                        </div>
+                        <div class="col-md-1">&nbsp;</div>
+                    </div>
+
+                    <br />
+
+                    <div class="row">
+                        <div class="col-md-1">&nbsp;</div>
+                        <div class="col-md-4">
+                            <span class="sm-labels" title="Insira grupos de código (Insert code groups)">Insira grupos de código</span><br />
+                            <textarea class="form-control sm-labels" id="txtBulkCodes" rows="2" placeholder="Copie e cole grupos de códigos aqui"></textarea>
+                            <div id="bulk-ctrls" class="sm-labels">
+                                <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                                    <label class="btn btn-secondary btn-xs active" style="font-size:10px; margin-top: 10px;" id="label-rdoExclude">
+                                        <input type="radio" name="rdoExclIncl" id="rdoExclude" class="rdoExIn" title="Excluir (Exclude)" value="Exclude" checked> Excluir
+                                    </label>
+                                    <label class="btn btn-secondary btn-xs" style="font-size:10px; margin-top: 10px;" id="label-rdoInclude">
+                                        <input type="radio" name="rdoExclIncl" id="rdoInclude" class="rdoExIn" title="Incluir (Include)" value="Include"> Incluir
+                                    </label>
+                                </div>
+
+                                <button class="btn btn-default btn-xs sm-labels" id="btnSaveBulk" title="Guardar (Save)">Guardar</button>
+                                <button class="btn btn-default btn-xs sm-labels" id="btnClearBulk" title="Remova todos os itens do campo de entrada. (Remove all items from the input field.)">Esvaziar</button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <span class="sm-labels" title="Encontre prestadores (Find providers)">Encontre prestadores</span><br />
+                            <input type="text" id="inputSearchProviders" class="form-control code-inputs-search" onkeyup="doSearch()" onmouseup="doSearch()" placeholder="Digite um código ou nome de prestador." title="Digite um código ou nome de prestador. (Type in a code or provider name.)" />
+
+                            <div id="search-ctrls" class="sm-labels">
+                                <div class="f-r btn-group btn-group-toggle" data-toggle="buttons">
+                                    <label class="btn btn-secondary btn-xs" style="font-size:10px; margin-top: 10px;">
+                                        <input type="radio" name="rdoSearchExclIncl" id="rdoSearchExcl" autocomplete="off"> Excluído(s)
+                                    </label>
+                                    <label class="btn btn-secondary btn-xs active" style="font-size:10px; margin-top: 10px;">
+                                        <input type="radio" name="rdoSearchExclIncl" id="rdoSearchIncl" autocomplete="off" checked> Incluído(s)
+                                    </label>
+                                </div>
+                                <div class="pesquisando f-r" title="Pesquisando em: (Searching in:)">
+                                    Pesquisando em: &nbsp;&nbsp;&nbsp;
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-1">&nbsp;</div>
+                    </div>
+
+                    <br />
+
+                    @* --------------- Rule ID 45 --------------- *@
+                    <div class="row settings-row settings-45" style="margin:6px 0;">
+                        <div class="col-md-1">&nbsp;</div>
+                        <div class="col-md-10" style="border-bottom:1px solid #898989;">&nbsp;</div>
+                        <div class="col-md-1">&nbsp;</div>
+                    </div>
+
+                    <div class="row settings-row settings-45">
+                        <div class="col-md-1">&nbsp;</div>
+                        <div class="col-md-5">
+                            <br />
+                            <h4 title="Códigos de exame de laboratório hospitalar (Inpatient Lab Exam Codes)">Códigos de exame de laboratório hospitalar</h4>
+                        </div>
+                        <div class="col-md-3">
+                            <br />
+                            <input type="text" id="input45Codes" class="form-control code-inputs-search" style="width:83%;" onkeyup="searchTable('input45Codes', 'tbl45Codes')" placeholder="Encontre o código." title="Digite um código. (Type in a code.)" />
+                            <button id="btn45AddNewCode" class="btn btn-default" title="Adicione novo código."><i class="fas fa-plus"></i></button>
+                            <div class="entities-container">
+                                <table id="tbl45Codes" class="entities-table"></table>
+                            </div>
+                        </div>
+                        <div class="col-md-3">&nbsp;</div>
+                    </div>
+
+                    @* --------------- Rule ID 45 --------------- *@
+
+                    @* --------------- Rule ID 48 --------------- *@
+                    <div class="row settings-row settings-48" style="margin:6px 0;">
+                        <div class="col-md-1">&nbsp;</div>
+                        <div class="col-md-10" style="border-bottom:1px solid #898989;">&nbsp;</div>
+                        <div class="col-md-1">&nbsp;</div>
+                    </div>
+
+                    <div class="row settings-row settings-48">
+                        <div class="col-md-1">&nbsp;</div>
+                        <div class="col-md-5">
+                            <br />
+                            <h4 title="Códigos de seringa preenchida">Códigos de seringa preenchida</h4>
+                        </div>
+                        <div class="col-md-3">
+                            <br />
+                            <input type="text" id="input48Codes" class="form-control code-inputs-search" style="width:83%;" onkeyup="searchTable('input48Codes', 'tbl48Codes')" placeholder="Encontre o código." title="Digite um código. (Type in a code.)" />
+                            <button id="btn48AddNewCode" class="btn btn-default" title="Adicione novo código."><i class="fas fa-plus"></i></button>
+                            <div class="entities-container">
+                                <table id="tbl48Codes" class="entities-table"></table>
+                            </div>
+                        </div>
+                        <div class="col-md-3">&nbsp;</div>
+                    </div>
+
+                    @* --------------- Rule ID 48 --------------- *@
+
+
+                    @* --------------- Rule ID 36 - 43 -- DERM 01-08 --------------- *@
+                    @*<div class="row settings-row settings-36 settings-37 settings-38 settings-39 settings-40 settings-41 settings-42 settings-43" style="margin:6px 0;">
+                            <div class="col-md-1">&nbsp;</div>
+                            <div class="col-md-10" style="border-bottom:1px solid #898989;">&nbsp;</div>
+                            <div class="col-md-1">&nbsp;</div>
+                        </div>
+
+                        <div class="row settings-row settings-36 settings-37 settings-38 settings-39 settings-40 settings-41 settings-42 settings-43">
+                            <div class="col-md-1">&nbsp;</div>
+                            <div class="col-md-2">
+                                <br />
+                                <h4 title="Códigos de procedimento agrupados (Grouped procedure codes)">Códigos de procedimento agrupados</h4>
+                                <span>As alterações aqui se aplicam a todas as regras DERM.</span>
+                            </div>
+                            <div class="col-md-8">
+                                <br />
+                                Grid here
+                            </div>
+                            <div class="col-md-1">&nbsp;</div>
+                        </div>*@
+
+
+                    @* --------------- Rule ID 7 - 8 -- DIÁL 01-02 --------------- *@
+                    <div class="row settings-row settings-7 settings-8" style="margin:6px 0;">
+                        <div class="col-md-1">&nbsp;</div>
+                        <div class="col-md-10" style="border-bottom:1px solid #898989;">&nbsp;</div>
+                        <div class="col-md-1">&nbsp;</div>
+                    </div>
+
+                    <div class="row settings-row settings-7 settings-8">
+                        <div class="col-md-1">&nbsp;</div>
+                        <div class="col-md-2">
+                            <br />
+                            <h4 title="Códigos de procedimento (Procedure codes)">Códigos de procedimento</h4>
+                            <span>As alterações aqui se aplicam a todas as regras DIÁL.</span>
+                        </div>
+                        <div class="col-md-8">
+                            <br />
+                            @(Html.Kendo().Grid<CTVAMIL_2.Models.QuantityVsMultipleCode>()
+                            .Name("GridQVMC")
+                            .Filterable(filtering => filtering.Enabled(true))
+                            .AutoBind(false)
+                            .Columns(columns =>
+                            {
+                                columns.Bound(c => c.ProcedureCode).Title("Código").HeaderHtmlAttributes(new { @title = "Código de Procedimento" });
+                                columns.Bound(c => c.SisAmilDesc).Title("Descrição").HeaderHtmlAttributes(new { @title = "Descrição" });
+                                columns.Bound(c => c.Quantity).Title("Quantidade").HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;", @title = "Quantidade" }).Filterable(false);
+                                columns.Bound(c => c.IsActive).Title("Ativado").HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;", @title = "Ativado" }).Filterable(false);
+                                columns.Command(command =>
+                                {
+                                    command.Edit();
+                                    command.Destroy();
+                                }).Width(200).HtmlAttributes(new { style = "text-align: center;" });
+                            })
+                            .DataSource(dataSource => dataSource
+                                .Ajax()
+                                .PageSize(5)
+                                .Model(model =>
+                                {
+                                    model.Id(qvmc => qvmc.Rule02ID);
+                                    //model.Field(qvmc => qvmc.Rule02ID).Editable(false);
+                                }
+                                )
+                                .Read(read => read.Action("GetQuantityVsMultipleCodes", "Home"))
+                                .Update(update => update.Action("UpdateQuantityVsMultipleCodes", "Home"))
+                                .Create(create => create.Action("AddQuantityVsMultipleCode", "Home"))
+                                .Destroy(destroy => destroy.Action("DeleteQuantityVsMultipleCode", "Home"))
+                            )
+                            .ToolBar(toolbar => toolbar.Create())
+                            .Editable(editable => editable.Mode(GridEditMode.InLine))
+                            .Sortable()
+                            .Selectable()
+                            .Pageable(pageable =>
+                            {
+                                pageable.Refresh(true);
+                                pageable.PageSizes(new List<object> { 5, 10, 25, 50, 100, "all" });
+                            })
+                        )
+                        </div>
+                        <div class="col-md-1">&nbsp;</div>
+                    </div>
+
+                    @* --------------- Rule ID 7 -- DIÁL 01 only --------------- *@
+                    <div class="row settings-row settings-7" style="margin:6px 0;">
+                        <div class="col-md-1">&nbsp;</div>
+                        <div class="col-md-10" style="border-bottom:1px solid #898989;">&nbsp;</div>
+                        <div class="col-md-1">&nbsp;</div>
+                    </div>
+
+                    <div class="row settings-row settings-7">
+                        <div class="col-md-1">&nbsp;</div>
+                        <div class="col-md-2">
+                            <br />
+                            <h4 title="Diálise ambulatorial códigos de procedimento (Outpatient dialysis procedure codes)">Diálise ambulatorial códigos de procedimento</h4>
+                            @*<span>As alterações aqui se aplicam a todas as regras DIÁL.</span>*@
+                        </div>
+                        <div class="col-md-8">
+                            <br />
+                            @(Html.Kendo().Grid<CTVAMIL_2.Models.OutpatientDialysi>()
+                            .Name("GridOPD")
+                            .Filterable(filtering => filtering.Enabled(true))
+                            .AutoBind(false)
+                            .Columns(columns =>
+                            {
+                                columns.Bound(c => c.ProcedureCode).Title("Código").HeaderHtmlAttributes(new { @title = "Código de Procedimento" });
+                                columns.Bound(c => c.SisAmilDesc).Title("Descrição").HeaderHtmlAttributes(new { @title = "Descrição" });
+                                columns.Bound(c => c.TipoDaGuia).Title("Tipo de guia").HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;", @title = "Tipo de guia" }).Filterable(false);
+                                //columns.Bound(c => c.TipoDaGuia).Title("Tipo de guia").ClientTemplate("#=TipoDeGuia.TipoDeGuiaText#").Sortable(false).HeaderHtmlAttributes(new { @style = "text-align:center;", @title = "Tipo de guia" }).Filterable(false);
+                                columns.Bound(c => c.IsActive).Title("Ativado").HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;", @title = "Ativado" }).Filterable(false);
+                                columns.Command(command =>
+                                {
+                                    command.Edit();
+                                    command.Destroy();
+                                }).Width(200).HtmlAttributes(new { style = "text-align: center;" });
+                            })
+                            .DataSource(dataSource => dataSource
+                                .Ajax()
+                                .PageSize(5)
+                                .Model(model =>
+                                {
+                                    model.Id(opd => opd.Rule01_AmbulatorioID);
+                                }
+                                )
+                                .Read(read => read.Action("GetOutpatientDialysis", "Home"))
+                                .Update(update => update.Action("UpdateOutpatientDialysis", "Home"))
+                                .Create(create => create.Action("AddOutpatientDialysis", "Home"))
+                                .Destroy(destroy => destroy.Action("DeleteOutpatientDialysis", "Home"))
+                            )
+                            .ToolBar(toolbar => toolbar.Create())
+                            .Editable(editable => editable.Mode(GridEditMode.InLine))
+                            .Sortable()
+                            .Selectable()
+                            .Pageable(pageable =>
+                            {
+                                pageable.Refresh(true);
+                                pageable.PageSizes(new List<object> { 5, 10, 25, 50, 100, "all" });
+                            })
+                        )
+                        </div>
+                        <div class="col-md-1">&nbsp;</div>
+                    </div>
+
+                    @* --------------- Rule ID 8 -- DIÁL 02 only --------------- *@
+
+                    <div class="row settings-row settings-8" style="margin:6px 0;">
+                        <div class="col-md-1">&nbsp;</div>
+                        <div class="col-md-10" style="border-bottom:1px solid #898989;">&nbsp;</div>
+                        <div class="col-md-1">&nbsp;</div>
+                    </div>
+
+                    <div class="row settings-row settings-8">
+                        <div class="col-md-1">&nbsp;</div>
+                        <div class="col-md-2">
+                            <br />
+                            <h4 title="Códigos de procedimento de filtro de diálise (Dialysis filter procedure codes)">Códigos de procedimento de filtro de diálise</h4>
+                            @*<span>As alterações aqui se aplicam a todas as regras DIÁL.</span>*@
+                        </div>
+                        <div class="col-md-8">
+                            <br />
+                            @(Html.Kendo().Grid<CTVAMIL_2.Models.DialysisFilter>()
+                            .Name("GridDF")
+                            .Filterable(filtering => filtering.Enabled(true))
+                            .AutoBind(false)
+                            .Columns(columns =>
+                            {
+                                columns.Bound(c => c.ProcedureCode).Title("Código").HeaderHtmlAttributes(new { @title = "Código de Procedimento" });
+                                columns.Bound(c => c.SisAmilDesc).Title("Descrição").HeaderHtmlAttributes(new { @title = "Descrição" });
+                                columns.Bound(c => c.TipoDaGuia).Title("Tipo de guia").HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;", @title = "Tipo de guia" }).Filterable(false);
+                                //columns.Bound(c => c.TipoDaGuia).Title("Tipo de guia").ClientTemplate("#=TipoDeGuia.TipoDeGuiaText#").Sortable(false).HeaderHtmlAttributes(new { @style = "text-align:center;", @title = "Tipo de guia" }).Filterable(false);
+                                columns.Bound(c => c.Quantity).Title("Quantidade").HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;", @title = "Quantidade" }).Filterable(false);
+                                columns.Bound(c => c.IsActive).Title("Ativado").HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;", @title = "Ativado" }).Filterable(false);
+                                columns.Command(command =>
+                                {
+                                    command.Edit();
+                                    command.Destroy();
+                                }).Width(200).HtmlAttributes(new { style = "text-align: center;" });
+                            })
+                            .DataSource(dataSource => dataSource
+                                .Ajax()
+                                .PageSize(5)
+                                .Model(model =>
+                                {
+                                    model.Id(df => df.Rule02_FiltroID);
+                                }
+                                )
+                                .Read(read => read.Action("GetDialysisFilter", "Home"))
+                                .Update(update => update.Action("UpdateDialysisFilter", "Home"))
+                                .Create(create => create.Action("AddDialysisFilter", "Home"))
+                                .Destroy(destroy => destroy.Action("DeleteDialysisFilter", "Home"))
+                            )
+                            .ToolBar(toolbar => toolbar.Create())
+                            .Editable(editable => editable.Mode(GridEditMode.InLine))
+                            .Sortable()
+                            .Selectable()
+                            .Pageable(pageable =>
+                            {
+                                pageable.Refresh(true);
+                                pageable.PageSizes(new List<object> { 5, 10, 25, 50, 100, "all" });
+                            })
+                        )
+                        </div>
+                        <div class="col-md-1">&nbsp;</div>
+                    </div>
+
+
+
+                    @*<div class="modal-footer"></div>*@
+
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+}

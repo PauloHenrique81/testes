@@ -1,0 +1,700 @@
+﻿@model CTVAMIL_2.Models.frmAnalystProfileDetail
+@{
+    ViewBag.Title = "frmAnalystProfileDetailUI";
+    PageData["ShowMenu"] = true;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    if (ViewBag.ShouldClose == null)
+    {
+        ViewBag.ShouldClose = false;
+        // Model.ReturnMsg = ViewBag.AnalystProfileDetailError;
+
+    }
+
+
+
+    if (ViewBag.ShouldClose)
+    {
+        <script type="text/javascript">
+            window.close();
+            //  history.go(-1);
+        </script>
+
+    }
+}
+@section scripts
+ {
+    <script>
+        $(document).ready(function () {
+            $('.username-display').html($('#hdnUsername').val());
+
+            if (document.getElementById("chkbxIsDoctor").checked)
+            {
+                $("#SelectNurseTitleID").data("kendoDropDownList").enable(false);
+
+            }
+
+
+            if (document.getElementById("chkbxIsDoctor").checked) {
+                $("#SelectNurseTitleID").data("kendoDropDownList").enable(false);
+
+
+            }
+
+            //if (!(document.getElementById("chkbxIsDoctor").checked) && !(document.getElementById("chkbxIsNurse").checked))
+            //{
+            //    document.getElementById("chkbxIsNurse").checked = true;
+            //    $("#SelectNurseTitleID").data("kendoDropDownList").enable(true);
+            //}
+
+
+            if (document.getElementById("chkbxIsActiveInactive").checked) {
+                $("#SelectProfileStatusID").data("kendoDropDownList").enable(true);
+
+            }
+            else {
+                $("#SelectProfileStatusID").data("kendoDropDownList").enable(false);
+
+            }
+
+            wait(10000);
+
+            $('.loading').fadeOut();
+
+
+
+
+
+        });
+        function wait(ms){
+            //alert ('entered wait')
+            var start = new Date().getTime();
+            var end = start;
+            while (end < start + ms) {
+                end = new Date().getTime();
+
+            }
+         }
+
+
+        function toggleAssignment(e) {
+            //e.preventDefault();
+
+            //e.stopPropagation works only in Firefox.
+            if (e.stopPropagation) {
+                e.stopPropagation();
+                e.preventDefault();
+            }
+
+            var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+            var jsonData = JSON.stringify(dataItem);
+            var filtroType;
+            var revisorID = $("#hdnRevisorID").val();
+            var filtroItemID;
+            var gridName;
+            //if (jsonData.indexOf('FiltroPrestadorID') > 0) {
+            //    filtroType = 'prestador';
+            //    filtroItemID = dataItem.FiltroPrestadorID;
+            //    gridName = 'GridRevisorPrestador';
+            //} else if (jsonData.indexOf('FiltroRegraID') > 0) {
+            //    filtroType = 'regra';
+            //    filtroItemID = dataItem.FiltroRegraID;
+            //    gridName = 'GridRevisorRegras';
+            //} else if (jsonData.indexOf('FuncaoSistemaID') > 0) {
+            //    filtroType = 'funcao';
+            //    filtroItemID = dataItem.FuncaoSistemaID;
+            //    gridName = 'GridRevisorFuncaoSistema';
+            //}
+            var assigned = dataItem.Assignment;
+
+            @*$.ajax({
+                url: '@Url.Action("ToggleRevisor")',
+                dataType: "json",
+                type: "POST",
+                contentType: 'application/json; charset=utf-8',
+                cache: false,
+                data: "{ 'FiltroType': '" + filtroType + "', 'RevisorID': " + revisorID + ", 'FiltroItemID': " + filtroItemID + ", 'Assigned': '" + assigned + "' }",
+                success: function (data) {
+                    if (data.success) {
+                        alert(data.message);
+                    }
+                    $("#" + gridName).data("kendoGrid").dataSource.read();
+                },
+                error: function (xhr) {
+                    alert('error');
+                }
+            });*@
+        }
+
+        //$('#btnSaveProfileDetails').click(function (event) {
+        function SetProfileDetails(e) {
+            //e.preventDefault();
+
+            //e.stopPropagation works only in Firefox.
+            @*if (e.stopPropagation) {
+                e.stopPropagation();
+                e.preventDefault();
+            }
+
+            var DTO = {
+                RevisorID: $("#hdnRevisorID").val(),
+                GerenteID: $("#Prof_GerenteNome").val(),
+                PrimeiroNome: $("#Prof_PrimeiroNome").val(),
+                UltimoNome: $("#Prof_UltimoNome").val(),
+                UsuarioSistema: $("#Prof_UsuarioSistema").val(),
+                RevisorTipoID: $("#ddlReviewerTipoList").val(),
+                FiltroRegra: $("#Prof_FiltroRegra").is(":checked"),
+                FiltroPrestador: $("#Prof_FiltroPrestador").is(":checked"),
+                LimiarBaixo: $("#Prof_LimiarBaixo").val(),
+                LimiarAlto: $("#Prof_LimiarAlto").val(),
+                IsActive: $("#Prof_IsActive").is(":checked")
+            };
+            console.log(JSON.stringify(DTO));
+            $.ajax({
+                url: '@Url.Action("AtualizarPerfil")',
+                dataType: 'json', //to work with json format
+                type: 'POST', //to do a post request
+                contentType: 'application/json; charset=utf-8', //define a contentType of your request
+                cache: false, //avoid caching results
+                data: JSON.stringify(DTO),
+                success: function (data) {
+                    if (data.success) {
+                        alert(data.message);
+                    }
+                },
+                error: function (xhr) {
+                    alert('error');
+                }
+            });*@
+            //.done(function (data) {
+            //    //$('#divId').html(data);
+            //    alert(JSON.stringify(data));
+            //});
+        }//);
+
+        //function SetProfileManager(e) {
+        //    //alert('test')
+        //}
+
+        //function gerenteID() {
+        //    var g = $('#hdnGerenteID').val();
+        //    return g;
+        //}
+
+        //multi-select grid items
+        function onSelected(e) {
+            var rows = e.sender.select();
+            var arr = [];
+            //rows.each(function (e) {
+            //    var grid = $("#GridRevisorPrestador").data("kendoGrid");
+            //    var dataItem = grid.dataItem(this);
+
+            //    if (arr.indexOf(dataItem.FiltroPrestadorID) >= 0) {
+            //        arr.pop(dataItem.FiltroPrestadorID);
+            //    } else {
+            //        arr.push(dataItem.FiltroPrestadorID);
+            //    }
+            //})
+            //$('#SelectedFiltroPrestadorIDs').val(arr.toString());
+            //console.log(arr.toString());
+        };
+
+
+        function CancelAnaystProfileDetail()
+        {
+            close();
+           // history.go(-1);
+
+        }
+
+       function chkbxIsNurseChecked(box) {
+            if (box.checked == true) {
+                document.getElementById("chkbxIsDoctor").checked = false;
+               $("#SelectNurseTitleID").data("kendoDropDownList").enable(true);
+            }
+       }
+       function chkbxIsDoctorChecked(box) {
+           if (box.checked == true) {
+               document.getElementById("chkbxIsNurse").checked = false;
+              $("#SelectNurseTitleID").data("kendoDropDownList").enable(false);
+           }
+       }
+       function chkbxIsActiveInactiveChecked(box) {
+           if (box.checked == true) {
+               //document.getElementById("chkbxIsActiveInactive").checked = false;
+               $("#SelectProfileStatusID").data("kendoDropDownList").enable(true);
+           }
+           else {
+               $("#SelectProfileStatusID").data("kendoDropDownList").enable(false);
+
+           }
+       }
+       function chkbxIsReviewerChecked(box) {
+            if (box.checked == true) {
+                document.getElementById("chkbxIsSupervisor").checked = false;
+                document.getElementById("chkbxIsProviderAssigner").checked = false;
+                document.getElementById("chkbxIsCoordinator").checked = false;
+            }
+       }
+       function chkbxIsSupervisorChecked(box) {
+           if (box.checked == true) {
+               //document.getElementById("chkbxIsReviewer").checked = false;
+               document.getElementById("chkbxIsProviderAssigner").checked = false;
+               document.getElementById("chkbxIsCoordinator").checked = false;
+           }
+       }
+       function chkbxIsProviderAssignerChecked(box) {
+           if (box.checked == true) {
+               //document.getElementById("chkbxIsReviewer").checked = false;
+               document.getElementById("chkbxIsSupervisor").checked = false;
+               document.getElementById("chkbxIsCoordinator").checked = false;
+           }
+       }
+
+       function chkbxIsCoordinatorChecked(box) {
+           if (box.checked == true) {
+               //document.getElementById("chkbxIsReviewer").checked = false;
+               document.getElementById("chkbxIsProviderAssigner").checked = false;
+               document.getElementById("chkbxIsSupervisor").checked = false;
+           }
+       }
+
+        function UpdateProviders(action) {
+
+            @*if ($('#SelectedFiltroPrestadorIDs').val().length <= 0 && (action == 'as' || action == 'rs')) {
+                alert('Por favor, selecione um ou mais provedores antes de salvar. Selecione um provedor clicando em sua linha na tabela.\n\n(Please select one or more providers before saving. Select a provider by clicking its row in the table.)');
+            } else {
+
+                var revisorid = $("#hdnRevisorID").val();
+                var providerids = $('#SelectedFiltroPrestadorIDs').val();
+
+                revisorid = '"revisorid": ' + revisorid + ', ';
+                providerids = '"providerids": "' + providerids + '", ';
+                action = '"action": "' + action + '" ';
+
+                var dataString = revisorid + providerids + action;
+                //var dataStringIds = '"tblClaimDetailID": "' + $('#SelectedFiltroPrestadorIDs').val() + '" ';
+                console.log(dataString);
+                console.log('data: ' + '{ ' + dataString + ' }');
+
+                $.ajax({
+                    url: '@Url.Action("UpdateProviders")',
+                    dataType: "json",
+                    type: "POST",
+                    contentType: 'application/json; charset=utf-8',
+                    cache: false,
+                    data: '{ ' + dataString + ' }',
+                    success: function (result) {
+                        if (result.success) {
+                            alert(result.message);
+                        }
+                        $("#GridRevisorPrestador").data("kendoGrid").dataSource.read();
+                    },
+                    error: function (xhr) {
+                        alert('Desculpe, ocorreu um erro durante o processamento. (Sorry, an error occurred during processing.)');
+                    }
+                });
+         }
+        *@
+        }
+    </script>
+    <script src="@Url.Content("~/Scripts/cultures/kendo.culture.pt-BR.min.js")"></script>
+    <script type="text/javascript">
+        kendo.culture("pt-BR");
+    </script>
+}
+
+
+
+@using (@Html.BeginForm())
+{
+    <br />
+    <br />
+    <div class="row">
+        <div class="col-md-12">
+            <div>
+                <div style="float:left;">
+                    <h2 title="Detalhes do Usuario (User Details)">Detalhes do Usuario</h2>
+                </div>
+                <div style="float:right; padding-top:20px;">
+                    &nbsp;
+                </div>
+                <div class="clearboth"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        @*<div class="col-md-1">&nbsp;</div>*@
+        <div class="col-md-12">
+            <div class="profile-details-container form-group">
+                <br />
+                <div class="profile-details-container-group">
+                    <div class="row">
+
+                        <div class="col-md-2">
+                            <label id="Prof_FirstName_Label" title="@Resources.Context.FirstName "> @Resources.Context.FirstName </label>
+                        </div>
+                        <div class="col-md-3">
+                            @Html.TextBoxFor(x => x.Prof_FirstName, new { id = "Prof_FirstName", style = "width:300px", @class = "k-textbox" })
+                        </div>
+                        <div class="col-md-1">&nbsp;</div>
+
+
+
+
+                        @*<div class="col-md-1">&nbsp;</div>*@
+                        <div class="col-md-2">
+                            <label id="Prof_LastName_Label" title="@Resources.Context.LastName">@Resources.Context.LastName  </label>
+                        </div>
+
+                        <div class="col-md-3">
+                            @Html.TextBoxFor(x => x.Prof_LastName, new { id = "Prof_LastName", style = "width:300px", @class = "k-textbox" })
+                        </div>
+                        <div class="col-md-1">&nbsp;</div>
+
+
+
+
+
+
+                    </div>
+
+                </div>
+                <br />
+                <div class="profile-details-container-group">
+                    <div class="row">
+                        <div class="col-md-2">
+                            **
+                            <label id="Prof_UsuarioSistema_Label" title="Usuario Sistema (User Name)">@Resources.Context.UserName</label>
+                        </div>
+
+                        <div class="col-md-3">
+                            @Html.TextBoxFor(x => x.Prof_LoginName, new { id = "Prof_LoginName", style = "width:150px", @class = "k-textbox" })
+                        </div>
+
+                        <div class="col-md-1">&nbsp;</div>
+
+
+                        <div class="col-md-2">
+                            <label id="Prof_ReviewType_Label" title=@Resources.Context.Team> @Resources.Context.Team </label>
+                        </div>
+
+                        <div class="col-md-3">
+
+
+                            @(Html.Kendo().DropDownListFor(model => model.SelectReviewerTypeID)
+                        .Name("SelectReviewerTypeID")
+                        .Enable(true)
+                        .DataTextField("ReviewerType")
+                        .DataValueField("ReviewerTypeID")
+                        .DataSource(dataSource => dataSource.Read(read => read.Action("TeamList", "Home")))
+                        .HtmlAttributes(new { style = "width:300px;" })
+                        //.OptionLabel(" ")
+                            )
+                        </div>
+
+                        <div class="col-md-1">&nbsp;</div>
+
+
+                    </div>
+
+                </div>
+                <br />
+
+                <div class="profile-details-container-group">
+                    <div class="row">
+
+                        <div class="col-md-2">
+                            <label id="Prof_Team_Label" title=@Resources.Context.Supervisor> @Resources.Context.Supervisor</label>
+                        </div>
+
+                        <div class="col-md-3">
+
+                            @(Html.Kendo().DropDownListFor(model => model.SelectManagerID)
+                        .Name("SelectManagerID")
+                        .Enable(true)
+                        .DataTextField("ManagerName")
+                        .DataValueField("UserDetailID")
+                        .DataSource(dataSource => dataSource.Read(read => read.Action("ManagerList", "Home")))
+                        .HtmlAttributes(new { style = "width:300px;" })
+                        .OptionLabel(" ")
+                            )
+                        </div>
+
+                        <div class="col-md-1"></div>
+
+                        <div class="col-md-2">
+
+                            <label id="Prof_Status_Label" title="Status">@Resources.Context.ActiveInactive</label>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="checkbox">
+                                @Html.CheckBoxFor(model => model.IsActiveInactive, new { id = "chkbxIsActiveInactive", onClick = "chkbxIsActiveInactiveChecked(this);" })
+                                <label id="Prof_ActiveInactiveChkBx_Label" title=@Resources.Context.ActiveInactive> @Resources.Context.ActiveInactiveMsg</label>
+                            </div>
+                        </div>
+
+                        @*<div class="col-md-2"></div>*@
+
+                    </div> <!-- Row -->
+
+                </div>
+
+
+
+                <div class="profile-details-container-group">
+
+                    <div class="row">
+
+                        <div class="col-md-2">
+                            <div class="checkbox">
+                                @Html.CheckBoxFor(model => model.IsNurse, new { id = "chkbxIsNurse", onClick = "chkbxIsNurseChecked(this);" })
+                                <label id="Prof_Nurse_Label" title=@Resources.Context.Nurse> @Resources.Context.Nurse</label>
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-2">
+                            <div class="checkbox">
+                                @Html.CheckBoxFor(model => model.IsDoctor, new { id = "chkbxIsDoctor", onClick = "chkbxIsDoctorChecked(this);" })
+                                <label id="Prof_Doctor_Label" title=@Resources.Context.Doctor> @Resources.Context.Doctor</label>
+                            </div>
+                        </div>
+                        <div class="col-md-2"> </div>
+
+                        <div class="col-md-2">
+
+                            @Html.HiddenFor(x => x.Prof_UserDetailID, new { id = "hdnUserDetailID" })
+
+                            @*<label id="Prof_Status_Label" title="Status">@Resources.Context.Status</label>*@
+                        </div>
+
+                        <div class="col-md-3">
+
+                            @(Html.Kendo().DropDownListFor(model => model.SelectProfileStatusID)
+                        .Name("SelectProfileStatusID")
+                        .Enable(true)
+                        .DataTextField("ProfileStatusCodeDescription")
+                        .DataValueField("ProfileStatusCode")
+                        .DataSource(dataSource => dataSource.Read(read => read.Action("ProfileStatusList", "Home")))
+                        .HtmlAttributes(new { style = "width:300px;" })
+                            )
+
+                        </div>
+
+                        <div class="col-md-1">
+
+                        </div>
+                    </div> <!-- Row -->
+
+                </div>
+
+                <br />
+
+
+                <div class="profile-details-container-group">
+
+                    <div class="row">
+
+                        <div class="col-md-2">
+                            <label id="Prof_Nurse_Label" title=@Resources.Context.NurseTitle> @Resources.Context.NurseTitle</label>
+                        </div>
+
+
+                        <div class="col-md-3">
+
+                            @(Html.Kendo().DropDownListFor(model => model.SelectNurseTitleID)
+                        .Name("SelectNurseTitleID")
+                        .Enable(true)
+                        .DataTextField("NurseTitleDescription")
+                        .DataValueField("NurseTitleID")
+                        .DataSource(dataSource => dataSource.Read(read => read.Action("NurseTitleList", "Home")))
+                        .HtmlAttributes(new { style = "width:300px;" })
+                        .OptionLabel(" ")
+                            )
+                        </div>
+
+                        <div class="col-md-7">  </div>
+
+                    </div>
+                </div>
+                <br />
+
+
+
+                <div class="profile-details-container-group">
+
+                    <div class="row">
+
+
+                        @*<div class="col-md-2">
+                                <div class="checkbox">
+                                    @Html.CheckBoxFor(model => model.IsReviewer, new { id = "chkbxIsReviewer", onClick = "chkbxIsReviewerChecked(this);" })
+                                    <label id="Prof_Reviewer_Label" title=@Resources.Context.Analyst> @Resources.Context.Analyst</label>
+                                </div>
+                            </div>*@
+
+                        <div class="col-md-2">
+                            <div class="checkbox">
+                                @Html.CheckBoxFor(model => model.IsSupervisor, new { id = "chkbxIsSupervisor", onClick = "chkbxIsSupervisorChecked(this);" })
+                                <label id="Prof_Doctor_Label" title=@Resources.Context.Supervisor> @Resources.Context.Supervisor</label>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="checkbox">
+                                @Html.CheckBoxFor(model => model.IsProviderAssigner, new { id = "chkbxIsProviderAssigner", onClick = "chkbxIsProviderAssignerChecked(this);" })
+                                <label id="Prof_Reviewer_Label" title=@Resources.Context.ProviderAssigner> @Resources.Context.ProviderAssigner</label>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="checkbox">
+                                @Html.CheckBoxFor(model => model.IsCoordinator, new { id = "chkbxIsCoordinator", onClick = "chkbxIsCoordinatorChecked(this);" })
+                                <label id="Prof_Manager_Label" title=@Resources.Context.Coordinator> @Resources.Context.Coordinator</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                        </div>
+
+                    </div> <!-- Row -->
+
+                    <br />
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            **
+                            <label id="Prof_VerifyLoginName" title=@Resources.Context.VerifyLoginNameMsg> @Resources.Context.VerifyLoginNameMsg</label>
+                        </div>
+                        <div class="col-md-6"> </div>
+
+                    </div><!-- Row -->
+                </div>
+                <br />
+
+
+                @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+
+
+                <div class="clearboth">&nbsp;</div>
+                <div class="row">
+
+                    <div class="col-md-8"></div>
+                    <div class="col-md-3">
+
+                        <div class="profile-details-buttons-container">
+
+                            <button type="submit" id="btnSaveProfileDetails" class="btn btn-primary btn-sm" title=@Resources.Context.Save>@Resources.Context.Save</button>&nbsp;
+
+                            <button type="reset" class="btn btn-primary btn-sm" title=@Resources.Context.Cancel onclick="CancelAnaystProfileDetail();">@Resources.Context.Cancel</button>
+                        </div>
+                    </div>
+                    <div class="col-md-1"></div>
+
+                </div>
+                <br />
+
+                <div class="row">
+
+                    @*<div class="col-md-1"></div>*@
+
+                    <div class="col-md-12">
+
+                        @(Html.Kendo().Grid<CTVAMIL_2.Models.uspGetUserProviders_Result>()
+                                        .Name("GridUserProviders")
+                                        .Filterable(filtering => filtering.Enabled(true))
+                                        .Events(events =>
+                                        {
+                                            events.Change("onSelected");
+                                        })
+                                         .DataSource(dataSource => dataSource
+                                             .Ajax()
+                                             //.Read(read => read.Action("GetAllCIE10Assignments_Read", "Home").Data("getHiddenRevisorID"))
+                                             .Read(read => read.Action("GetUserProviders_Read", "Home"))
+                                             .PageSize(80)
+                                         )
+                                        //.ToolBar(toolBar => toolBar.Template("<div id='toolBarContainer'> <a id='btnRefreshProfileGrid' class='k-button k-button-icontext' href='#' onclicked='refreshProviderGrid'>" + @Resources.Context.Refresh + "</a> </div>" ))
+
+                                        .Columns(columns =>
+                                        {
+                                            //columns.Bound(x => x.Assignment)
+                                            //    .ClientTemplate(
+                                            //        @"<span class='#:data.Assignment#'><div class='#:data.Assignment#_stem'></div><div class='#:data.Assignment#_kick'></div></span>")
+                                            //          .Width(80).Title("Atribuído").Filterable(false).HtmlAttributes(new { style = "text-align:center;" });
+
+                                            columns.Bound(x => x.ProviderCode).Title(Resources.Context.ProviderID).Width(75);
+                                            columns.Bound(x => x.ProviderName).Title(Resources.Context.Provider).Width(300);
+                                            columns.Bound(x => x.ReferralMonth).Title(Resources.Context.RefMonth).Width(300);
+
+                                            // columns.Command(x => x.Custom("Incluir-Remover").Click("toggleAssignment")).Width(180).HtmlAttributes(new { style = "text-align:center;" });
+
+                                        })
+                                    //.Pageable(pager => pager
+                                    //                .Numeric(true)
+                                    //                .Info(true)
+                                    //                .PreviousNext(true)
+                                    //                .Refresh(true)
+                                    //                .PageSizes(new[] { 10, 25, 50, 100 })
+                                    //              )
+                                    .Pageable(x => x.PageSizes(new List<object> { 1000, "all" }).Refresh(true))
+                                    .Sortable()
+                                    .Resizable(resize => resize.Columns(true))
+                                    .Scrollable(s => s.Height("330px"))
+                                    .Filterable()
+                                    .Selectable(selectable => selectable.Mode(GridSelectionMode.Multiple))
+                                    .Groupable()
+                                    )
+
+
+                    </div> <!-- Grid -->
+
+                </div> <!-- Row -->
+
+
+
+
+
+
+
+
+                <br />
+                <br />
+
+                <br />
+                <br />
+
+
+
+            </div>
+        </div>
+        @*<div class="col-md-1">&nbsp;</div>*@
+    </div>
+    <br />
+    <br />
+    <br />
+
+    <div class="row">
+        <div class="col-md-1">&nbsp;</div>
+        <div class="col-md-10">
+            <div class="profile-details-container">
+
+                @*<h4 title="Funcao Sistema (System Function)">Funcao Sistema para <span class="username-display"></span></h4>*@
+
+            </div>
+        </div>
+        <div class="col-md-1">&nbsp;</div>
+    </div>
+    <input type="hidden" id="SelectedFiltroPrestadorIDs" />
+    <input type="hidden" name="hdnReturnMsg" id="hdnReturnMsg" value="" class="clear-field" />
+
+
+
+
+
+
+    <script>
+                        // $(document).ready(function () {
+                        // $("#Prof_GerenteNome").data('kendoDropDownList').value($("#hdnGerenteID").val());
+                        // $("#SelectProfileStatusID").data('kendoDropDownList').value($("#hdnGerenteID").val());
+                        // });
+    </script>
+}

@@ -1,0 +1,268 @@
+@if (Session["AUTH"] != null)
+{
+    if (Session["AUTH"].ToString() != "True")
+    {
+        Response.Redirect(Url.Action("Login", "Home"));
+    }
+}
+else
+{
+    Response.Redirect(Url.Action("Login", "Home"));
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    @Scripts.Render("~/bundles/modernizr")
+    <!--This bundle was moved by the Telerik VS Extensions for compatibility reasons-->
+    @Scripts.Render("~/bundles/jquery")
+    <link href="@Url.Content("~/Content/kendo/2018.3.911/kendo.common-bootstrap.min.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/kendo/2018.3.911/kendo.mobile.all.min.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/kendo/2018.3.911/kendo.fiori.min.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/bootstrap-toggle.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/FontAwesome/css/all.min.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/c3.css")" rel="stylesheet" type="text/css" />
+    <script src="@Url.Content("~/Scripts/kendo/2018.3.911/jquery.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/kendo/2018.3.911/jszip.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/kendo/2018.3.911/kendo.all.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/kendo/2018.3.911/kendo.aspnetmvc.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/kendo.modernizr.custom.js")"></script>
+    <script src="@Url.Content("~/Scripts/d3.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/c3.js")"></script>
+    <script src="@Url.Content("~/Scripts/prepAccentsLigaturesForJS.js")"></script>
+    <script src="@Url.Content("~/Scripts/innersvg.js")"></script>
+    <script src="@Url.Content("~/Scripts/bootstrap-session-timeout.js")"></script>
+    <script src="@Url.Content("~/Scripts/bootstrap-toggle.min.js")"></script>
+    @{
+        var culture = "pt-BR";
+    }
+    <script charset="utf-8" src="@Url.Content("~/Scripts/cultures/kendo.culture.pt-BR.min.js")"></script>
+    @*<script type="text/javascript">
+        $(document).ready(function () {
+            //console.log("culture: @culture");
+            kendo.culture("@culture");
+        });
+    </script>*@
+    <script charset="utf-8" src="@Url.Content("~/Scripts/messages/kendo.messages.pt-BR.min.js")"></script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            //console.log("culture: @culture");
+            kendo.culture("@culture");
+
+            $('#server-details').mouseover(function () {
+                $('#server-details').css({ 'opacity': '.8' });
+            });
+            $('#server-details').mouseout(function () {
+                $('#server-details').css({ 'opacity': '.0' });
+            });
+
+            var origPagerContent = $('span.k-pager-sizes.k-label').html();
+            if (origPagerContent) {
+                var newPagerContent = origPagerContent.replace('items per page', 'itens por página');
+                $('span.k-pager-sizes.k-label').html(newPagerContent);
+            }
+
+        });
+
+        $(function () {
+            GetMenuFiles();
+        });
+
+        function GetMenuFiles() {
+            var _url = '@Url.Content("~/api/FileAPI/GetMenu")';
+            $.ajax({
+                type: "POST",
+                url: _url,
+                data: '{}',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (files) {
+                    $.each(files, function () {
+                        AppendMenu(this.id, this.Name, this.Filename.split('.').pop().toUpperCase(), this.Description, this.Divider);
+                    });
+                },
+                failure: function (r) {
+                    alert(r.d);
+                },
+                error: function (r) {
+                    alert(r.d);
+                }
+            });
+        };
+
+        function AppendMenu(id, name, ext, descr, div) {
+            var approot = '@Url.Content("~/")'
+            var tooltip = (descr != null) ? ' title="' + descr + '"' : '';
+            if (ext == 'DOC' || ext == 'DOCX' || ext == 'PDF' || ext == 'PPT' || ext == 'PPTX' || ext == 'TXT' || ext == 'XLS' || ext == 'XLSX' || ext == 'ZIP') {
+                $("#info-menu").append('<li' + tooltip + '><a href="' + '@Url.Content("~/api/FileAPI/GetFile?FileId=")' + id + '"><img src="' + approot + 'Content/img/icon-' + ext + '.png" />&nbsp;&nbsp;' + name + '</a></li>');
+            }
+            else {
+                $("#info-menu").append('<li' + tooltip + '><a href="' + '@Url.Content("~/api/FileAPI/GetFile?FileId=")' + id + '"><img src="' + approot + 'Content/img/shim.gif" style="height:16px; width:16px;" />&nbsp;&nbsp;' + name + '</a></li>');
+            }
+            if (div) {
+                $("#info-menu").append('<li class="divider"></li>');
+            }
+        };
+
+
+    </script>
+
+    @Styles.Render("~/Content/css")
+
+    <style>
+        .highlighted-row-default, .highlighted-row-default.k-alt {
+            background-color: #ffffff;
+        }
+        .highlighted-row-red, .highlighted-row-red.k-alt {
+            background-color: #ffcccc;
+        }
+        .highlighted-row-yellow, .highlighted-row-yellow.k-alt {
+            background-color: #ffffb3;
+        }
+        .highlighted-row-orange, .highlighted-row-orange.k-alt {
+            background-color: #ffdccc;
+        }
+        .highlighted-row-green, .highlighted-row-green.k-alt {
+            background-color: #ccffcc;
+        }
+        .container {
+            max-width: 100% !important;
+        }
+
+        .k-grid {
+            font-size: 11px;
+            font-family: Verdana, sans-serif;
+        }
+
+        .k-grid-filter.k-state-active {
+            background-color: #ccd9ff;
+        }
+
+        .k-pager-wrap .k-dropdown {
+            width: 80px; /* specify the width */
+        }
+
+        .tooltip.in {
+            opacity:1.0;
+        }
+
+        .k-loading-color {
+            filter: alpha(opacity=70);
+            opacity: .7;
+        }
+    </style>
+
+</head>
+<body class="body-area">
+    <div class="navbar navbar-inverse navbar-fixed-top" style="background-color:#000;">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <img src="~/Content/img/CTVamil_blk_sm.png" id="nav_logo" />
+                <div>
+                    <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#myNavbar">
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                    </button>
+                </div>
+            </div>
+            <div class="navbar-collapse collapse" id="myNavbar">
+                <ul class="nav navbar-nav amil-nav">
+                    <li>@Html.ActionLink(Resources.Context.Inventory, "Index", "Home")</li>
+
+@if (CTVAMIL_2.Controllers.HomeController.GetUsersRole() == 14 || CTVAMIL_2.Controllers.HomeController.GetUsersRole() == 15 || CTVAMIL_2.Controllers.HomeController.GetUsersRole() == 16)
+{
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            Gerir<span class="caret"></span>
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <li>
+                                @Html.ActionLink("Regras", "Rules", "Home")
+                            </li>
+                            <li>
+                                @Html.ActionLink(Resources.Context.UserDetail, "frmAnalystProfileUI", "Home") @*Users*@
+                            </li>
+                            <li>
+                                @Html.ActionLink(Resources.Context.UpdateProviderAssignments, "frmProviderAssignmentsUI", "Home") @*Provider Assignments*@
+                            </li>
+                            <li>
+                                @Html.ActionLink(Resources.Context.RefMonth, "frmReferenceMonthUI", "Home")
+                            </li>
+                            @if (CTVAMIL_2.Controllers.HomeController.GetUsersRole() == 15 || CTVAMIL_2.Controllers.HomeController.GetUsersRole() == 16)
+                            {
+                                <li>
+                                    @Html.ActionLink(Resources.Context.ProviderUpload, "frmProviderUpLoadUI", "Home")
+                                </li>
+                            }
+                            <li>
+                                @Html.ActionLink("Documentos", "Documents", "Home")
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownRelatorios" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            Relatórios<span class="caret"></span>
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarDropdownRelatorios">
+                            <li>
+                                @Html.ActionLink("Logs DML", "Logs", "Home")
+                            </li>
+                        </ul>
+                    </li>
+}
+
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            @Resources.Context.Information<span class="caret"></span>
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarDropdown" id="info-menu">
+                        </ul>
+                    </li>
+
+@if (CTVAMIL_2.Controllers.HomeController.GetUsersRole() == 14 || CTVAMIL_2.Controllers.HomeController.GetUsersRole() == 15 || CTVAMIL_2.Controllers.HomeController.GetUsersRole() == 16)
+{
+                    <li>@Html.ActionLink("Métricos", "Metrics", "Home")</li>
+}
+
+                </ul>
+                <ul class="nav navbar-nav navbar-right amil-nav">
+                    <li><a>Olá @System.Web.HttpContext.Current.Session["USERNAME"].ToString()</a></li>
+                    <li>@Html.ActionLink(@Resources.Context.Logout, "Logout", "Home")</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="container body-content">
+
+        @RenderBody()
+        @*<hr />*@
+        <footer>
+            @*<p>&copy; @DateTime.Now.Year - My ASP.NET Application</p>*@
+            @*<p><text>@Session["USERNAME"].ToString()</text>, <text>@Session["USER"].ToString()</text>, auth=<text>@Session["AUTH"].ToString()</text>, session ends in about <span id="sessionEnds"></span> minutes.</p>*@
+        </footer>
+    </div>
+    <div id="server-details"><b>Server:</b> @CTVAMIL_2.Controllers.HomeController.GetServer()</div>
+
+    @Scripts.Render("~/bundles/bootstrap")
+    @RenderSection("scripts", required: false)
+    <!-- @typeof(CTVAMIL_2.MvcApplication).Assembly.GetName().FullName; -->
+
+    <script language="javascript" type="text/javascript">
+        $(document).ready(function () {
+            $.sessionTimeout({
+                keepAliveUrl: '@Url.Content("~/KeepSessionAlive.ashx")',
+                logoutUrl: '@Url.Action("Logout", "Home")',
+                redirUrl: '@Url.Action("SessionExpired", "Home")'
+            });
+
+            //console.log('Timeout: ' + @Session.Timeout.ToString());
+        });
+    </script>
+</body>
+</html>
+

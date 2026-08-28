@@ -1,0 +1,271 @@
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var claimRules = ViewBag.ClaimRules as IEnumerable<CTVAMIL_2.Models.uspLogDML_Regras_Listar_Result> ?? Enumerable.Empty<CTVAMIL_2.Models.uspLogDML_Regras_Listar_Result>();
+}
+
+@section scripts
+{
+    <script>
+        kendo.culture("pt-BR");
+        var selectedLogDmlIds = {};
+
+        $(document).ready(function () {
+            $("#DataProcessamentoInicial").data("kendoDatePicker").value(null);
+            $("#DataProcessamentoFinal").data("kendoDatePicker").value(null);
+
+            $("#btnExportExcelLogs").on("click", function (e) {
+                e.preventDefault();
+                exportarLogsSelecionados();
+            });
+
+            $(document).on("change", "#chkSelecionarTodosLogs", function () {
+                var checked = $(this).is(":checked");
+                $(".chk-log-dml-linha").each(function () {
+                    var id = $(this).data("id").toString();
+                    $(this).prop("checked", checked);
+                    if (checked) {
+                        selectedLogDmlIds[id] = true;
+                    } else {
+                        delete selectedLogDmlIds[id];
+                    }
+                });
+            });
+
+            $(document).on("change", ".chk-log-dml-linha", function () {
+                var id = $(this).data("id").toString();
+                if ($(this).is(":checked")) {
+                    selectedLogDmlIds[id] = true;
+                } else {
+                    delete selectedLogDmlIds[id];
+                }
+                syncHeaderCheckbox();
+            });
+        });
+
+        function getLogDMLFilterParams() {
+            var dataInicial = $("#DataProcessamentoInicial").data("kendoDatePicker").value();
+            var dataFinal = $("#DataProcessamentoFinal").data("kendoDatePicker").value();
+            var claimRuleIdVal = $("#ClaimRuleId").data("kendoDropDownList").value();
+            var claimRuleObjectId = $("#ClaimRuleObjectId").val();
+
+            return {
+                dataProcessamentoInicial: dataInicial ? kendo.toString(dataInicial, "yyyy-MM-dd") : null,
+                dataProcessamentoFinal: dataFinal ? kendo.toString(dataFinal, "yyyy-MM-dd") : null,
+                claimRuleId: claimRuleIdVal !== "" ? claimRuleIdVal : null,
+                claimRuleObjectId: claimRuleObjectId
+            };
+        }
+
+        function consultarLogs() {
+            var dataInicial = $("#DataProcessamentoInicial").data("kendoDatePicker").value();
+            var dataFinal = $("#DataProcessamentoFinal").data("kendoDatePicker").value();
+            var claimRuleIdVal = $("#ClaimRuleId").data("kendoDropDownList").value();
+
+            if (!dataInicial || !dataFinal) {
+                alert("Informe a data inicial e a data final.");
+                return;
+            }
+
+            if (dataInicial > dataFinal) {
+                alert("A data inicial deve ser menor ou igual à data final.");
+                return;
+            }
+
+            if (!claimRuleIdVal || claimRuleIdVal === "") {
+                alert("Selecione uma regra.");
+                return;
+            }
+
+            refreshGrid("GridLogDML");
+            selectedLogDmlIds = {};
+        }
+
+        function refreshGrid(gridName) {
+            var grid = $("#" + gridName).data("kendoGrid");
+            grid.dataSource.read();
+        }
+
+        function onGridLogDmlDataBound() {
+            $(".chk-log-dml-linha").each(function () {
+                var id = $(this).data("id").toString();
+                $(this).prop("checked", !!selectedLogDmlIds[id]);
+            });
+            syncHeaderCheckbox();
+        }
+
+        function syncHeaderCheckbox() {
+            var total = $(".chk-log-dml-linha").length;
+            var marcados = $(".chk-log-dml-linha:checked").length;
+            $("#chkSelecionarTodosLogs").prop("checked", total > 0 && total === marcados);
+        }
+
+        function exportarLogsSelecionados() {
+            var ids = Object.keys(selectedLogDmlIds).map(function (id) {
+                return parseInt(id, 10);
+            }).filter(function (id) {
+                return !isNaN(id);
+            });
+
+            if (ids.length === 0) {
+                alert("Selecione pelo menos uma linha para exportar.");
+                return;
+            }
+
+            fetch('@Url.Action("ExportLogDMLSelecionados", "Home")', {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json; charset=utf-8"
+                },
+                body: JSON.stringify({ processLogIds: ids })
+            }).then(function (response) {
+                var contentType = response.headers.get("content-type") || "";
+                if (contentType.indexOf("application/json") >= 0) {
+                    return response.json().then(function (json) {
+                        alert(json.mensagem || "Não foi possível exportar os dados.");
+                        return null;
+                    });
+                }
+                if (!response.ok) {
+                    alert("Não foi possível exportar os dados.");
+                    return null;
+                }
+                return response.blob().then(function (blob) {
+                    var disposition = response.headers.get("content-disposition") || "";
+                    var fileName = "Logs_DML.xlsx";
+                    var fileNameMatch = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/.exec(disposition);
+                    if (fileNameMatch && fileNameMatch[1]) {
+                        fileName = fileNameMatch[1].replace(/['"]/g, "");
+                    }
+
+                    var url = window.URL.createObjectURL(blob);
+                    var a = document.createElement("a");
+                    a.href = url;
+                    a.download = fileName;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    return null;
+                });
+            }).catch(function () {
+                alert("Não foi possível exportar os dados.");
+            });
+        }
+    </script>
+}
+
+<style>
+    .logs-filtro-input {
+        height: 28px;
+    }
+
+    .logs-filtro-botao {
+        width: 100%;
+        height: 28px;
+        padding-top: 3px;
+        padding-bottom: 3px;
+    }
+</style>
+
+<br />
+<br />
+
+<div class="row">
+    <div class="col-md-6">
+        <h2>Logs DML</h2>
+    </div>
+    <div class="col-md-6 text-right" style="padding-top:24px;">
+        <button id="btnExportExcelLogs" class="btn btn-xs btn-primary" title="Exportar para Excel.">Exportar para Excel. <i class="far fa-file-excel"></i></button>
+    </div>
+</div>
+
+<div class="row" style="margin-bottom:15px;">
+    <div class="col-md-2">
+        <label for="DataProcessamentoInicial">Data inicial</label>
+        @(Html.Kendo().DatePicker()
+            .Name("DataProcessamentoInicial")
+            .Culture("pt-BR")
+            .Format("dd/MM/yyyy")
+            .HtmlAttributes(new { style = "width:100%;", autocomplete = "off" }))
+    </div>
+    <div class="col-md-2">
+        <label for="DataProcessamentoFinal">Data final</label>
+        @(Html.Kendo().DatePicker()
+            .Name("DataProcessamentoFinal")
+            .Culture("pt-BR")
+            .Format("dd/MM/yyyy")
+            .HtmlAttributes(new { style = "width:100%;", autocomplete = "off" }))
+    </div>
+    <div class="col-md-3">
+        <label for="ClaimRuleId">Regra</label>
+        @(Html.Kendo().DropDownList()
+            .Name("ClaimRuleId")
+            .OptionLabel("Selecione uma Regra")
+            .DataTextField("Abbreviation")
+            .DataValueField("ClaimRuleID")
+            .BindTo(claimRules)
+            .HtmlAttributes(new { style = "width:100%;" }))
+    </div>
+    <div class="col-md-2">
+        <label for="ClaimRuleObjectId">Claim Rule Object Id</label>
+        <input type="text" id="ClaimRuleObjectId" class="form-control logs-filtro-input" />
+    </div>
+    <div class="col-md-2">
+        <label>&nbsp;</label>
+        <button type="button" id="btnConsultarLogs" class="btn btn-primary logs-filtro-botao" onclick="consultarLogs()">Consultar</button>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        @(Html.Kendo().Grid<CTVAMIL_2.Models.uspLogDML_Listar_Result>()
+            .Name("GridLogDML")
+            .AutoBind(false)
+            .Events(events => events.DataBound("onGridLogDmlDataBound"))
+            .Filterable(filterable => filterable
+                .Extra(false)
+                .Operators(operators => operators
+                    .ForString(str => str.Clear()
+                        .StartsWith("Começa com")
+                        .IsEqualTo("É igual a")
+                        .IsNotEqualTo("Não é igual a")
+                        .Contains("Contém")
+                        .EndsWith("Termina com")
+                    ))
+            )
+            .Sortable()
+            .Pageable(p => p.PageSizes(new[] { 15, 30, 50, 100 }).Refresh(true))
+            .Scrollable(s => s.Height("450px"))
+            .Resizable(r => r.Columns(true))
+            .DataSource(dataSource => dataSource
+                .Ajax()
+                .PageSize(15)
+                .Read(read => read
+                    .Action("GetLogDMLList", "Home")
+                    .Data("getLogDMLFilterParams")
+                )
+            )
+            .Columns(columns =>
+            {
+                columns.Template(@<text></text>)
+                    .ClientTemplate("<input type='checkbox' class='chk-log-dml-linha' data-id='#=ProcessLogId#' />")
+                    .HeaderTemplate("<input type='checkbox' id='chkSelecionarTodosLogs' />")
+                    .Width(45)
+                    .HtmlAttributes(new { style = "text-align:center;" })
+                    .HeaderHtmlAttributes(new { @style = "text-align:center;" });
+                columns.Bound(c => c.ProcessLogId).Title("Process Log Id").Width(120).HtmlAttributes(new { style = "text-align:center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;" });
+                columns.Bound(c => c.DataProcessamento).Title("Data Processamento").Width(160).HtmlAttributes(new { style = "text-align:center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;" })
+                    .ClientTemplate("#= data.DataProcessamento == null ? '' : kendo.toString(data.DataProcessamento, 'dd/MM/yyyy HH:mm') #");
+                columns.Bound(c => c.Nome).Title("Nome").Width(220);
+                columns.Bound(c => c.AliasTabela).Title("Alias Tabela").Width(140);
+                columns.Bound(c => c.CorTabela).Title("Cor Tabela").Width(100).HtmlAttributes(new { style = "text-align:center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;" });
+                columns.Bound(c => c.Usuario).Title("Usuário").Width(140);
+                columns.Bound(c => c.QuantidadeValidados).Title("Qtd. Validados").Width(120).HtmlAttributes(new { style = "text-align:center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;" });
+                columns.Bound(c => c.QuantidadeErros).Title("Qtd. Erros").Width(100).HtmlAttributes(new { style = "text-align:center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;" });
+                columns.Bound(c => c.QtdeExcluido).Title("Qtd. Excluído").Width(110).HtmlAttributes(new { style = "text-align:center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;" });
+                columns.Bound(c => c.QtdeAlterado).Title("Qtd. Alterado").Width(110).HtmlAttributes(new { style = "text-align:center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;" });
+                columns.Bound(c => c.QtdeInserido).Title("Qtd. Inserido").Width(110).HtmlAttributes(new { style = "text-align:center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;" });
+            })
+        )
+    </div>
+</div>

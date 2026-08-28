@@ -1,0 +1,214 @@
+﻿
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section scripts
+{
+    <script>
+        function UpdateDocument() {
+            console.log('SAVE!');
+
+            if ($('#Name').val() == '') {
+                alert('Forneça um nome.\n\n(Please provide a name.)');
+            } else {
+                var _isActive = $("#IsActive").prop("checked");
+                var _hasDivider = $("#Divider").prop("checked");
+
+                var _data = JSON.stringify({
+                    DocumentID: $('#DocumentID').val(),
+                    Name: $('#Name').val(),
+                    Filename: $('#Filename').val(),
+                    MenuSequence: $('#MenuSequence').val(),
+                    IsActive: _isActive,
+                    Description: $('#Description').val(),
+                    Divider: _hasDivider
+                });
+                console.log(_data);
+                $.ajax({
+                    type: "POST",
+                    url: '@Url.Action("UpdateDocument", "Home")',
+                    cache: false,
+                    data: _data,
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (response) {
+                        console.log('response: ' + response);
+                        if (response.indexOf('OK') >= 0) {
+                            refreshGrid('GridDocs');
+                            //alert('Detalhes do documento salvos com sucesso.\n(Document details saved successfully.)');
+                        }
+                        else {
+                            alert('Ocorreu um erro durante a atualização.\n(An error occurred during the update.)');
+                            $('#hdnUpdateResponse').val(response);
+                        }
+                    },
+                    error: function (response) {
+                        console.log('response: ' + JSON.stringify(response));
+                        alert('Ocorreu um erro durante a atualização.\n(An error occurred during the update.)' + JSON.stringify(response));
+                        $('#hdnUpdateResponse').val(JSON.stringify(response));
+                    }
+                });
+            }
+
+        }
+
+        function setReadonly(e) {
+            if (e.model.isNew() == false) {
+                $("#Filename").attr("readonly", true).attr("title", "Desculpe, alterar o nome do arquivo não é permitido. (Sorry, changing the file name is not permitted.)").css("cursor", "not-allowed");
+            }
+        }
+    </script>
+}
+
+<style>
+    #tblFiles {
+        display: none;
+    }
+
+    #fileUploadContainer {
+        display: none;
+    }
+
+    #formControlFile1 {
+        width: 350px;
+    }
+
+    #txtSequence {
+        width: 55px;
+    }
+
+    input[type="file"] {
+        display: inline;
+    }
+</style>
+<br />
+<br />
+<div class="row">
+    <div class="col-md-12">
+        <div class="f-l"><h2>Documentos</h2></div>
+        <div class="f-r" style="padding-top:30px;" onclick="$('#fileUploadContainer').toggle();"><span class="btn btn-xs btn-primary">+ Adicionar documento</span></div>
+        <div class="clearfix"></div>
+
+        <div id="fileUploadContainer">
+
+            <form enctype="multipart/form-data">
+                <div>
+                    <input type="file" class="form-control-file" id="formControlFile1" name="postedFile">&nbsp;&nbsp;&nbsp;
+                    Nome: <input type="text" id="txtDocName" maxlength="50" class="form-control-sm" name="docName" title="Nome do Documento (Document name)" required />&nbsp;&nbsp;&nbsp;
+                    Descrição: <input type="text" id="txtDescription" maxlength="500" class="form-control-sm" name="docDescription" title="Descrição (Description) - Isso é exibido em uma dica de ferramenta no menu de informações." />&nbsp;&nbsp;&nbsp;
+                    Active: <input type="checkbox" id="chkActive" name="checkActive" title="Ativo (Active)" />&nbsp;&nbsp;&nbsp;
+                    Seq: <input type="number" id="txtSequence" name="menuSequence" title="Sequência de Menu (Menu Sequence) -- Você deve fornecer um valor de sequência para o item a ser exibido no menu de informações." />&nbsp;&nbsp;&nbsp;
+                    @*Div: <input type="checkbox" id="chkDivider" name="checkDivider" title="Add a divider below this item in the menu." />&nbsp;&nbsp;&nbsp;*@
+                    <input type="button" id="btnUpload" value="Envio" class="form-control-sm" />
+                    <input type="hidden" id="hdnUser" name="hdnUser" value="@Session["USER"]" />
+                    <input type="hidden" id="hdnUpdateResponse" name="hdnUpdateResponse" value="" />
+                    <input type="hidden" id="hdnDivider" name="hdnDivider" value="false" />
+                </div>
+            </form>
+            <progress id="fileProgress" style="display:none; width:100%;"></progress>
+
+            <br />
+        </div>
+        <div>
+            @(Html.Kendo().Grid<CTVAMIL_2.Models.Document>()
+                        .Name("GridDocs")
+                        .Filterable(filtering => filtering.Enabled(true))
+                        .AutoBind(true)
+                        .Columns(columns =>
+                        {
+                            columns.Bound(c => c.DocumentID).Hidden(true);
+                            columns.Bound(c => c.Name).Title("Nome").HeaderHtmlAttributes(new { @title = "Nome" }).ClientTemplate("<a href=\"/api/FileAPI/GetFile?FileId=#= DocumentID #\">#= Name #</a>");
+                            columns.Bound(c => c.Filename).Title("Nome do arquivo").HeaderHtmlAttributes(new { @title = "Nome do arquivo" });
+                            columns.Bound(c => c.Description).Title("Descrição").HeaderHtmlAttributes(new { @title = "Descrição - Isso é exibido em uma dica de ferramenta no menu de informações." });
+                            columns.Bound(c => c.IsActive).Title("Ativo").HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;", @title = "Ativo" }).Filterable(false).ClientTemplate(
+                                "# if (IsActive) { #" +
+                                    "<i class='fas fa-check'></i>" +
+                                "# } # ");
+                            columns.Bound(c => c.MenuSequence).Title("Seq.").Width(70).HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;", @title = "Sequência de Menu" }).Filterable(false);
+                            columns.Bound(c => c.Divider).Title("Div.").HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;", @title = "Possui divisor de menu. (Has a menu divider.)" }).Filterable(false).ClientTemplate(
+                                "# if (Divider) { #" +
+                                    "<i class='fas fa-check'></i>" +
+                                "# } # ");
+                            columns.Command(command =>
+                            {
+                                command.Edit().Text("Editar");
+                                command.Destroy().Text("Excluir");
+                            }).Width(200).HtmlAttributes(new { style = "text-align: center;" });
+                        })
+                        .DataSource(dataSource => dataSource
+                            .Ajax()
+                            .PageSize(10)
+                            .Model(model =>
+                            {
+                                model.Id(df => df.DocumentID);
+                            }
+                            )
+                            .Read(read => read.Action("GetDocument", "Home"))
+                            .Update(update => update.Action("UpdateDocumentORIG", "Home"))
+                            //.Update(update => update.Action("SaveFile", "api/FileAPI"))
+                            .Destroy(destroy => destroy.Action("DeleteDocument", "Home"))
+                        )
+                        .Events(events => events
+                            //.Change("onRowSelected")
+                            .Save("UpdateDocument")
+                            .Edit("setReadonly")
+                        )
+                        .Editable(editable => editable.Mode(GridEditMode.InLine))
+
+                        .Sortable()
+                        .Selectable()
+                        .Pageable(pageable =>
+                        {
+                            pageable.Refresh(true);
+                            pageable.PageSizes(new List<object> { 5, 10, 25, 50, 100, "all" });
+                        })
+                    )
+
+        </div>
+
+    </div>
+</div>
+
+<br />
+<br />
+
+
+<script type="text/javascript">
+            $("body").on("click", "#btnUpload", function () {
+
+            $.ajax({
+                url: '@Url.Content("~/api/FileAPI/SaveFile")',
+                type: 'POST',
+                data: new FormData($('form')[0]),
+                cache: false,
+                contentType: false,
+                processData: false,
+                success: function (response) {
+                    $("#fileProgress").hide();
+                    refreshGrid('GridDocs');
+                    $('#fileUploadContainer').toggle();
+                },
+                xhr: function() {
+                    var fileXhr = $.ajaxSettings.xhr();
+                    if (fileXhr.upload) {
+                        $("progress").show();
+                        fileXhr.upload.addEventListener("progress", function (e) {
+                            if (e.lengthComputable) {
+                                $("#fileProgress").attr({
+                                    value: e.loaded,
+                                    max: e.total
+                                });
+                            }
+                        } , false);
+                    }
+                    return fileXhr;
+                }
+            });
+            });
+
+            function refreshGrid(e) {
+                var grid = $("#" + e).data("kendoGrid");
+                grid.dataSource.read();
+                grid.refresh();
+            }
+</script>

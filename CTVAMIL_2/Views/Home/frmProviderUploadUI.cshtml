@@ -1,0 +1,597 @@
+﻿@model  CTVAMIL_2.Models.frmProviderUpload
+@{
+    ViewBag.Title = "frmProviderUploadUI";
+    PageData["ShowMenu"] = true;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    if (ViewBag.ShouldClose == null)
+    {
+        ViewBag.ShouldClose = false;
+
+    }
+
+    if (ViewBag.ShouldClose)
+    {
+        <script type="text/javascript">
+            window.close();
+            history.go(-1);
+        </script>
+
+    }
+}
+
+
+@section scripts
+ {
+    <script>
+
+        $(document).ready(function () {
+
+            $('.loading').fadeOut();
+        
+
+
+    });
+
+    </script>
+
+    <script type="text/javascript">
+
+        $(function () {
+
+            $('#btnUpdateProviderAssignment').click(function () {
+                //alert('btnUpdateProviderAssignment ');
+
+                var gview = $("#GridProviderAssignments").data("kendoGrid");
+                var rows = gview.select();
+                var SelectedProviderIDArray = new Array();
+                var count = 0;
+                var prevClaimID = '0';
+                var error= false;
+                var rowFound = false;
+
+                rows.each(function (index, row) {
+
+                    var selectedItem = gview.dataItem(row);
+
+                    rowFound = true;
+
+                    SelectedProviderIDArray[count] = selectedItem.ProviderCode;
+
+                    //var ProcessName = selectedItem.PR_Name;
+
+                    //SelectedTransIDArray[count] = selectedItem.DT_Transaction_ID;
+
+
+
+                    count++;
+                });  //row each
+
+
+                console.log('btnUpdateProviderAssignment SelectedProviderIDArray  ' + SelectedProviderIDArray);
+
+                if ((error != true) && (rowFound == true) )
+                {
+                    var link = 'frmProviderAssignmentDetailUI?PROVIDERIDSET=' + SelectedProviderIDArray;
+
+                    if (link.length > 0) {
+                        $("#GridProviderAssignments").data("kendoGrid").dataSource.sync();
+
+
+                        var url =  '@(Url.Action("frmProviderAssignmentDetailUI", "Home", new { PROVIDERIDSET = "PLACEHOLDER"  }))';
+
+
+                        window.open(url.replace('PLACEHOLDER', SelectedProviderIDArray ));
+
+                        //alert('url ' + url);
+                        //window.open( url     ,  'frmReassignBatch');
+
+                    }
+                    else
+                    {
+                        alert('Please select a row');
+                    }
+
+                }
+
+            }); //btnUpdateProviderAssignment
+
+        })
+
+
+
+    </script>
+
+    <script>
+
+    var selectedRow = null;
+    //function onRowSelected(e)
+    //{
+    //    //kendo.ui.progress($('#profile-grid-inner-container'), true);
+    //    var row = this.select();
+    //    if (row.length > 0 )
+    //    {
+    //        selectedRow = e.sender.select();
+    //        var item = e.sender.dataItem(selectedRow);
+
+
+    //        var link = $('#provid' + item.ProviderCode).attr('href');
+
+    //        link = link.replace('Length=', 'ProviderCode=');
+    //        link = link.replace(new RegExp("[0-9]", "g"), "");
+
+    //        var link2 = link +  item.ProviderCode;
+    //        //lert('link2  ' + link2 )  ;
+
+    //        console.log('link:' + link)
+    //        console.log('link2:' + link2)
+    //        if (link.length > 0) {
+    //            $("#GridProviderAssignments").data("kendoGrid").dataSource.sync();
+    //            window.open(link2, '');
+
+    //        }
+
+
+    //    }
+    //}
+
+    function translateAtivo(item) {
+        var isActive = (item.IsActive) ? "Verdade" : "Falso";
+        return isActive;
+    }
+    function translateRegras(item) {
+        var regras = (item.FiltroRegra) ? "Verdade" : "Falso";
+        return regras;
+    }
+    function translatePrestador(item) {
+        var prestador = (item.FiltroPrestador) ? "Verdade" : "Falso";
+        return prestador;
+    }
+    function CancelProviderUpload() {
+        close();
+        history.go(-1);
+
+    }
+
+
+    function addProfileDetail()
+    {
+        @*$.ajax({
+            url: '@Url.Action("frmAnalystProfileDetailUI", "Home")',
+             data: { 'UserDetailID': 0 },
+        type: 'GET',
+            datatype: 'json',
+        success: function (data) {
+            //alert('Success!');
+        },
+        error: function () { alert('failed to open Profile Detail'); }
+        });*@
+
+
+
+        //var rootPath = window.location.pathname + window.location.search.toString();
+        //if (rootPath == '/') {
+        //    rootPath = '';
+        //}
+        //var url = window.open(rootPath + '/Home/frmAnalystProfileDetailUI"/');
+
+    }
+        @*$('#btnAddProfile').click(function () {
+            event.preventDefault();
+            // var rutAfiliado = $('#hdnRutAfiliado').val();
+            // var isapre = $('#hdnIsapre').val();
+
+            window.open('@(Url.Action("frmProviderAssignmentDetailUI", "Home", new { UserDetailID = "0"}))', 'frmProviderAssignmentDetail');
+        });*@
+
+
+        $('#btnRefreshProviderAssignmentsGrid').click(function () {
+            $('#GridProviderAssignments').data('kendoGrid').dataSource.read();
+            $('#GridProviderAssignments').data('kendoGrid').refresh();
+
+          });
+
+
+    ////multi-select test
+    //function onSelected(e) {
+    //    var rows = e.sender.select();
+    //    var arr = []; // <--for passing just IDs
+    //    var jsonArr = [];
+    //    rows.each(function (e) {
+    //        var grid = $("#GridProfiles").data("kendoGrid");
+    //        var dataItem = grid.dataItem(this);
+    //        console.log('dataItem: ' + dataItem);
+    //        console.log('dataItem JSON: ' + JSON.stringify(dataItem));
+
+    //        // for passing just IDs:
+    //        //if (arr.indexOf(dataItem.RevisorID) >= 0) {
+    //        //    arr.pop(dataItem.RevisorID);
+    //        //} else {
+    //        //    arr.push(dataItem.RevisorID);
+    //        //}
+    //        //console.log(dataItem.RevisorID);
+
+    //        //this adds the entire grid row to an array
+    //        var jsonItem = JSON.stringify(dataItem);
+    //        if (jsonArr.indexOf(jsonItem) >= 0) {
+    //            jsonArr.pop(jsonItem);
+    //        } else {
+    //            jsonArr.push(jsonItem);
+    //        }
+
+    //    })
+    //    //console.log('jsonArr: [' + jsonArr.toString() + ']');
+    //    $('#testSelectedIDs').val(jsonArr.toString());
+    //};
+
+
+
+
+    </script>
+    @*<script src="@Url.Content("~/Scripts/kendo.culture.es-ES.min.js")"></script>*@
+
+    @*<script src="@Url.Content("~/Scripts/cultures/kendo.culture.pt-BR.min.js/")"></script>*@
+
+
+    @*<script src="http://kendo.cdn.telerik.com/2018.3.911/js/cultures/kendo.culture.pt-BR.min.js"></script>*@
+
+    @*<script type="text/javascript">
+        kendo.culture("pt-BR");
+        </script>*@
+}
+
+@*@using (@Html.BeginForm())
+
+{*@
+
+<input type="hidden" name="hdnProviderUploadMsg" id="hdnProviderUploadMsg" value="all" class="clear-field" />
+
+
+
+    <div style="clear:both;">&nbsp;</div>
+    <br />
+     
+
+    <div class="row">
+        <div class="col-md-4">&nbsp;</div>
+        <div class="col-md-6">
+            <div class="details-header-container">
+                <div class="details-header-container-left-item">
+                    <h3 title=Resources.Context.ProviderUpload >@Resources.Context.ProviderUpload</h3>
+                </div>
+
+                
+                <div class="clearboth"></div>
+            </div>
+        </div>
+        <div class="col-md-2">&nbsp;</div>
+    </div>
+  
+        <div class="profile-details-container-group">
+            <div class="row">
+                @*<div class="col-md-1"> </div>*@
+                <div class="col-md-12">
+                    <h3> Isso fará o upload das atribuições de médico e enfermeiro de uma planilha do Excel.</h3>
+ 
+                </div>
+                @*<div class="col-md-2"> </div>*@
+            </div>
+        </div>
+<br/>
+<div class="profile-details-container-group">
+    <div class="row">
+        @*<div class="col-md-1"> </div>*@
+        <div class="col-md-10">           
+
+            <h4> Degrau 1) Você deve usar este modelo para fazer upload de novas atribuições </h4>
+</div>
+        <div class="col-md-2"> </div>
+    </div>
+</div>
+        <div class="profile-details-container-group">
+            <div class="row">
+                @*<div class="col-md-8"> </div>*@
+                <div class="col-md-4">
+                    @*<img src="~/Content/img/darkGreenHex.png")" style="height:25px;width:25px;" />*@
+                    &nbsp;
+                    <a href="~/Docs/CTVUploadTemplate.xlsx">Modelo <i class="far fa-file-excel"></i> </a>                        
+               </div>
+                <div class="col-md-8"> </div>
+            </div>
+        </div>
+
+<div class="profile-details-container-group">
+    <div class="row">
+        @*<div class="col-md-1"> </div>*@
+        <div class="col-md-12">
+
+            <h4> Degrau 2) Defina o mês de referência na tela Referência. &nbsp;    @Html.ActionLink(Resources.Context.RefMonth, "frmReferenceMonthUI", "Home") </h4>
+        </div>
+        @*<div class="col-md-2"> </div>*@
+    </div>
+</div>
+<div class="profile-details-container-group">
+    <div class="row">
+        @*<div class="col-md-1"> </div>*@
+        <div class="col-md-10">
+
+            <h4> Degrau 3) Faça o upload da planilha de distribuição dos prestadores.</h4>
+        </div>
+        <div class="col-md-2"> </div>
+    </div>
+</div>
+<div class="profile-details-container-group">
+    <div class="row">
+        @*<div class="col-md-1"> </div>*@
+        <div class="col-md-10">
+
+            <h4> Degrau 4)  Se houver erros indicados nos campos abaixo, ou se houver vários médicos(as) ou vários enfermeiros(as) designados para o mesmo prestador, corrija-os e reenvie a planilha.</h4>
+        </div>
+        <div class="col-md-2"> </div>
+    </div>
+</div>
+<br /><br />
+
+
+        <form method="post" action='@Url.Action("Basic_Usage_Submit",new { ReferenceMonth = Model})'>
+            <div class="profile-details-container-group">
+                <div class="row">
+                <div class="col-md-7">
+                    <label id="ReferenceMonth_Label" title="ReferenceMont">@Resources.Context.ReferenceMonthUploadForDDL</label>
+                </div>
+                    <div class="col-md-5"></div>
+                 </div>
+             
+            </div>
+                <div class="profile-details-container-group">
+                    <div class="row">
+                        <input type="hidden" name="hdnReferenceID" id="hdnReferenceID" value="" class="clear-field" />
+                        <div class="col-md-2">
+
+                            
+                                @(Html.Kendo().DropDownListFor(model => model.SelectReferenceMonthID)
+                        .Name("SelectReferenceMonthID")
+                        .Enable(true)
+                        .DataTextField("MonthYearReferenceFMT")
+                        .DataValueField("MonthYearReferenceID")
+                        .DataSource(dataSource => dataSource.Read(read => read.Action("ActiveReferenceMonthList", "Home")))
+                        .HtmlAttributes(new { style = "width:120px;" })
+                        .OptionLabel(" ")
+                                )
+
+                             
+                        </div>
+                        <div class="col-md-10"></div>
+
+
+
+                    </div>
+                </div>
+                <br />
+
+
+                <div class="demo-section k-content">
+                    @(Html.Kendo().Upload()
+            .Name("files")
+            .Validation(validation => validation.AllowedExtensions(new string[] { ".xlsx" }))
+            .HtmlAttributes(new { aria_label = "files" })
+                    )
+
+                    <br />
+                    <label id="ProviderUploadMsg_Label" title="ReturnMsg">@Resources.Context.ReturnMessage</label>
+                    <br />
+                    <div class="profile-details-container-group">
+                        <div class="row">
+                            @*<div class="col-md-1"> </div>*@
+                            <div class="col-md-8">
+
+                                @Html.TextAreaFor(x => x.ProviderUploadMsg, new { style = "width:1140px; height:50px; color:red;", @readonly = "readonly", @class = "TextBoxErrorMsg" })
+
+                            </div>
+                            <div class="col-md-4"> </div>
+                        </div>
+                    </div>
+                    <br />
+                    <label id="ProviderUploadFailurePossibilitiesMsg_Label" title="Reason for errors"> Uma falha pode ser causada por uma planilha com os nomes de coluna incorretos, por falta de usuários ou por prestadores atribuídos para vários enfermeiros ou médicos.  </label>
+                    
+
+                    <br />
+                    <br />
+                    <label id="ProviderUploadMsg_Label" title="ReturnMsg">@Resources.Context.MissingClaimDetail</label>
+                    <br />
+                    <div class="profile-details-container-group">
+                        <div class="row">
+                            @*<div class="col-md-1"> </div>*@
+                            <div class="col-md-8">
+
+
+                                @Html.TextAreaFor(x => x.MissingUserDetailIDs, new { style = "width:1140px; height:50px; color:#ff0000; background-color:#ffff99; font-weight:700;", @readonly = "readonly", @class = "TextBoxErrorMsg" })
+
+                            </div>
+                            <div class="col-md-4"> </div>
+                        </div>
+                    </div>
+
+                     
+                    <br/>
+                    <br />
+
+                    <div class="row">
+                        @*<div class="col-md-1">&nbsp;</div>*@
+
+                        <div class="col-md-5">
+                            <label id="ProviderUploadMsg_Label" title="ReturnMsg">@Resources.Context.DuplicateDoctors</label>
+
+                        </div>
+                        <div class="col-md-2">&nbsp;</div>
+                        <div class="col-md-5">
+                             
+                            <label id="ProviderUploadMsg_Label" title="ReturnMsg">@Resources.Context.DuplicateNurses</label>
+
+                        </div>
+                        @*<div class="col-md-1">&nbsp;</div>*@
+                    </div>
+
+                    <br/>
+
+
+                    <div class="row">
+                       
+
+                        <div class="col-md-5">
+                            
+                            <div id="profile-grid-inner-container">
+
+
+                                @(Html.Kendo().Grid<CTVAMIL_2.Models.uspGetDuplicateDoctorsAssignments_Result>()
+                    .Name("GridDuplicateDoctors")
+                    .Events(events =>
+                    {
+                        // events.Change("onRowSelected");
+
+                    })
+                    .DataSource(dataSource => dataSource
+                    .Ajax() // Specify that ajax binding is used
+                            // Set the action method which will return the data in JSON format
+                    .Read(read => read.Action("GetDuplicateDoctorsAssignments_Result_Read", "Home"))
+                    .PageSize(20)
+                    )
+                        .ToolBar(toolBar => toolBar.Template("<div id='toolBarContainer'></div>  "))
+
+                                               .Columns(columns =>
+                                               {
+                                                   columns.Bound(DetailViews => DetailViews.ProviderCode).Title(@Resources.Context.Provider).Width("35px");
+                                                   columns.Bound(DetailViews => DetailViews.DoctorLogin).Title(@Resources.Context.Doctor).Width("35px");
+                                               })
+
+
+                        //.Groupable()
+
+                        .Pageable(x => x.PageSizes(new List<object> { 20, 50, 100, 200, "all" }).Refresh(true))
+                        .Sortable()
+                        .Resizable(resize => resize.Columns(true))
+                        //.Reorderable(reorder => reorder.Columns(true))
+                        .Scrollable(s => s.Height("100px"))
+                        .Filterable()
+                        .Selectable(selectable => selectable.Mode(GridSelectionMode.Single))
+
+
+                                )
+
+                                <script type="text/javascript">
+                                    $(document).ready(function () {
+                                        // var ProviderAssignmentFirstTime = '<%=Session["ProviderAssignmentFirstTime"]%>';
+                                        // if (ProviderAssignmentFirstTime = 'firstTime') {
+                                        // SearchProviderAssignmentDetails();
+                                        // }
+                                    });
+                                </script>
+
+                            </div>
+
+                        </div>
+                        <div class="col-md-2">&nbsp;</div>
+                        <div class="col-md-5"> 
+                        
+
+
+                       <div id="profile-grid-inner-container">
+
+
+                                @(Html.Kendo().Grid<CTVAMIL_2.Models.uspGetDuplicateNursesAssignments_Result>()
+                    .Name("GridDuplicateNurses")
+                    .Events(events =>
+                    {
+                        // events.Change("onRowSelected");
+
+                    })
+                    .DataSource(dataSource => dataSource
+                    .Ajax() // Specify that ajax binding is used
+                            // Set the action method which will return the data in JSON format
+                    .Read(read => read.Action("GetDuplicateNursesAssignments_Result_Read", "Home"))
+                    .PageSize(20)
+                    )
+                        .ToolBar(toolBar => toolBar.Template("<div id='toolBarContainer'></div>  "))
+
+                                               .Columns(columns =>
+                                               {
+                                                   columns.Bound(DetailViews => DetailViews.ProviderCode).Title(@Resources.Context.Provider).Width("65px");
+                                                   columns.Bound(DetailViews => DetailViews.NurseLogin).Title(@Resources.Context.Nurse).Width("65px");
+                                               })
+
+
+    //.Groupable()
+
+    .Pageable(x => x.PageSizes(new List<object> { 20, 50, 100, 200, "all" }).Refresh(true))
+    .Sortable()
+    .Resizable(resize => resize.Columns(true))
+    //.Reorderable(reorder => reorder.Columns(true))
+    .Scrollable(s => s.Height("100px"))
+    .Filterable()
+    .Selectable(selectable => selectable.Mode(GridSelectionMode.Single))
+
+
+                                )
+
+                                <script type="text/javascript">
+                                    $(document).ready(function () {
+                                        // var ProviderAssignmentFirstTime = '<%=Session["ProviderAssignmentFirstTime"]%>';
+                                        // if (ProviderAssignmentFirstTime = 'firstTime') {
+                                        // SearchProviderAssignmentDetails();
+                                        // }
+                                    });
+                                </script>
+
+                            </div>
+                        </div>
+                        @*<div class="col-md-1">&nbsp;</div>*@
+                    </div>
+
+                                     
+
+                    <br />
+
+                    <br />
+                    @*<p style="padding-top: 1em; text-align: right">
+                        <button type="submit" value=@Resources.Context.Select class="k-button k-primary">@Resources.Context.Submit</button>
+                        <button type="reset" class="btn btn-primary btn-sm" title=@Resources.Context.Cancel onclick="CancelProviderUpload();">@Resources.Context.Cancel</button>
+
+
+                    </p>*@
+
+                    <div class="profile-details-container-group">
+                        <div class="row">
+                            @*<div class="col-md-1"> </div>*@
+                            <div class="col-md-9">                            
+                            </div>
+                            <div class="col-md-1"> </div>
+                            <div class="col-md-1">
+                                <button type="submit" value=@Resources.Context.Select class="btn btn-primary btn-sm">@Resources.Context.Submit</button>
+                                
+                            </div>
+                            <div class="col-md-1">
+                                <button type="reset" class="btn btn-primary btn-sm" title=@Resources.Context.Cancel onclick="CancelProviderUpload();">@Resources.Context.Cancel</button>
+ 
+                            </div>
+                            @*<div class="col-md-1"> </div>*@
+                        </div>
+                    </div>
+                </div>
+
+</form>
+       
+@*}*@
+
+    
+
+
+
+
+ 
+
+
+
+
+ 
+
+

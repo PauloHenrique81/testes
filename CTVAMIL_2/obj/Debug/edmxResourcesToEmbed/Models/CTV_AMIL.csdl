@@ -1,0 +1,1279 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Schema Namespace="CTV_AmilModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+  <EntityContainer Name="CTV_AmilEntities" annotation:LazyLoadingEnabled="true">
+    <FunctionImport Name="uspGetNextBestClaimDetail" ReturnType="Collection(String)">
+      <Parameter Name="CallingUser" Mode="In" Type="String" />
+      <Parameter Name="LastClaimDetailID" Mode="In" Type="Int64" />
+      <Parameter Name="ClaimHeaderID" Mode="In" Type="Int64" />
+    </FunctionImport>
+    <FunctionImport Name="uspKpiClaimCountByRule" ReturnType="Collection(CTV_AmilModel.uspKpiClaimCountByRule_Result)">
+      <Parameter Name="userid" Mode="In" Type="Int32" />
+      <Parameter Name="team" Mode="In" Type="Boolean" />
+    </FunctionImport>
+    <FunctionImport Name="uspKpiClaimCountByStatus" ReturnType="Collection(CTV_AmilModel.uspKpiClaimCountByStatus_Result)">
+      <Parameter Name="userid" Mode="In" Type="Int32" />
+      <Parameter Name="team" Mode="In" Type="Boolean" />
+    </FunctionImport>
+    <FunctionImport Name="uspKpiClaimCountByDueDate" ReturnType="Collection(CTV_AmilModel.uspKpiClaimCountByDueDate_Result)">
+      <Parameter Name="userid" Mode="In" Type="Int32" />
+      <Parameter Name="threshold" Mode="In" Type="Int32" />
+      <Parameter Name="team" Mode="In" Type="Boolean" />
+    </FunctionImport>
+    <FunctionImport Name="uspUpdateClaimDetail" ReturnType="Collection(String)">
+      <Parameter Name="CallingUser" Mode="In" Type="String" />
+      <Parameter Name="ClaimDetailID" Mode="In" Type="String" />
+      <Parameter Name="AssignedTo" Mode="In" Type="Int32" />
+      <Parameter Name="ApprovedAmount" Mode="In" Type="Decimal" />
+      <Parameter Name="QuantityApproved" Mode="In" Type="Decimal" />
+      <Parameter Name="Decision" Mode="In" Type="String" />
+      <Parameter Name="Comments" Mode="In" Type="String" />
+      <Parameter Name="LineStatus" Mode="In" Type="Int32" />
+      <Parameter Name="SystemDenial" Mode="In" Type="Int32" />
+      <Parameter Name="TechnicalDenial" Mode="In" Type="Int32" />
+      <Parameter Name="JustificationID" Mode="In" Type="Int32" />
+      <Parameter Name="Mode" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspCompleteAllAssociatedClaimDetails" ReturnType="Collection(String)">
+      <Parameter Name="userid" Mode="In" Type="Int32" />
+      <Parameter Name="culture" Mode="In" Type="String" />
+      <Parameter Name="ClaimDetailID" Mode="In" Type="String" />
+      <Parameter Name="ClaimHeaderID" Mode="In" Type="String" />
+      <Parameter Name="ApprovedAmount" Mode="In" Type="Decimal" />
+      <Parameter Name="QuantityApproved" Mode="In" Type="Decimal" />
+      <Parameter Name="Decision" Mode="In" Type="String" />
+      <Parameter Name="Comments" Mode="In" Type="String" />
+      <Parameter Name="SystemDenial" Mode="In" Type="Int32" />
+      <Parameter Name="TechnicalDenial" Mode="In" Type="Int32" />
+      <Parameter Name="JustificationID" Mode="In" Type="Int32" />
+      <Parameter Name="mode" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetProfileStatusList" ReturnType="Collection(CTV_AmilModel.uspGetProfileStatusList_Result)" />
+    <FunctionImport Name="uspGetManagers" ReturnType="Collection(CTV_AmilModel.uspGetManagers_Result)" />
+    <FunctionImport Name="uspGetReviewerRoles" ReturnType="Collection(CTV_AmilModel.uspGetReviewerRoles_Result)" />
+    <FunctionImport Name="uspGetReviewTypes" ReturnType="Collection(CTV_AmilModel.uspGetReviewTypes_Result)" />
+    <FunctionImport Name="uspGetTeams" ReturnType="Collection(CTV_AmilModel.uspGetTeams_Result)" />
+    <FunctionImport Name="uspGetSystemFunctionIDForUser" ReturnType="Collection(Boolean)">
+      <Parameter Name="UserDetailID" Mode="In" Type="Int32" />
+      <Parameter Name="RoleID" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="uspUpdateSystemFunctionForDoctorNurseRole" ReturnType="Collection(String)">
+      <Parameter Name="UserDetailID" Mode="In" Type="Int32" />
+      <Parameter Name="RoleID" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="uspUpdateSystemFunctionForAccessRole" ReturnType="Collection(String)">
+      <Parameter Name="UserDetailID" Mode="In" Type="Int32" />
+      <Parameter Name="RoleID" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetProviderAssignments" ReturnType="Collection(CTV_AmilModel.uspGetProviderAssignments_Result)">
+      <Parameter Name="CallingUser" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetDoctors" ReturnType="Collection(CTV_AmilModel.uspGetDoctors_Result)" />
+    <FunctionImport Name="uspGetNurses" ReturnType="Collection(CTV_AmilModel.uspGetNurses_Result)" />
+    <FunctionImport Name="uspGetTabelas" ReturnType="Collection(CTV_AmilModel.uspGetTabelas_Result)">
+      <Parameter Name="Abreviation" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspUpdateProviderUpdateList" ReturnType="Collection(String)">
+      <Parameter Name="CallingUserID" Mode="In" Type="Int32" />
+      <Parameter Name="DoctorNurseUpdateIndicator" Mode="In" Type="Int32" />
+      <Parameter Name="NurseID" Mode="In" Type="Int32" />
+      <Parameter Name="DoctorID" Mode="In" Type="Int32" />
+      <Parameter Name="ProviderDetailIDList" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspTruncateProviderUpdate" ReturnType="Collection(String)">
+      <Parameter Name="UserDetailID" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetUserHierarchyRole" ReturnType="Collection(Int32)">
+      <Parameter Name="UserDetailID" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetUserDetailIDByLoginName" ReturnType="Collection(Int32)">
+      <Parameter Name="CallingUserID" Mode="In" Type="Int32" />
+      <Parameter Name="LoginName" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspAssignOpenClaims" />
+    <FunctionImport Name="uspGetNurseTitles" ReturnType="Collection(CTV_AmilModel.uspGetNurseTitles_Result)" />
+    <FunctionImport Name="uspUpdateUserDetail" ReturnType="Collection(String)">
+      <Parameter Name="CallingUserID" Mode="In" Type="Int32" />
+      <Parameter Name="UserDetailID" Mode="In" Type="Int32" />
+      <Parameter Name="FirstName" Mode="In" Type="String" />
+      <Parameter Name="LastName" Mode="In" Type="String" />
+      <Parameter Name="LoginName" Mode="In" Type="String" />
+      <Parameter Name="IsActive" Mode="In" Type="Boolean" />
+      <Parameter Name="ManagerID" Mode="In" Type="Int32" />
+      <Parameter Name="ReviewerTypeID" Mode="In" Type="Int16" />
+      <Parameter Name="ReviewerRoleID" Mode="In" Type="Int16" />
+      <Parameter Name="NurseTitleID" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetReviewersNotOnUserDetail" ReturnType="Collection(String)" />
+    <FunctionImport Name="uspGetAllUserClaimDetailForGrid" ReturnType="Collection(CTV_AmilModel.uspGetAllUserClaimDetailForGrid_Result)">
+      <Parameter Name="userid" Mode="In" Type="Int32" />
+      <Parameter Name="threshold" Mode="In" Type="Int32" />
+      <Parameter Name="culture" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetReferenceMonths" ReturnType="Collection(CTV_AmilModel.uspGetReferenceMonths_Result)">
+      <Parameter Name="CallingUser" Mode="In" Type="Int32" />
+      <Parameter Name="culture" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetReferenceMonthByReferenceMonthID" ReturnType="Collection(CTV_AmilModel.uspGetReferenceMonthByReferenceMonthID_Result)">
+      <Parameter Name="CallingUser" Mode="In" Type="Int32" />
+      <Parameter Name="culture" Mode="In" Type="String" />
+      <Parameter Name="ReferenceMonthID" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="uspInsertMonthYearReference" ReturnType="Collection(String)">
+      <Parameter Name="CallingUserID" Mode="In" Type="Int32" />
+      <Parameter Name="MonthYearReference" Mode="In" Type="DateTime" />
+      <Parameter Name="StartDate" Mode="In" Type="DateTime" />
+      <Parameter Name="EndDate" Mode="In" Type="DateTime" />
+      <Parameter Name="IsActive" Mode="In" Type="Boolean" />
+    </FunctionImport>
+    <FunctionImport Name="uspUpdateMonthYearReference" ReturnType="Collection(String)">
+      <Parameter Name="CallingUserID" Mode="In" Type="Int32" />
+      <Parameter Name="ReferenceID" Mode="In" Type="Int32" />
+      <Parameter Name="MonthYearReference" Mode="In" Type="DateTime" />
+      <Parameter Name="StartDate" Mode="In" Type="DateTime" />
+      <Parameter Name="EndDate" Mode="In" Type="DateTime" />
+      <Parameter Name="IsActive" Mode="In" Type="Boolean" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetDuplicateDoctorsAssignments" ReturnType="Collection(CTV_AmilModel.uspGetDuplicateDoctorsAssignments_Result)" />
+    <FunctionImport Name="uspGetDuplicateNursesAssignments" ReturnType="Collection(CTV_AmilModel.uspGetDuplicateNursesAssignments_Result)" />
+    <FunctionImport Name="uspAddOrUpdateSingleUser" ReturnType="Collection(String)">
+      <Parameter Name="UserID" Mode="In" Type="Int32" />
+      <Parameter Name="RefMonthID" Mode="In" Type="Int32" />
+      <Parameter Name="ProviderList" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetReferenceMonthByID" ReturnType="Collection(CTV_AmilModel.uspGetReferenceMonthByID_Result)">
+      <Parameter Name="CallingUser" Mode="In" Type="Int32" />
+      <Parameter Name="MonthYearReferenceID" Mode="In" Type="Int16" />
+      <Parameter Name="culture" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspUpdateProviderCrosswalk" ReturnType="Collection(DateTime)">
+      <Parameter Name="MonthYearReference" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspSearchProviderAssignments" ReturnType="Collection(CTV_AmilModel.uspSearchProviderAssignments_Result)">
+      <Parameter Name="CallingUser" Mode="In" Type="Int32" />
+      <Parameter Name="culture" Mode="In" Type="String" />
+      <Parameter Name="ProviderID" Mode="In" Type="Int64" />
+      <Parameter Name="NurseID" Mode="In" Type="Int32" />
+      <Parameter Name="DoctorID" Mode="In" Type="Int32" />
+      <Parameter Name="RefMonthID" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="uspArchiveProviderUpdate" ReturnType="Collection(String)">
+      <Parameter Name="CallingUserID" Mode="In" Type="Int32" />
+      <Parameter Name="MonthYearReference" Mode="In" Type="DateTime" />
+    </FunctionImport>
+    <FunctionImport Name="uspInsertUserDetail" ReturnType="Collection(String)">
+      <Parameter Name="CallingUserID" Mode="In" Type="Int32" />
+      <Parameter Name="FirstName" Mode="In" Type="String" />
+      <Parameter Name="LastName" Mode="In" Type="String" />
+      <Parameter Name="LoginName" Mode="In" Type="String" />
+      <Parameter Name="IsActive" Mode="In" Type="Boolean" />
+      <Parameter Name="ManagerID" Mode="In" Type="Int32" />
+      <Parameter Name="ReviewTypeID" Mode="In" Type="Int16" />
+      <Parameter Name="ReviewRoleID" Mode="In" Type="Int16" />
+      <Parameter Name="NurseTitleID" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="CheckIfRobotReturnErrors" ReturnType="Collection(Int32)">
+      <Parameter Name="UserDetailID" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetUserProviders" ReturnType="Collection(CTV_AmilModel.uspGetUserProviders_Result)">
+      <Parameter Name="userid" Mode="In" Type="Int32" />
+      <Parameter Name="culture" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetProviderAssignmentsByProviderIDSet" ReturnType="Collection(CTV_AmilModel.uspGetProviderAssignmentsByProviderIDSet_Result)">
+      <Parameter Name="CallingUser" Mode="In" Type="Int32" />
+      <Parameter Name="culture" Mode="In" Type="String" />
+      <Parameter Name="ProviderList" Mode="In" Type="String" />
+      <Parameter Name="RefMonthID" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetUserProfileDetail" ReturnType="Collection(CTV_AmilModel.uspGetUserProfileDetail_Result)">
+      <Parameter Name="UserDetailID" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="uspInsertUpdateRuleEntities" ReturnType="Collection(String)">
+      <Parameter Name="ruleid" Mode="In" Type="Int32" />
+      <Parameter Name="itemid" Mode="In" Type="Int32" />
+      <Parameter Name="ruleentity" Mode="In" Type="String" />
+      <Parameter Name="code" Mode="In" Type="Int32" />
+      <Parameter Name="action" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetRuleEntities" ReturnType="Collection(CTV_AmilModel.uspGetRuleEntities_Result)">
+      <Parameter Name="ruleid" Mode="In" Type="Int32" />
+      <Parameter Name="ruleentity" Mode="In" Type="String" />
+    </FunctionImport>
+    <EntitySet Name="UserDetails" EntityType="CTV_AmilModel.UserDetail" />
+    <EntitySet Name="DenialCodes" EntityType="CTV_AmilModel.DenialCode" />
+    <EntitySet Name="Justifications" EntityType="CTV_AmilModel.Justification" />
+    <AssociationSet Name="FK_Justification_AddBy" Association="CTV_AmilModel.FK_Justification_AddBy">
+      <End Role="UserDetail" EntitySet="UserDetails" />
+      <End Role="Justification" EntitySet="Justifications" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Justification_ChangeBy" Association="CTV_AmilModel.FK_Justification_ChangeBy">
+      <End Role="UserDetail" EntitySet="UserDetails" />
+      <End Role="Justification" EntitySet="Justifications" />
+    </AssociationSet>
+    <FunctionImport Name="uspUpdateRuleDetails" ReturnType="Collection(String)">
+      <Parameter Name="ClaimRuleID" Mode="In" Type="Int32" />
+      <Parameter Name="ClaimRuleName" Mode="In" Type="String" />
+      <Parameter Name="IsActive" Mode="In" Type="Boolean" />
+      <Parameter Name="ChangeBy" Mode="In" Type="Int32" />
+      <Parameter Name="IsRobotEligible" Mode="In" Type="Boolean" />
+      <Parameter Name="Instructions" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspMergeProviderRuleCrosswalk" ReturnType="Collection(String)">
+      <Parameter Name="codes" Mode="In" Type="String" />
+      <Parameter Name="ruleid" Mode="In" Type="Int32" />
+      <Parameter Name="active" Mode="In" Type="Boolean" />
+      <Parameter Name="userid" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="uspUpdateAllProviderRuleCrosswalk" ReturnType="Collection(String)">
+      <Parameter Name="ruleid" Mode="In" Type="Int32" />
+      <Parameter Name="active" Mode="In" Type="Boolean" />
+      <Parameter Name="userid" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetExcludedProviderCountByRule" ReturnType="Collection(CTV_AmilModel.uspGetExcludedProviderCountByRule_Result)">
+      <Parameter Name="ruleid" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="uspProviderExclusions" ReturnType="Collection(CTV_AmilModel.uspProviderExclusions_Result)">
+      <Parameter Name="ruleid" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="uspSearchProvider" ReturnType="Collection(CTV_AmilModel.uspSearchProvider_Result)">
+      <Parameter Name="ruleid" Mode="In" Type="Int32" />
+      <Parameter Name="searchstring" Mode="In" Type="String" />
+      <Parameter Name="gridtype" Mode="In" Type="String" />
+    </FunctionImport>
+    <EntitySet Name="QuantityVsMultipleCodes" EntityType="CTV_AmilModel.QuantityVsMultipleCode" />
+    <AssociationSet Name="FK_QuantityVsMultipleCodes_AddedBy" Association="CTV_AmilModel.FK_QuantityVsMultipleCodes_AddedBy">
+      <End Role="UserDetail" EntitySet="UserDetails" />
+      <End Role="QuantityVsMultipleCode" EntitySet="QuantityVsMultipleCodes" />
+    </AssociationSet>
+    <AssociationSet Name="FK_QuantityVsMultipleCodes_ChangeBy" Association="CTV_AmilModel.FK_QuantityVsMultipleCodes_ChangeBy">
+      <End Role="UserDetail" EntitySet="UserDetails" />
+      <End Role="QuantityVsMultipleCode" EntitySet="QuantityVsMultipleCodes" />
+    </AssociationSet>
+    <EntitySet Name="OutpatientDialysis" EntityType="CTV_AmilModel.OutpatientDialysi" />
+    <AssociationSet Name="FK_OutpatientDialysis_AddedBy" Association="CTV_AmilModel.FK_OutpatientDialysis_AddedBy">
+      <End Role="UserDetail" EntitySet="UserDetails" />
+      <End Role="OutpatientDialysi" EntitySet="OutpatientDialysis" />
+    </AssociationSet>
+    <AssociationSet Name="FK_OutpatientDialysis_ChangeBy" Association="CTV_AmilModel.FK_OutpatientDialysis_ChangeBy">
+      <End Role="UserDetail" EntitySet="UserDetails" />
+      <End Role="OutpatientDialysi" EntitySet="OutpatientDialysis" />
+    </AssociationSet>
+    <EntitySet Name="TipoDeGuias" EntityType="CTV_AmilModel.TipoDeGuia" />
+    <EntitySet Name="DialysisFilters" EntityType="CTV_AmilModel.DialysisFilter" />
+    <AssociationSet Name="FK_DialysisFilter_AddedBy" Association="CTV_AmilModel.FK_DialysisFilter_AddedBy">
+      <End Role="UserDetail" EntitySet="UserDetails" />
+      <End Role="DialysisFilter" EntitySet="DialysisFilters" />
+    </AssociationSet>
+    <AssociationSet Name="FK_DialysisFilter_ChangeBy" Association="CTV_AmilModel.FK_DialysisFilter_ChangeBy">
+      <End Role="UserDetail" EntitySet="UserDetails" />
+      <End Role="DialysisFilter" EntitySet="DialysisFilters" />
+    </AssociationSet>
+    <FunctionImport Name="uspGetAmilWSExceptions" ReturnType="Collection(CTV_AmilModel.uspGetAmilWSExceptions_Result)" />
+    <FunctionImport Name="uspGetAmilWSGlosasInProcess" ReturnType="Collection(CTV_AmilModel.uspGetAmilWSGlosasInProcess_Result)" />
+    <FunctionImport Name="uspGetAmilWSRequestResponse" ReturnType="Collection(CTV_AmilModel.uspGetAmilWSRequestResponse_Result)" />
+    <EntitySet Name="Documents" EntityType="CTV_AmilModel.Document" />
+    <FunctionImport Name="uspUpdateDocument" ReturnType="Collection(String)">
+      <Parameter Name="documentid" Mode="In" Type="Int32" />
+      <Parameter Name="name" Mode="In" Type="String" />
+      <Parameter Name="filename" Mode="In" Type="String" />
+      <Parameter Name="menusequence" Mode="In" Type="Byte" />
+      <Parameter Name="isactive" Mode="In" Type="Boolean" />
+      <Parameter Name="updateby" Mode="In" Type="Int32" />
+      <Parameter Name="description" Mode="In" Type="String" />
+      <Parameter Name="divider" Mode="In" Type="Boolean" />
+    </FunctionImport>
+    <FunctionImport Name="uspAddActivityEvent" ReturnType="Collection(String)">
+      <Parameter Name="userid" Mode="In" Type="Int32" />
+      <Parameter Name="event" Mode="In" Type="String" />
+      <Parameter Name="comment" Mode="In" Type="String" />
+      <Parameter Name="sessionid" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetUserClaimDetailForGrid" ReturnType="Collection(CTV_AmilModel.uspGetUserClaimDetailForGrid_Result)">
+      <Parameter Name="userid" Mode="In" Type="Int32" />
+      <Parameter Name="threshold" Mode="In" Type="Int32" />
+      <Parameter Name="culture" Mode="In" Type="String" />
+      <Parameter Name="ruleID" Mode="In" Type="Int64" />
+      <Parameter Name="ClaimHeaderID" Mode="In" Type="Int64" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetUserHeaderInventory" ReturnType="Collection(CTV_AmilModel.uspGetUserHeaderInventory_Result)">
+      <Parameter Name="userid" Mode="In" Type="Int32" />
+      <Parameter Name="threshold" Mode="In" Type="Int32" />
+      <Parameter Name="culture" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetRuleCountSummary" ReturnType="Collection(CTV_AmilModel.uspGetRuleCountSummary_Result)" />
+    <FunctionImport Name="uspGetProviderBatches" ReturnType="Collection(CTV_AmilModel.uspGetProviderBatches_Result)">
+      <Parameter Name="uid" Mode="In" Type="Int32" />
+      <Parameter Name="culture" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetActiveReferenceMonthList" ReturnType="Collection(CTV_AmilModel.uspGetActiveReferenceMonthList_Result)">
+      <Parameter Name="culture" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetReferenceMonthsV2" ReturnType="Collection(CTV_AmilModel.uspGetReferenceMonthsV2_Result)">
+      <Parameter Name="culture" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetUserProfile" ReturnType="Collection(CTV_AmilModel.uspGetUserProfile_Result)" />
+    <FunctionImport Name="uspApproveAllRemainingLines" ReturnType="Collection(String)">
+      <Parameter Name="userid" Mode="In" Type="Int32" />
+      <Parameter Name="claimdetailid" Mode="In" Type="Int32" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetNewNextClaim" ReturnType="Collection(Int64)">
+      <Parameter Name="userid" Mode="In" Type="Int32" />
+      <Parameter Name="selectedclaimdetailidids" Mode="In" Type="String" />
+      <Parameter Name="claimheaderid" Mode="In" Type="Int64" />
+    </FunctionImport>
+    <FunctionImport Name="uspKpiCardsDatapoints" ReturnType="Collection(CTV_AmilModel.uspKpiCardsDatapoints_Result)">
+      <Parameter Name="userid" Mode="In" Type="Int32" />
+      <Parameter Name="culture" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspKpiClaimDollarsByDueDate" ReturnType="Collection(CTV_AmilModel.uspKpiClaimDollarsByDueDate_Result)">
+      <Parameter Name="userid" Mode="In" Type="Int32" />
+      <Parameter Name="threshold" Mode="In" Type="Int32" />
+      <Parameter Name="formatted" Mode="In" Type="Boolean" />
+      <Parameter Name="team" Mode="In" Type="Boolean" />
+    </FunctionImport>
+    <FunctionImport Name="uspKpiClaimDollarsByRule" ReturnType="Collection(CTV_AmilModel.uspKpiClaimDollarsByRule_Result)">
+      <Parameter Name="userid" Mode="In" Type="Int32" />
+      <Parameter Name="formatted" Mode="In" Type="Boolean" />
+      <Parameter Name="team" Mode="In" Type="Boolean" />
+    </FunctionImport>
+    <FunctionImport Name="uspKpiClaimDollarsByStatus" ReturnType="Collection(CTV_AmilModel.uspKpiClaimDollarsByStatus_Result)">
+      <Parameter Name="userid" Mode="In" Type="Int32" />
+      <Parameter Name="formatted" Mode="In" Type="Boolean" />
+      <Parameter Name="team" Mode="In" Type="Boolean" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetUserHistory" ReturnType="Collection(CTV_AmilModel.uspGetUserHistory_Result)">
+      <Parameter Name="userid" Mode="In" Type="Int32" />
+      <Parameter Name="culture" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetClaim" ReturnType="Collection(CTV_AmilModel.uspGetClaim_Result)">
+      <Parameter Name="userid" Mode="In" Type="Int32" />
+      <Parameter Name="threshold" Mode="In" Type="Int32" />
+      <Parameter Name="claimdetailid" Mode="In" Type="Int32" />
+      <Parameter Name="culture" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspCompleteClaimLines" ReturnType="Collection(String)">
+      <Parameter Name="userid" Mode="In" Type="Int32" />
+      <Parameter Name="culture" Mode="In" Type="String" />
+      <Parameter Name="claimArray" Mode="In" Type="String" />
+      <Parameter Name="decision" Mode="In" Type="String" />
+      <Parameter Name="claimHeaderID" Mode="In" Type="Int64" />
+      <Parameter Name="qtdAprovado" Mode="In" Type="Int32" />
+      <Parameter Name="valAprovado" Mode="In" Type="Decimal" />
+      <Parameter Name="distributeEvenly" Mode="In" Type="Boolean" />
+      <Parameter Name="justificationId" Mode="In" Type="Int32" />
+      <Parameter Name="observation" Mode="In" Type="String" />
+      <Parameter Name="technicalDenialCode" Mode="In" Type="Int32" />
+      <Parameter Name="result" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspPreviewClaimLines" ReturnType="Collection(CTV_AmilModel.uspPreviewClaimLines_Result)">
+      <Parameter Name="userid" Mode="In" Type="Int32" />
+      <Parameter Name="culture" Mode="In" Type="String" />
+      <Parameter Name="claimArray" Mode="In" Type="String" />
+      <Parameter Name="decision" Mode="In" Type="String" />
+      <Parameter Name="qtdAprovado" Mode="In" Type="Int32" />
+      <Parameter Name="valAprovado" Mode="In" Type="Decimal" />
+      <Parameter Name="distributeEvenly" Mode="In" Type="Boolean" />
+      <Parameter Name="justificationId" Mode="In" Type="Int32" />
+      <Parameter Name="observation" Mode="In" Type="String" />
+      <Parameter Name="technicalDenialCode" Mode="In" Type="Int32" />
+      <Parameter Name="result" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetDecisionValues" ReturnType="Collection(CTV_AmilModel.uspGetDecisionValues_Result)">
+      <Parameter Name="detailids" Mode="In" Type="String" />
+      <Parameter Name="claimheaderid" Mode="In" Type="Int64" />
+      <Parameter Name="culture" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspCheckForCodGlosaItem" ReturnType="Collection(Int64)">
+      <Parameter Name="list" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetAssociatedProcedures" ReturnType="Collection(CTV_AmilModel.uspGetAssociatedProcedures_Result)">
+      <Parameter Name="userid" Mode="In" Type="Int32" />
+      <Parameter Name="claimdetailid" Mode="In" Type="Int32" />
+      <Parameter Name="culture" Mode="In" Type="String" />
+      <Parameter Name="includecompleted" Mode="In" Type="Boolean" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetUserBatchHeaderInventory" ReturnType="Collection(CTV_AmilModel.uspGetUserBatchHeaderInventory_Result)">
+      <Parameter Name="userid" Mode="In" Type="Int32" />
+      <Parameter Name="threshold" Mode="In" Type="Int32" />
+      <Parameter Name="culture" Mode="In" Type="String" />
+      <Parameter Name="batch" Mode="In" Type="Int64" />
+      <Parameter Name="providerid" Mode="In" Type="Int32" />
+      <Parameter Name="duedate" Mode="In" Type="String" />
+      <Parameter Name="referralmonth" Mode="In" Type="String" />
+      <Parameter Name="situacaocontacode" Mode="In" Type="String" />
+    </FunctionImport>
+    <FunctionImport Name="uspGetRules" ReturnType="Collection(CTV_AmilModel.uspGetRules_Result)" />
+  </EntityContainer>
+  <ComplexType Name="uspKpiClaimCountByRule_Result">
+    <Property Type="Int32" Name="ClaimCount" Nullable="false" />
+    <Property Type="String" Name="Abbreviation" Nullable="true" MaxLength="10" />
+  </ComplexType>
+  <ComplexType Name="uspKpiClaimCountByStatus_Result">
+    <Property Type="Int32" Name="ClaimCount" Nullable="true" />
+    <Property Type="String" Name="Status" Nullable="false" MaxLength="50" />
+  </ComplexType>
+  <ComplexType Name="uspKpiClaimCountByDueDate_Result">
+    <Property Type="Int32" Name="ThresholdDays" Nullable="true" />
+    <Property Type="DateTime" Name="ThresholdDate" Nullable="true" />
+    <Property Type="Int32" Name="Green_Outside_Threshold" Nullable="true" />
+    <Property Type="Int32" Name="Yellow_Inside_Threshold" Nullable="true" />
+    <Property Type="Int32" Name="Orange_Due_Today" Nullable="true" />
+    <Property Type="Int32" Name="Red_Past_Due" Nullable="true" />
+  </ComplexType>
+  <ComplexType Name="uspGetProfileStatusList_Result">
+    <Property Type="Byte" Name="ProfileStatusCode" Nullable="true" />
+    <Property Type="String" Name="ProfileStatusCodeDescription" Nullable="true" MaxLength="125" />
+  </ComplexType>
+  <ComplexType Name="uspGetManagers_Result">
+    <Property Type="Int32" Name="UserDetailID" Nullable="false" />
+    <Property Type="String" Name="ManagerName" Nullable="false" MaxLength="201" />
+  </ComplexType>
+  <ComplexType Name="uspGetReviewerRoles_Result">
+    <Property Type="Byte" Name="ReviewerRoleID" Nullable="false" />
+    <Property Type="String" Name="ReviewerRoleName" Nullable="true" MaxLength="100" />
+  </ComplexType>
+  <ComplexType Name="uspGetReviewTypes_Result">
+    <Property Type="Int32" Name="SystemFunctionID" Nullable="false" />
+    <Property Type="String" Name="SystemFunctionName" Nullable="true" MaxLength="25" />
+  </ComplexType>
+  <ComplexType Name="uspGetTeams_Result">
+    <Property Type="Int32" Name="ReviewerTypeID" Nullable="false" />
+    <Property Type="String" Name="ReviewerType" Nullable="false" MaxLength="255" />
+  </ComplexType>
+  <ComplexType Name="uspGetProviderAssignments_Result">
+    <Property Type="String" Name="ResultMessage" Nullable="true" MaxLength="255" />
+    <Property Type="Int32" Name="ProviderCode" Nullable="true" />
+    <Property Type="String" Name="NurseLogin" Nullable="true" MaxLength="100" />
+    <Property Type="String" Name="DoctorLogin" Nullable="true" MaxLength="100" />
+    <Property Type="String" Name="ProviderName" Nullable="true" MaxLength="100" />
+  </ComplexType>
+  <ComplexType Name="uspGetDoctors_Result">
+    <Property Type="Int32" Name="UserDetailID" Nullable="false" />
+    <Property Type="String" Name="FirstLastName" Nullable="false" MaxLength="201" />
+  </ComplexType>
+  <ComplexType Name="uspGetNurses_Result">
+    <Property Type="Int32" Name="UserDetailID" Nullable="false" />
+    <Property Type="String" Name="FirstLastName" Nullable="false" MaxLength="201" />
+  </ComplexType>
+  <ComplexType Name="uspGetTabelas_Result">
+    <Property Type="Int32" Name="ClaimRuleObjectId" Nullable="false" />
+    <Property Type="String" Name="NomeTabela" Nullable="false" MaxLength="200" />
+    <Property Type="String" Name="AliasTabela" Nullable="false" MaxLength="200" />
+    <Property Type="String" Name="CorFundoAliasHex" Nullable="false" MaxLength="100" />
+    <Property Type="String" Name="CorTextoAliasHex" Nullable="false" MaxLength="100" />
+  </ComplexType>
+  <ComplexType Name="uspGetNurseTitles_Result">
+    <Property Type="Int32" Name="NurseTitleID" Nullable="false" />
+    <Property Type="String" Name="NurseTitleDescription" Nullable="false" MaxLength="100" />
+  </ComplexType>
+  <ComplexType Name="uspGetAllUserClaimDetailForGrid_Result">
+    <Property Type="Int64" Name="ClaimDetailID" Nullable="false" />
+    <Property Type="Int64" Name="ClaimHeaderID" Nullable="true" />
+    <Property Type="Int32" Name="LineNumber" Nullable="true" />
+    <Property Type="String" Name="InformedProcedureCode" Nullable="true" MaxLength="25" />
+    <Property Type="String" Name="InformedProcedureName" Nullable="true" MaxLength="255" />
+    <Property Type="String" Name="DateRealizacaoCulture" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="BilledAmount" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="ApproveddAmount" Nullable="true" MaxLength="4000" />
+    <Property Type="Decimal" Name="QuantityBilled" Nullable="true" Precision="20" Scale="2" />
+    <Property Type="String" Name="RuleAbbreviation" Nullable="true" MaxLength="10" />
+    <Property Type="String" Name="Rule" Nullable="true" MaxLength="100" />
+    <Property Type="String" Name="LineItemDenial" Nullable="true" MaxLength="6" />
+    <Property Type="String" Name="SystemDenial" Nullable="true" MaxLength="6" />
+    <Property Type="String" Name="PhysicianType" Nullable="true" MaxLength="30" />
+    <Property Type="String" Name="Status" Nullable="true" MaxLength="50" />
+    <Property Type="String" Name="Decision" Nullable="true" MaxLength="255" />
+  </ComplexType>
+  <ComplexType Name="uspGetReferenceMonths_Result">
+    <Property Type="String" Name="ResultMessage" Nullable="true" MaxLength="255" />
+    <Property Type="Int32" Name="ReferenceID" Nullable="true" />
+    <Property Type="String" Name="MonthYearReference" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="StartDate" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="EndDate" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="ActiveInd" Nullable="false" MaxLength="8" />
+  </ComplexType>
+  <ComplexType Name="uspGetReferenceMonthByReferenceMonthID_Result">
+    <Property Type="String" Name="ResultMessage" Nullable="true" MaxLength="255" />
+    <Property Type="Int32" Name="MonthYearReferenceID" Nullable="true" />
+    <Property Type="String" Name="MonthYearReference" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="StartDate" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="EndDate" Nullable="true" MaxLength="4000" />
+    <Property Type="Boolean" Name="IsActive" Nullable="true" />
+  </ComplexType>
+  <ComplexType Name="uspGetDuplicateDoctorsAssignments_Result">
+    <Property Type="Int32" Name="ProviderCode" Nullable="true" />
+    <Property Type="String" Name="DoctorLogin" Nullable="true" MaxLength="100" />
+  </ComplexType>
+  <ComplexType Name="uspGetDuplicateNursesAssignments_Result">
+    <Property Type="Int32" Name="ProviderCode" Nullable="true" />
+    <Property Type="String" Name="NurseLogin" Nullable="true" MaxLength="100" />
+  </ComplexType>
+  <ComplexType Name="uspGetReferenceMonthByID_Result">
+    <Property Type="String" Name="ResultMessage" Nullable="true" MaxLength="255" />
+    <Property Type="Int32" Name="MonthYearReferenceID" Nullable="true" />
+    <Property Type="String" Name="MonthYearReference" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="StartDate" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="EndDate" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="ActiveInd" Nullable="false" MaxLength="7" />
+  </ComplexType>
+  <ComplexType Name="uspSearchProviderAssignments_Result">
+    <Property Type="Int32" Name="ProviderCode" Nullable="true" />
+    <Property Type="String" Name="ProviderName" Nullable="true" MaxLength="100" />
+    <Property Type="String" Name="LoginName" Nullable="false" MaxLength="20" />
+    <Property Type="String" Name="ReviewerRoleName" Nullable="true" MaxLength="100" />
+    <Property Type="String" Name="MonthYearReference" Nullable="true" MaxLength="4000" />
+  </ComplexType>
+  <ComplexType Name="uspGetUserProviders_Result">
+    <Property Type="Int32" Name="ProviderCode" Nullable="true" />
+    <Property Type="String" Name="ProviderName" Nullable="true" MaxLength="100" />
+    <Property Type="String" Name="ReferralMonth" Nullable="true" MaxLength="4000" />
+  </ComplexType>
+  <ComplexType Name="uspGetProviderAssignmentsByProviderIDSet_Result">
+    <Property Type="Int32" Name="ProviderCode" Nullable="true" />
+    <Property Type="String" Name="ProviderName" Nullable="true" MaxLength="100" />
+    <Property Type="String" Name="LoginName" Nullable="false" MaxLength="20" />
+    <Property Type="String" Name="ReviewerRoleName" Nullable="true" MaxLength="100" />
+    <Property Type="String" Name="MonthYearReference" Nullable="true" MaxLength="4000" />
+  </ComplexType>
+  <ComplexType Name="uspGetUserProfileDetail_Result">
+    <Property Type="Int32" Name="UserDetailID" Nullable="false" />
+    <Property Type="String" Name="FirstName" Nullable="false" MaxLength="100" />
+    <Property Type="String" Name="LastName" Nullable="false" MaxLength="100" />
+    <Property Type="String" Name="LoginName" Nullable="false" MaxLength="20" />
+    <Property Type="Boolean" Name="IsActive" Nullable="true" />
+    <Property Type="Int32" Name="AddBy" Nullable="true" />
+    <Property Type="DateTime" Name="AddDate" Nullable="true" Precision="23" />
+    <Property Type="Int32" Name="ChangeBy" Nullable="true" />
+    <Property Type="DateTime" Name="ChangeDate" Nullable="true" Precision="23" />
+    <Property Type="Int32" Name="ManagerUserDetailID" Nullable="true" />
+    <Property Type="String" Name="ManagerName" Nullable="true" MaxLength="201" />
+    <Property Type="Int32" Name="ReviewerTypeID" Nullable="false" />
+    <Property Type="Int32" Name="NurseTitleID" Nullable="true" />
+    <Property Type="Byte" Name="ReviewerRoleID" Nullable="true" />
+  </ComplexType>
+  <ComplexType Name="uspGetRuleEntities_Result">
+    <Property Type="Int32" Name="EntityID" Nullable="true" />
+    <Property Type="Int32" Name="EntityCode" Nullable="true" />
+    <Property Type="Boolean" Name="IsActive" Nullable="true" />
+    <Property Type="String" Name="EntityName" Nullable="true" MaxLength="100" />
+  </ComplexType>
+  <EntityType Name="UserDetail">
+    <Key>
+      <PropertyRef Name="UserDetailID" />
+    </Key>
+    <Property Name="UserDetailID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="ManagerUserDetailID" Type="Int32" />
+    <Property Name="FirstName" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="false" />
+    <Property Name="LastName" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="false" />
+    <Property Name="LoginName" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="false" />
+    <Property Name="ReviewerTypeID" Type="Int32" Nullable="false" />
+    <Property Name="RuleFilterFlag" Type="Boolean" Nullable="false" />
+    <Property Name="ProviderFilterFlag" Type="Boolean" Nullable="false" />
+    <Property Name="LowThresholdAmount" Type="Decimal" Precision="19" Scale="4" />
+    <Property Name="HighThresholdAmount" Type="Decimal" Precision="19" Scale="4" />
+    <Property Name="IsActive" Type="Boolean" />
+    <Property Name="AddBy" Type="Int32" />
+    <Property Name="AddDate" Type="DateTime" Precision="3" />
+    <Property Name="ChangeBy" Type="Int32" />
+    <Property Name="ChangeDate" Type="DateTime" Precision="3" />
+    <Property Name="ReviewerRoleID" Type="Byte" />
+    <Property Name="NurseTitleID" Type="Int32" />
+    <NavigationProperty Name="Justifications" Relationship="CTV_AmilModel.FK_Justification_AddBy" FromRole="UserDetail" ToRole="Justification" />
+    <NavigationProperty Name="Justifications1" Relationship="CTV_AmilModel.FK_Justification_ChangeBy" FromRole="UserDetail" ToRole="Justification" />
+    <NavigationProperty Name="QuantityVsMultipleCodes" Relationship="CTV_AmilModel.FK_QuantityVsMultipleCodes_AddedBy" FromRole="UserDetail" ToRole="QuantityVsMultipleCode" />
+    <NavigationProperty Name="QuantityVsMultipleCodes1" Relationship="CTV_AmilModel.FK_QuantityVsMultipleCodes_ChangeBy" FromRole="UserDetail" ToRole="QuantityVsMultipleCode" />
+    <NavigationProperty Name="OutpatientDialysis" Relationship="CTV_AmilModel.FK_OutpatientDialysis_AddedBy" FromRole="UserDetail" ToRole="OutpatientDialysi" />
+    <NavigationProperty Name="OutpatientDialysis1" Relationship="CTV_AmilModel.FK_OutpatientDialysis_ChangeBy" FromRole="UserDetail" ToRole="OutpatientDialysi" />
+    <NavigationProperty Name="DialysisFilters" Relationship="CTV_AmilModel.FK_DialysisFilter_AddedBy" FromRole="UserDetail" ToRole="DialysisFilter" />
+    <NavigationProperty Name="DialysisFilters1" Relationship="CTV_AmilModel.FK_DialysisFilter_ChangeBy" FromRole="UserDetail" ToRole="DialysisFilter" />
+  </EntityType>
+  <EntityType Name="DenialCode">
+    <Key>
+      <PropertyRef Name="DenialID" />
+    </Key>
+    <Property Name="DenialID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="DenialCode1" Type="Int32" />
+    <Property Name="DenialDescription" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+    <Property Name="IsActive" Type="Boolean" />
+    <Property Name="AddBy" Type="Int32" />
+    <Property Name="AddDate" Type="DateTime" Precision="3" />
+    <Property Name="ChangeBy" Type="Int32" />
+    <Property Name="ChangeDate" Type="DateTime" Precision="3" />
+    <Property Name="DenialTypeID" Type="Byte" />
+    <Property Name="IsViewableToUser" Type="Boolean" />
+  </EntityType>
+  <EntityType Name="Justification">
+    <Key>
+      <PropertyRef Name="JustificationID" />
+    </Key>
+    <Property Name="JustificationID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="JustificationCode" Type="Int16" />
+    <Property Name="JustificationDescription" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+    <Property Name="AddBy" Type="Int32" />
+    <Property Name="AddDate" Type="DateTime" Precision="3" />
+    <Property Name="ChangeBy" Type="Int32" />
+    <Property Name="ChangeDate" Type="DateTime" Precision="3" />
+    <Property Name="IsActive" Type="Boolean" />
+    <Property Name="IsViewableToUser" Type="Boolean" />
+    <NavigationProperty Name="UserDetail" Relationship="CTV_AmilModel.FK_Justification_AddBy" FromRole="Justification" ToRole="UserDetail" />
+    <NavigationProperty Name="UserDetail1" Relationship="CTV_AmilModel.FK_Justification_ChangeBy" FromRole="Justification" ToRole="UserDetail" />
+  </EntityType>
+  <Association Name="FK_Justification_AddBy">
+    <End Type="CTV_AmilModel.UserDetail" Role="UserDetail" Multiplicity="0..1" />
+    <End Type="CTV_AmilModel.Justification" Role="Justification" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="UserDetail">
+        <PropertyRef Name="UserDetailID" />
+      </Principal>
+      <Dependent Role="Justification">
+        <PropertyRef Name="AddBy" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Justification_ChangeBy">
+    <End Type="CTV_AmilModel.UserDetail" Role="UserDetail" Multiplicity="0..1" />
+    <End Type="CTV_AmilModel.Justification" Role="Justification" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="UserDetail">
+        <PropertyRef Name="UserDetailID" />
+      </Principal>
+      <Dependent Role="Justification">
+        <PropertyRef Name="ChangeBy" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <ComplexType Name="uspGetExcludedProviderCountByRule_Result">
+    <Property Type="Int32" Name="excluded" Nullable="true" />
+    <Property Type="Int32" Name="included" Nullable="true" />
+  </ComplexType>
+  <ComplexType Name="uspProviderExclusions_Result">
+    <Property Type="Int32" Name="ProviderID" Nullable="false" />
+    <Property Type="Int32" Name="ProviderCode" Nullable="true" />
+    <Property Type="String" Name="ProviderName" Nullable="true" MaxLength="100" />
+  </ComplexType>
+  <ComplexType Name="uspSearchProvider_Result">
+    <Property Type="Int32" Name="ProviderID" Nullable="false" />
+    <Property Type="Int32" Name="ProviderCode" Nullable="true" />
+    <Property Type="String" Name="ProviderName" Nullable="true" MaxLength="100" />
+    <Property Type="String" Name="ProviderCodeHL" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="ProviderNameHL" Nullable="true" MaxLength="4000" />
+  </ComplexType>
+  <EntityType Name="QuantityVsMultipleCode">
+    <Key>
+      <PropertyRef Name="Rule02ID" />
+    </Key>
+    <Property Name="Rule02ID" Type="Int16" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="ProcedureCode" Type="String" MaxLength="35" FixedLength="false" Unicode="false" />
+    <Property Name="SisAmilDesc" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+    <Property Name="Quantity" Type="Byte" />
+    <Property Name="IsActive" Type="Boolean" />
+    <Property Name="AddedBy" Type="Int32" />
+    <Property Name="AddDate" Type="DateTime" Precision="3" />
+    <Property Name="ChangeBy" Type="Int32" />
+    <Property Name="ChangeDate" Type="DateTime" Precision="3" />
+    <NavigationProperty Name="UserDetail" Relationship="CTV_AmilModel.FK_QuantityVsMultipleCodes_AddedBy" FromRole="QuantityVsMultipleCode" ToRole="UserDetail" />
+    <NavigationProperty Name="UserDetail1" Relationship="CTV_AmilModel.FK_QuantityVsMultipleCodes_ChangeBy" FromRole="QuantityVsMultipleCode" ToRole="UserDetail" />
+  </EntityType>
+  <Association Name="FK_QuantityVsMultipleCodes_AddedBy">
+    <End Type="CTV_AmilModel.UserDetail" Role="UserDetail" Multiplicity="0..1" />
+    <End Type="CTV_AmilModel.QuantityVsMultipleCode" Role="QuantityVsMultipleCode" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="UserDetail">
+        <PropertyRef Name="UserDetailID" />
+      </Principal>
+      <Dependent Role="QuantityVsMultipleCode">
+        <PropertyRef Name="AddedBy" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_QuantityVsMultipleCodes_ChangeBy">
+    <End Type="CTV_AmilModel.UserDetail" Role="UserDetail" Multiplicity="0..1" />
+    <End Type="CTV_AmilModel.QuantityVsMultipleCode" Role="QuantityVsMultipleCode" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="UserDetail">
+        <PropertyRef Name="UserDetailID" />
+      </Principal>
+      <Dependent Role="QuantityVsMultipleCode">
+        <PropertyRef Name="ChangeBy" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityType Name="OutpatientDialysi">
+    <Key>
+      <PropertyRef Name="Rule01_AmbulatorioID" />
+    </Key>
+    <Property Name="Rule01_AmbulatorioID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="ProcedureCode" Type="String" MaxLength="8" FixedLength="false" Unicode="false" />
+    <Property Name="SisAmilDesc" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+    <Property Name="TipoDaGuia" Type="String" MaxLength="11" FixedLength="false" Unicode="false" />
+    <Property Name="AddedBy" Type="Int32" />
+    <Property Name="AddDate" Type="DateTime" Precision="3" />
+    <Property Name="ChangeBy" Type="Int32" />
+    <Property Name="ChangeDate" Type="DateTime" Precision="3" />
+    <Property Name="IsActive" Type="Boolean" />
+    <NavigationProperty Name="UserDetail" Relationship="CTV_AmilModel.FK_OutpatientDialysis_AddedBy" FromRole="OutpatientDialysi" ToRole="UserDetail" />
+    <NavigationProperty Name="UserDetail1" Relationship="CTV_AmilModel.FK_OutpatientDialysis_ChangeBy" FromRole="OutpatientDialysi" ToRole="UserDetail" />
+  </EntityType>
+  <Association Name="FK_OutpatientDialysis_AddedBy">
+    <End Type="CTV_AmilModel.UserDetail" Role="UserDetail" Multiplicity="0..1" />
+    <End Type="CTV_AmilModel.OutpatientDialysi" Role="OutpatientDialysi" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="UserDetail">
+        <PropertyRef Name="UserDetailID" />
+      </Principal>
+      <Dependent Role="OutpatientDialysi">
+        <PropertyRef Name="AddedBy" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_OutpatientDialysis_ChangeBy">
+    <End Type="CTV_AmilModel.UserDetail" Role="UserDetail" Multiplicity="0..1" />
+    <End Type="CTV_AmilModel.OutpatientDialysi" Role="OutpatientDialysi" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="UserDetail">
+        <PropertyRef Name="UserDetailID" />
+      </Principal>
+      <Dependent Role="OutpatientDialysi">
+        <PropertyRef Name="ChangeBy" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityType Name="TipoDeGuia">
+    <Key>
+      <PropertyRef Name="TipoDeGuiaID" />
+    </Key>
+    <Property Name="TipoDeGuiaID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="TipoDeGuiaValue" Type="String" MaxLength="25" FixedLength="false" Unicode="true" />
+    <Property Name="TipoDeGuiaText" Type="String" MaxLength="25" FixedLength="false" Unicode="true" />
+    <Property Name="IsActive" Type="Boolean" />
+    <Property Name="AddBy" Type="Int32" />
+    <Property Name="AddDate" Type="DateTime" Precision="3" />
+    <Property Name="UpdateBy" Type="Int32" />
+    <Property Name="UpdateDate" Type="DateTime" Precision="3" />
+  </EntityType>
+  <EntityType Name="DialysisFilter">
+    <Key>
+      <PropertyRef Name="Rule02_FiltroID" />
+    </Key>
+    <Property Name="Rule02_FiltroID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="ProcedureCode" Type="String" MaxLength="10" FixedLength="false" Unicode="false" />
+    <Property Name="SisAmilDesc" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+    <Property Name="TipoDaGuia" Type="String" MaxLength="11" FixedLength="false" Unicode="false" />
+    <Property Name="Quantity" Type="Byte" />
+    <Property Name="AddedBy" Type="Int32" />
+    <Property Name="AddDate" Type="DateTime" Precision="3" />
+    <Property Name="ChangeBy" Type="Int32" />
+    <Property Name="ChangeDate" Type="DateTime" Precision="3" />
+    <Property Name="IsActive" Type="Boolean" />
+    <NavigationProperty Name="UserDetail" Relationship="CTV_AmilModel.FK_DialysisFilter_AddedBy" FromRole="DialysisFilter" ToRole="UserDetail" />
+    <NavigationProperty Name="UserDetail1" Relationship="CTV_AmilModel.FK_DialysisFilter_ChangeBy" FromRole="DialysisFilter" ToRole="UserDetail" />
+  </EntityType>
+  <Association Name="FK_DialysisFilter_AddedBy">
+    <End Type="CTV_AmilModel.UserDetail" Role="UserDetail" Multiplicity="0..1" />
+    <End Type="CTV_AmilModel.DialysisFilter" Role="DialysisFilter" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="UserDetail">
+        <PropertyRef Name="UserDetailID" />
+      </Principal>
+      <Dependent Role="DialysisFilter">
+        <PropertyRef Name="AddedBy" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_DialysisFilter_ChangeBy">
+    <End Type="CTV_AmilModel.UserDetail" Role="UserDetail" Multiplicity="0..1" />
+    <End Type="CTV_AmilModel.DialysisFilter" Role="DialysisFilter" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="UserDetail">
+        <PropertyRef Name="UserDetailID" />
+      </Principal>
+      <Dependent Role="DialysisFilter">
+        <PropertyRef Name="ChangeBy" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <ComplexType Name="uspGetAmilWSExceptions_Result">
+    <Property Type="Int64" Name="ExceptionID" Nullable="false" />
+    <Property Type="Int64" Name="ClaimDetailID" Nullable="true" />
+    <Property Type="Int64" Name="CodigoTsConta" Nullable="true" />
+    <Property Type="Int64" Name="CodigoTsItem" Nullable="true" />
+    <Property Type="String" Name="Key" Nullable="true" MaxLength="10" />
+    <Property Type="String" Name="Message" Nullable="true" MaxLength="2000" />
+    <Property Type="Guid" Name="RequestGUID" Nullable="true" />
+    <Property Type="DateTime" Name="AddDate" Nullable="true" Precision="23" />
+  </ComplexType>
+  <ComplexType Name="uspGetAmilWSGlosasInProcess_Result">
+    <Property Type="Int64" Name="ClaimDetailID" Nullable="true" />
+    <Property Type="Guid" Name="RequestGUID" Nullable="true" />
+    <Property Type="DateTime" Name="AddDate" Nullable="true" Precision="23" />
+  </ComplexType>
+  <ComplexType Name="uspGetAmilWSRequestResponse_Result">
+    <Property Type="Int32" Name="RequestResponseID" Nullable="false" />
+    <Property Type="String" Name="TokenEndpoint" Nullable="true" MaxLength="500" />
+    <Property Type="String" Name="GlosasEndpoint" Nullable="true" MaxLength="500" />
+    <Property Type="String" Name="RequestToken" Nullable="true" MaxLength="50" />
+    <Property Type="String" Name="RequestJSON" Nullable="true" />
+    <Property Type="String" Name="RequestBody" Nullable="true" />
+    <Property Type="DateTime" Name="RequestDateTime" Nullable="true" Precision="23" />
+    <Property Type="Guid" Name="RequestGUID" Nullable="true" />
+    <Property Type="String" Name="ResponseStatusCode" Nullable="true" MaxLength="25" />
+    <Property Type="String" Name="ResponseBody" Nullable="true" />
+    <Property Type="String" Name="ResponseMessage" Nullable="true" />
+    <Property Type="DateTime" Name="ResponseDateTime" Nullable="true" Precision="23" />
+  </ComplexType>
+  <EntityType Name="Document">
+    <Key>
+      <PropertyRef Name="DocumentID" />
+    </Key>
+    <Property Name="DocumentID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="Name" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="Data" Type="Binary" MaxLength="Max" FixedLength="false" />
+    <Property Name="Filename" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+    <Property Name="ContentType" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+    <Property Name="URL" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+    <Property Name="MenuSequence" Type="Byte" />
+    <Property Name="IsActive" Type="Boolean" />
+    <Property Name="AddBy" Type="Int32" />
+    <Property Name="AddDate" Type="DateTime" Precision="3" />
+    <Property Name="UpdateBy" Type="Int32" />
+    <Property Name="UpdateDate" Type="DateTime" Precision="3" />
+    <Property Name="Description" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+    <Property Name="Divider" Type="Boolean" />
+  </EntityType>
+  <ComplexType Name="uspGetUserClaimDetailForGrid_Result">
+    <Property Type="Int64" Name="ClaimDetailID" Nullable="false" />
+    <Property Type="Int64" Name="ClaimHeaderID" Nullable="true" />
+    <Property Type="Int32" Name="LineNumber" Nullable="true" />
+    <Property Type="String" Name="InformedProcedureCode" Nullable="true" MaxLength="25" />
+    <Property Type="String" Name="InformedProcedureName" Nullable="true" MaxLength="255" />
+    <Property Type="String" Name="DateRealizacaoCulture" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="BilledAmount" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="ApproveddAmount" Nullable="true" MaxLength="4000" />
+    <Property Type="Decimal" Name="QuantityBilled" Nullable="true" Precision="20" Scale="2" />
+    <Property Type="String" Name="RuleAbbreviation" Nullable="true" MaxLength="10" />
+    <Property Type="String" Name="Rule" Nullable="true" MaxLength="100" />
+    <Property Type="String" Name="LineItemDenial" Nullable="true" MaxLength="6" />
+    <Property Type="String" Name="SystemDenial" Nullable="true" MaxLength="6" />
+    <Property Type="String" Name="PhysicianType" Nullable="true" MaxLength="30" />
+    <Property Type="String" Name="Status" Nullable="true" MaxLength="50" />
+    <Property Type="String" Name="Decision" Nullable="true" MaxLength="255" />
+    <Property Type="DateTime" Name="DateOfService" Nullable="true" Precision="23" />
+    <Property Type="String" Name="MemberID" Nullable="true" MaxLength="25" />
+    <Property Type="DateTime" Name="MonthYearReference" Nullable="true" Precision="23" />
+    <Property Type="Int32" Name="providerID" Nullable="true" />
+    <Property Type="String" Name="member" Nullable="true" MaxLength="25" />
+    <Property Type="Int64" Name="ruleID" Nullable="true" />
+    <Property Type="Int32" Name="AutoDownAdjustFlag" Nullable="false" />
+  </ComplexType>
+  <ComplexType Name="uspGetUserHeaderInventory_Result">
+    <Property Type="Int64" Name="AccountNumber" Nullable="true" />
+    <Property Type="Int64" Name="ClaimHeaderID" Nullable="false" />
+    <Property Type="String" Name="ClaimLines" Nullable="true" MaxLength="6" />
+    <Property Type="String" Name="Position" Nullable="true" MaxLength="16" />
+    <Property Type="Int64" Name="ClaimNumber" Nullable="true" />
+    <Property Type="DateTime" Name="DueDate" Nullable="true" Precision="23" />
+    <Property Type="String" Name="DueDateFormattedUS" Nullable="true" MaxLength="25" />
+    <Property Type="String" Name="DueDateFormattedCulture" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="DueDateStatusColor" Nullable="true" MaxLength="10" />
+    <Property Type="String" Name="AssignedTo" Nullable="false" MaxLength="201" />
+    <Property Type="Int32" Name="AssignedToID" Nullable="true" />
+    <Property Type="Int32" Name="ProviderID" Nullable="true" />
+    <Property Type="String" Name="ProviderName" Nullable="true" MaxLength="255" />
+    <Property Type="Int64" Name="Batch" Nullable="true" />
+    <Property Type="String" Name="BeneficiaryID" Nullable="true" MaxLength="25" />
+    <Property Type="String" Name="BeneficiaryName" Nullable="true" MaxLength="255" />
+    <Property Type="String" Name="RuleAbbreviation" Nullable="true" MaxLength="10" />
+    <Property Type="String" Name="Rule" Nullable="true" MaxLength="100" />
+    <Property Type="String" Name="BilledAmount" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="ApprovedAmount" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="ClaimDenialCode" Nullable="true" MaxLength="6" />
+    <Property Type="String" Name="ReferralMonth" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="Identifier" Nullable="true" MaxLength="25" />
+    <Property Type="String" Name="ClaimType" Nullable="true" MaxLength="25" />
+    <Property Type="String" Name="Treatment" Nullable="true" MaxLength="50" />
+    <Property Type="String" Name="HasAttachment" Nullable="false" MaxLength="3" />
+    <Property Type="String" Name="DateOfService" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="AssociatesCount" Nullable="true" MaxLength="20" />
+    <Property Type="String" Name="HasAssociates" Nullable="false" MaxLength="1" />
+    <Property Type="Int64" Name="CaseNumber" Nullable="true" />
+    <Property Type="String" Name="GuideNumber" Nullable="true" MaxLength="25" />
+    <Property Type="Int32" Name="RuleID" Nullable="true" />
+    <Property Type="Int32" Name="AutoDownAdjustFlag" Nullable="false" />
+    <Property Type="Int64" Name="NextClaimDetailID" Nullable="true" />
+    <Property Type="Int32" Name="NextClaimDetailLineStatus" Nullable="true" />
+    <Property Type="String" Name="IncompleteClaimLines" Nullable="true" MaxLength="6" />
+    <Property Type="String" Name="PlanID" Nullable="true" MaxLength="10" />
+    <Property Type="Int32" Name="SpecialAssociatedLines" Nullable="true" />
+  </ComplexType>
+  <ComplexType Name="uspGetRuleCountSummary_Result">
+    <Property Type="Int32" Name="CTV_RULE_COUNT" Nullable="true" />
+    <Property Type="Int32" Name="PI_RULE_COUNT" Nullable="true" />
+    <Property Type="Int32" Name="ACTIVE_RULE_COUNT" Nullable="true" />
+    <Property Type="Int32" Name="CHANGED_LAST_30" Nullable="true" />
+    <Property Type="Int32" Name="CHANGED_LAST_60" Nullable="true" />
+    <Property Type="Int32" Name="CHANGED_LAST_90" Nullable="true" />
+    <Property Type="Int32" Name="INACTIVE_CTV_RULE_COUNT" Nullable="true" />
+    <Property Type="Int32" Name="INACTIVE_PI_RULE_COUNT" Nullable="true" />
+    <Property Type="Int32" Name="INACTIVE_RULE_COUNT" Nullable="true" />
+  </ComplexType>
+  <ComplexType Name="uspGetProviderBatches_Result">
+    <Property Type="String" Name="ReferralMonth" Nullable="false" MaxLength="6" />
+    <Property Type="Int32" Name="ProviderID" Nullable="false" />
+    <Property Type="String" Name="ProviderName" Nullable="false" MaxLength="25" />
+    <Property Type="String" Name="DueDate" Nullable="false" MaxLength="9" />
+    <Property Type="Int32" Name="DTE" Nullable="false" />
+    <Property Type="Int32" Name="ClaimRuleCount" Nullable="false" />
+    <Property Type="Int32" Name="ProviderRecordCount" Nullable="false" />
+    <Property Type="String" Name="Amount" Nullable="false" MaxLength="11" />
+    <Property Type="Int32" Name="ContrasCount" Nullable="false" />
+    <Property Type="String" Name="DeadlineDate" Nullable="false" MaxLength="10" />
+    <Property Type="String" Name="AnalystTeam" Nullable="false" MaxLength="7" />
+    <Property Type="String" Name="SituacaoContaCode" Nullable="false" MaxLength="2" />
+    <Property Type="String" Name="SituacaoContaDescription" Nullable="false" MaxLength="9" />
+    <Property Type="String" Name="RulesStr" Nullable="false" MaxLength="16" />
+    <Property Type="String" Name="RulesTTStr" Nullable="false" MaxLength="20" />
+    <Property Type="Int32" Name="ContasTotal" Nullable="false" />
+    <Property Type="Int32" Name="LinhasTotal" Nullable="false" />
+    <Property Type="String" Name="ValInformadoTotal" Nullable="false" MaxLength="12" />
+    <Property Type="Int32" Name="ProvidersCount" Nullable="false" />
+    <Property Type="Int32" Name="DistinctRuleCount" Nullable="false" />
+    <Property Type="String" Name="DistinctRulesTTStr" Nullable="false" MaxLength="73" />
+  </ComplexType>
+  <ComplexType Name="uspGetActiveReferenceMonthList_Result">
+    <Property Type="Int32" Name="MonthYearReferenceID" Nullable="false" />
+    <Property Type="String" Name="MonthYearReferenceFMT" Nullable="true" MaxLength="4000" />
+  </ComplexType>
+  <ComplexType Name="uspGetReferenceMonthsV2_Result">
+    <Property Type="Int32" Name="MonthYearReferenceID" Nullable="false" />
+    <Property Type="String" Name="MonthYearReferenceFMT" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="StartDate" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="EndDate" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="ActiveInd" Nullable="false" MaxLength="7" />
+  </ComplexType>
+  <ComplexType Name="uspGetUserProfile_Result">
+    <Property Type="Int32" Name="UserDetailID" Nullable="false" />
+    <Property Type="Int32" Name="ManagerID" Nullable="true" />
+    <Property Type="String" Name="ManagerName" Nullable="true" MaxLength="201" />
+    <Property Type="String" Name="FirstName" Nullable="false" MaxLength="100" />
+    <Property Type="String" Name="LastName" Nullable="false" MaxLength="100" />
+    <Property Type="String" Name="LoginName" Nullable="false" MaxLength="20" />
+    <Property Type="Boolean" Name="IsActive" Nullable="true" />
+    <Property Type="String" Name="IsActiveHTML" Nullable="false" MaxLength="43" />
+    <Property Type="Int32" Name="AddBy" Nullable="true" />
+    <Property Type="DateTime" Name="AddDate" Nullable="true" Precision="23" />
+    <Property Type="Int32" Name="ChangeBy" Nullable="true" />
+    <Property Type="DateTime" Name="ChangeDate" Nullable="true" Precision="23" />
+    <Property Type="Int32" Name="ReviewerTypeID" Nullable="false" />
+    <Property Type="String" Name="TeamName" Nullable="true" MaxLength="255" />
+    <Property Type="String" Name="LastAccess" Nullable="true" MaxLength="4000" />
+    <Property Type="Int32" Name="AssignedItems" Nullable="true" />
+    <Property Type="Int32" Name="AssignedContas" Nullable="true" />
+    <Property Type="String" Name="ContasItems" Nullable="true" MaxLength="25" />
+  </ComplexType>
+  <ComplexType Name="uspKpiCardsDatapoints_Result">
+    <Property Type="Int32" Name="TotalActiveClaims" Nullable="true" />
+    <Property Type="String" Name="TotalActiveClaimsFMT" Nullable="true" MaxLength="200" />
+    <Property Type="Int32" Name="TotalActiveAssigned" Nullable="true" />
+    <Property Type="Int32" Name="TotalActiveUnassigned" Nullable="true" />
+    <Property Type="String" Name="TotalActiveAssignedFMT" Nullable="true" MaxLength="200" />
+    <Property Type="String" Name="TotalActiveUnassignedFMT" Nullable="true" MaxLength="200" />
+    <Property Type="Int32" Name="ActiveAssignedToUser" Nullable="true" />
+    <Property Type="String" Name="ActiveAssignedToUserFMT" Nullable="true" MaxLength="200" />
+    <Property Type="String" Name="DollarsActiveClaimsAssignedToUserFMT" Nullable="true" MaxLength="200" />
+    <Property Type="Decimal" Name="DollarsActiveClaimsAssignedToUser" Nullable="true" Precision="38" Scale="2" />
+    <Property Type="String" Name="DollarsTotalActiveClaimsFMT" Nullable="true" MaxLength="200" />
+    <Property Type="Decimal" Name="DollarsTotalActiveClaims" Nullable="true" Precision="38" Scale="2" />
+    <Property Type="String" Name="DollarsTotalActiveAssignedClaimsFMT" Nullable="true" MaxLength="200" />
+    <Property Type="Decimal" Name="DollarsTotalActiveAssignedClaims" Nullable="true" Precision="38" Scale="2" />
+    <Property Type="String" Name="DollarsTotalActiveUnassignedClaimsFMT" Nullable="true" MaxLength="200" />
+    <Property Type="Decimal" Name="DollarsTotalActiveUnassignedClaims" Nullable="true" Precision="38" Scale="2" />
+    <Property Type="Int32" Name="TotalClaimsWithStatus" Nullable="true" />
+    <Property Type="String" Name="TotalClaimsWithStatusFMT" Nullable="true" MaxLength="200" />
+    <Property Type="Int32" Name="TotalActiveClaimsRuleHit" Nullable="true" />
+    <Property Type="Int32" Name="TotalActiveClaimsRuleHitUser" Nullable="true" />
+    <Property Type="String" Name="TotalDollarsActiveClaimsAssignedFMT" Nullable="true" MaxLength="200" />
+    <Property Type="Decimal" Name="TotalDollarsActiveClaimsAssigned" Nullable="true" Precision="38" Scale="2" />
+  </ComplexType>
+  <ComplexType Name="uspKpiClaimDollarsByDueDate_Result">
+    <Property Type="Int32" Name="ThresholdDays" Nullable="true" />
+    <Property Type="DateTime" Name="ThresholdDate" Nullable="true" />
+    <Property Type="String" Name="Green_Outside_Threshold" Nullable="true" MaxLength="20" />
+    <Property Type="String" Name="Yellow_Inside_Threshold" Nullable="true" MaxLength="20" />
+    <Property Type="String" Name="Orange_Due_Today" Nullable="true" MaxLength="20" />
+    <Property Type="String" Name="Red_Past_Due" Nullable="true" MaxLength="20" />
+  </ComplexType>
+  <ComplexType Name="uspKpiClaimDollarsByRule_Result">
+    <Property Type="String" Name="DollarAmount" Nullable="true" MaxLength="20" />
+    <Property Type="String" Name="Abbreviation" Nullable="true" MaxLength="10" />
+  </ComplexType>
+  <ComplexType Name="uspKpiClaimDollarsByStatus_Result">
+    <Property Type="String" Name="DollarAmount" Nullable="true" MaxLength="20" />
+    <Property Type="String" Name="Status" Nullable="false" MaxLength="50" />
+  </ComplexType>
+  <ComplexType Name="uspGetUserHistory_Result">
+    <Property Type="Int64" Name="ClaimHeaderID" Nullable="true" />
+    <Property Type="Int64" Name="ClaimDetailID" Nullable="false" />
+    <Property Type="String" Name="RuleAbbreviation" Nullable="true" MaxLength="10" />
+    <Property Type="String" Name="RuleName" Nullable="true" MaxLength="100" />
+    <Property Type="Int64" Name="Batch" Nullable="true" />
+    <Property Type="Int64" Name="AccountNumber" Nullable="true" />
+    <Property Type="String" Name="Senha" Nullable="true" MaxLength="25" />
+    <Property Type="String" Name="DecisionShort" Nullable="true" MaxLength="255" />
+    <Property Type="String" Name="Decision" Nullable="true" MaxLength="50" />
+    <Property Type="Int32" Name="Position" Nullable="true" />
+    <Property Type="Int32" Name="LineStatus" Nullable="true" />
+    <Property Type="String" Name="Status" Nullable="false" MaxLength="50" />
+    <Property Type="String" Name="UpdatedDate" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="Savings" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="ReferralMonth" Nullable="true" MaxLength="4000" />
+    <Property Type="Int32" Name="ProviderID" Nullable="true" />
+    <Property Type="String" Name="ProviderName" Nullable="true" MaxLength="255" />
+    <Property Type="String" Name="BeneficiaryID" Nullable="true" MaxLength="25" />
+    <Property Type="String" Name="BeneficiaryName" Nullable="true" MaxLength="255" />
+    <Property Type="String" Name="SisAmilProcedureCode" Nullable="true" MaxLength="50" />
+    <Property Type="String" Name="SisAmilProcedureName" Nullable="true" MaxLength="300" />
+    <Property Type="Int64" Name="ClaimNumber" Nullable="false" />
+    <Property Type="String" Name="Identifier" Nullable="true" MaxLength="25" />
+    <Property Type="String" Name="ClaimType" Nullable="true" MaxLength="25" />
+    <Property Type="String" Name="DateOfService" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="BilledAmount" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="ApprovedAmount" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="DeniedAmount" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="SystemDenial" Nullable="true" MaxLength="15" />
+    <Property Type="Int32" Name="DenialCode" Nullable="true" />
+    <Property Type="String" Name="ClaimLines" Nullable="true" MaxLength="6" />
+    <Property Type="Int32" Name="TechnicalDenial" Nullable="true" />
+    <Property Type="String" Name="InformedProcedureCode" Nullable="true" MaxLength="25" />
+    <Property Type="String" Name="InformedProcedureName" Nullable="true" MaxLength="255" />
+    <Property Type="String" Name="GuideNumber" Nullable="true" MaxLength="25" />
+    <Property Type="String" Name="SituacaoContaDescription" Nullable="false" MaxLength="100" />
+    <Property Type="String" Name="SituacaoContaCode" Nullable="false" MaxLength="2" />
+    <Property Type="String" Name="ErrorMessage" Nullable="false" MaxLength="2000" />
+  </ComplexType>
+  <ComplexType Name="uspGetClaim_Result">
+    <Property Type="Int64" Name="ClaimHeaderID" Nullable="true" />
+    <Property Type="Int64" Name="ClaimDetailID" Nullable="false" />
+    <Property Type="String" Name="ClaimLines" Nullable="true" MaxLength="6" />
+    <Property Type="Int32" Name="LineNumber" Nullable="true" />
+    <Property Type="String" Name="Position" Nullable="false" MaxLength="6" />
+    <Property Type="Int64" Name="ClaimNumber" Nullable="true" />
+    <Property Type="String" Name="NumGuia" Nullable="false" MaxLength="10" />
+    <Property Type="String" Name="Status" Nullable="false" MaxLength="11" />
+    <Property Type="DateTime" Name="DueDate" Nullable="true" Precision="23" />
+    <Property Type="String" Name="DueDateFormatted" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="DueDateStatusColor" Nullable="false" MaxLength="7" />
+    <Property Type="String" Name="DueDateWithColor" Nullable="false" MaxLength="133" />
+    <Property Type="Int32" Name="AssignedToID" Nullable="true" />
+    <Property Type="String" Name="AssignedToName" Nullable="false" MaxLength="201" />
+    <Property Type="Int32" Name="ProviderID" Nullable="true" />
+    <Property Type="String" Name="ProviderName" Nullable="true" MaxLength="255" />
+    <Property Type="Int64" Name="Batch" Nullable="true" />
+    <Property Type="String" Name="BeneficiaryID" Nullable="true" MaxLength="25" />
+    <Property Type="String" Name="BeneficiaryName" Nullable="true" MaxLength="255" />
+    <Property Type="String" Name="Rule" Nullable="true" MaxLength="100" />
+    <Property Type="String" Name="RuleAbbreviation" Nullable="true" MaxLength="10" />
+    <Property Type="String" Name="Decision" Nullable="true" MaxLength="255" />
+    <Property Type="Decimal" Name="QuantityBilled" Nullable="true" Precision="20" Scale="2" />
+    <Property Type="Decimal" Name="QuantityApproved" Nullable="true" Precision="20" Scale="2" />
+    <Property Type="String" Name="BilledAmount" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="ApprovedAmount" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="ValCalculado" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="ValCoProcedimento" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="ValCalculadoFilme" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="ValCalculadoTotal" Nullable="true" MaxLength="4000" />
+    <Property Type="Int32" Name="DenialID" Nullable="true" />
+    <Property Type="String" Name="Comments" Nullable="true" MaxLength="255" />
+    <Property Type="String" Name="ClaimDenialCode" Nullable="false" MaxLength="15" />
+    <Property Type="String" Name="ClaimDenialCodeColor" Nullable="true" MaxLength="121" />
+    <Property Type="String" Name="ReferralMonth" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="Identifier" Nullable="true" MaxLength="25" />
+    <Property Type="String" Name="ClaimType" Nullable="true" MaxLength="25" />
+    <Property Type="String" Name="Treatment" Nullable="true" MaxLength="50" />
+    <Property Type="String" Name="HasAttachment" Nullable="false" MaxLength="3" />
+    <Property Type="String" Name="InformedProcedureCode" Nullable="true" MaxLength="25" />
+    <Property Type="String" Name="InformedProcedureName" Nullable="true" MaxLength="255" />
+    <Property Type="String" Name="SisAmilProcedureCode" Nullable="true" MaxLength="50" />
+    <Property Type="String" Name="SisAmilProcedureName" Nullable="true" MaxLength="300" />
+    <Property Type="String" Name="InitialDenial" Nullable="false" MaxLength="63" />
+    <Property Type="String" Name="ItemRealizationDate" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="PositionTitle" Nullable="true" MaxLength="30" />
+    <Property Type="Int32" Name="SavedDenialCode" Nullable="true" />
+    <Property Type="String" Name="SavedDenialType" Nullable="false" MaxLength="2" />
+    <Property Type="Int32" Name="JustificationID" Nullable="true" />
+    <Property Type="String" Name="ClinicalIndication" Nullable="true" MaxLength="1000" />
+    <Property Type="String" Name="response" Nullable="false" MaxLength="2" />
+    <Property Type="String" Name="Mode" Nullable="true" MaxLength="3" />
+    <Property Type="Int64" Name="CaseNumber" Nullable="false" />
+    <Property Type="String" Name="BilledAmount_ValInformado" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="DisputedClaimFlag" Nullable="false" MaxLength="3" />
+    <Property Type="String" Name="DisputedClaimFlagColor" Nullable="false" MaxLength="132" />
+    <Property Type="String" Name="BeneficiaryAge" Nullable="true" MaxLength="2" />
+    <Property Type="String" Name="LineItemDenial" Nullable="true" MaxLength="5" />
+    <Property Type="Int32" Name="AutoDownAdjustFlag" Nullable="false" />
+    <Property Type="String" Name="DownAdjustMsg" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="RuleInstructions" Nullable="false" MaxLength="1000" />
+    <Property Type="String" Name="SituacaoContaCode" Nullable="false" MaxLength="2" />
+    <Property Type="String" Name="SituacaoContaDescription" Nullable="false" MaxLength="100" />
+    <Property Type="String" Name="SituacaoDisplay" Nullable="true" MaxLength="105" />
+    <Property Type="Int32" Name="AssociatedClaims" Nullable="true" />
+    <Property Type="Int32" Name="RemainingClaims" Nullable="true" />
+    <Property Type="String" Name="AssociatedClaimIDs" Nullable="false" MaxLength="6" />
+    <Property Type="String" Name="RemainingClaimIDs" Nullable="false" MaxLength="6" />
+    <Property Type="Int32" Name="SpecialAssociatedLines" Nullable="false" />
+    <Property Type="Int32" Name="RemainingSpecialAssociatedLines" Nullable="false" />
+    <Property Type="String" Name="SpecialAssociatedIDs" Nullable="false" MaxLength="17" />
+    <Property Type="String" Name="RemainingSpecialAssociatedIDs" Nullable="false" MaxLength="17" />
+    <Property Type="Int32" Name="AllAssociatedLines" Nullable="false" />
+    <Property Type="Int32" Name="AllRemainingAssociatedLines" Nullable="false" />
+    <Property Type="String" Name="AllAssociatedIDs" Nullable="false" MaxLength="17" />
+    <Property Type="String" Name="AllRemainingAssociatedIDs" Nullable="false" MaxLength="17" />
+    <Property Type="String" Name="CIDConta" Nullable="false" MaxLength="4" />
+    <Property Type="String" Name="NomeCIDConta" Nullable="false" MaxLength="4" />
+    <Property Type="String" Name="CIDAutorizacao" Nullable="false" MaxLength="4" />
+    <Property Type="String" Name="NomeCIDAutorizacao" Nullable="false" MaxLength="4" />
+    <Property Type="Int64" Name="NextClaimDetailID" Nullable="false" />
+  </ComplexType>
+  <ComplexType Name="uspPreviewClaimLines_Result">
+    <Property Type="Int64" Name="ClaimDetailID" Nullable="true" />
+    <Property Type="String" Name="LineNumber" Nullable="false" MaxLength="16" />
+    <Property Type="Int32" Name="DisplaySequence" Nullable="false" />
+    <Property Type="String" Name="BilledAmount" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="ValCalculado" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="ValorGlosado" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="ApprovedAmount" Nullable="true" MaxLength="4000" />
+    <Property Type="Decimal" Name="QuantityBilled" Nullable="true" Precision="20" Scale="2" />
+    <Property Type="String" Name="ItemRealizationDate" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="Decision" Nullable="true" MaxLength="255" />
+    <Property Type="String" Name="Comments" Nullable="true" MaxLength="255" />
+    <Property Type="Int32" Name="TechnicalDenial" Nullable="true" />
+    <Property Type="Int32" Name="JustificationID" Nullable="true" />
+    <Property Type="String" Name="Result" Nullable="true" MaxLength="15" />
+  </ComplexType>
+  <ComplexType Name="uspGetDecisionValues_Result">
+    <Property Type="String" Name="selValAprovado" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="selValInformado" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="selValCalculado" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="selValCoProcedimento" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="selValCalculadoFilme" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="selValCalculadoTotal" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="remValAprovado" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="remValInformado" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="remValCalculado" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="remValCoProcedimento" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="remValCalculadoFilme" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="remValCalculadoTotal" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="allValAprovado" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="allValInformado" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="allValCalculado" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="allValCoProcedimento" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="allValCalculadoFilme" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="allValCalculadoTotal" Nullable="true" MaxLength="4000" />
+    <Property Type="Boolean" Name="isedeligible" Nullable="true" />
+  </ComplexType>
+  <ComplexType Name="uspGetAssociatedProcedures_Result">
+    <Property Type="Int64" Name="ClaimHeaderID" Nullable="true" />
+    <Property Type="String" Name="GuideNumber" Nullable="true" MaxLength="25" />
+    <Property Type="Int64" Name="ClaimDetailID" Nullable="false" />
+    <Property Type="Int64" Name="AccountNumber" Nullable="true" />
+    <Property Type="Int32" Name="LineNumber" Nullable="true" />
+    <Property Type="String" Name="Status" Nullable="true" MaxLength="50" />
+    <Property Type="String" Name="Decision" Nullable="true" MaxLength="255" />
+    <Property Type="Decimal" Name="QuantityBilled" Nullable="true" Precision="20" Scale="2" />
+    <Property Type="Decimal" Name="QuantityApproved" Nullable="true" Precision="20" Scale="2" />
+    <Property Type="String" Name="BilledAmount" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="ApprovedAmount" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="ValCalculado" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="DenialCode" Nullable="true" MaxLength="5" />
+    <Property Type="String" Name="DenialID" Nullable="true" MaxLength="5" />
+    <Property Type="String" Name="Comments" Nullable="true" MaxLength="255" />
+    <Property Type="String" Name="InformedProcedureCode" Nullable="true" MaxLength="25" />
+    <Property Type="String" Name="InformedProcedureName" Nullable="true" MaxLength="255" />
+    <Property Type="String" Name="SisAmilProcedureCode" Nullable="true" MaxLength="50" />
+    <Property Type="String" Name="SisAmilProcedureName" Nullable="true" MaxLength="300" />
+    <Property Type="String" Name="InitialDenial" Nullable="true" MaxLength="7" />
+    <Property Type="String" Name="ItemRealizationDate" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="PositionTitle" Nullable="true" MaxLength="30" />
+    <Property Type="Int32" Name="SavedDenialCode" Nullable="true" />
+    <Property Type="String" Name="SavedDenialType" Nullable="false" MaxLength="2" />
+    <Property Type="Int32" Name="JustificationID" Nullable="true" />
+    <Property Type="String" Name="ClinicalIndication" Nullable="true" MaxLength="2000" />
+    <Property Type="String" Name="Rule" Nullable="true" MaxLength="100" />
+    <Property Type="String" Name="RuleAbbreviation" Nullable="true" MaxLength="10" />
+    <Property Type="String" Name="response" Nullable="true" MaxLength="100" />
+    <Property Type="String" Name="CTV" Nullable="true" MaxLength="31" />
+    <Property Type="String" Name="GECode" Nullable="true" MaxLength="3" />
+    <Property Type="String" Name="CodGlosaContaIcon" Nullable="false" MaxLength="50" />
+    <Property Type="Boolean" Name="IsAutoDenial" Nullable="true" />
+    <Property Type="String" Name="IsAutoDenialHTML" Nullable="false" MaxLength="43" />
+  </ComplexType>
+  <ComplexType Name="uspGetUserBatchHeaderInventory_Result">
+    <Property Type="Int64" Name="AccountNumber" Nullable="true" />
+    <Property Type="Int64" Name="ClaimHeaderID" Nullable="false" />
+    <Property Type="String" Name="ClaimLines" Nullable="true" MaxLength="275" />
+    <Property Type="String" Name="Position" Nullable="true" MaxLength="16" />
+    <Property Type="Int64" Name="ClaimNumber" Nullable="true" />
+    <Property Type="DateTime" Name="DueDate" Nullable="true" Precision="23" />
+    <Property Type="String" Name="DueDateFormattedUS" Nullable="true" MaxLength="25" />
+    <Property Type="String" Name="DueDateFormattedCulture" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="DueDateStatusColor" Nullable="true" MaxLength="10" />
+    <Property Type="String" Name="AssignedTo" Nullable="false" MaxLength="201" />
+    <Property Type="Int32" Name="AssignedToID" Nullable="true" />
+    <Property Type="Int32" Name="ProviderID" Nullable="true" />
+    <Property Type="String" Name="ProviderName" Nullable="true" MaxLength="255" />
+    <Property Type="Int64" Name="Batch" Nullable="true" />
+    <Property Type="String" Name="BeneficiaryID" Nullable="true" MaxLength="25" />
+    <Property Type="String" Name="BeneficiaryName" Nullable="true" MaxLength="255" />
+    <Property Type="String" Name="RuleAbbreviation" Nullable="true" MaxLength="10" />
+    <Property Type="String" Name="Rule" Nullable="true" MaxLength="100" />
+    <Property Type="String" Name="BilledAmount" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="ApprovedAmount" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="ClaimDenialCode" Nullable="true" MaxLength="6" />
+    <Property Type="String" Name="ReferralMonth" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="Identifier" Nullable="true" MaxLength="25" />
+    <Property Type="String" Name="ClaimType" Nullable="true" MaxLength="25" />
+    <Property Type="String" Name="Treatment" Nullable="true" MaxLength="50" />
+    <Property Type="String" Name="HasAttachment" Nullable="false" MaxLength="3" />
+    <Property Type="String" Name="DateOfService" Nullable="true" MaxLength="4000" />
+    <Property Type="String" Name="AssociatesCount" Nullable="true" MaxLength="20" />
+    <Property Type="String" Name="HasAssociates" Nullable="false" MaxLength="1" />
+    <Property Type="Int64" Name="CaseNumber" Nullable="true" />
+    <Property Type="String" Name="GuideNumber" Nullable="true" MaxLength="25" />
+    <Property Type="Int32" Name="RuleID" Nullable="true" />
+    <Property Type="Int32" Name="AutoDownAdjustFlag" Nullable="false" />
+    <Property Type="Int64" Name="NextClaimDetailID" Nullable="true" />
+    <Property Type="Int32" Name="NextClaimDetailLineStatus" Nullable="true" />
+    <Property Type="String" Name="IncompleteClaimLines" Nullable="true" MaxLength="6" />
+    <Property Type="String" Name="PlanID" Nullable="true" MaxLength="10" />
+    <Property Type="Int32" Name="SpecialAssociatedLines" Nullable="true" />
+    <Property Type="String" Name="SituacaoConta" Nullable="true" MaxLength="2" />
+  </ComplexType>
+  <ComplexType Name="uspGetRules_Result">
+    <Property Type="Int32" Name="ClaimRuleID" Nullable="false" />
+    <Property Type="String" Name="ClaimRuleDescription" Nullable="true" MaxLength="1000" />
+    <Property Type="String" Name="Abbreviation" Nullable="true" MaxLength="10" />
+    <Property Type="String" Name="ClaimRuleName" Nullable="true" MaxLength="100" />
+    <Property Type="Boolean" Name="IsActive" Nullable="true" />
+    <Property Type="String" Name="IsActiveHTML" Nullable="false" MaxLength="43" />
+    <Property Type="String" Name="IsActiveYN" Nullable="false" MaxLength="1" />
+    <Property Type="Int32" Name="AddBy" Nullable="true" />
+    <Property Type="DateTime" Name="AddDate" Nullable="true" Precision="23" />
+    <Property Type="Int32" Name="ChangeBy" Nullable="true" />
+    <Property Type="DateTime" Name="ChangeDate" Nullable="true" Precision="23" />
+    <Property Type="String" Name="ChangeByName" Nullable="true" MaxLength="201" />
+    <Property Type="String" Name="LoginName" Nullable="true" MaxLength="20" />
+    <Property Type="String" Name="FirstInitialLast" Nullable="true" MaxLength="103" />
+    <Property Type="Int16" Name="SortORder" Nullable="true" />
+    <Property Type="Boolean" Name="IsAutoDenial" Nullable="true" />
+    <Property Type="String" Name="IsAutoDenialHTML" Nullable="false" MaxLength="43" />
+    <Property Type="String" Name="IsAutoDenialYN" Nullable="false" MaxLength="1" />
+    <Property Type="String" Name="RuleSourceID" Nullable="true" MaxLength="3" />
+    <Property Type="Boolean" Name="IsInUI" Nullable="true" />
+    <Property Type="Boolean" Name="IsRobotEligible" Nullable="true" />
+    <Property Type="String" Name="IsRobotEligibleHTML" Nullable="false" MaxLength="43" />
+    <Property Type="String" Name="IsRobotEligibleYN" Nullable="false" MaxLength="1" />
+    <Property Type="String" Name="Instructions" Nullable="true" MaxLength="1000" />
+    <Property Type="String" Name="HasInstructions" Nullable="false" MaxLength="49" />
+    <Property Type="String" Name="HasInstructionsYN" Nullable="false" MaxLength="1" />
+    <Property Type="Int32" Name="ExcludedProviders" Nullable="true" />
+    <Property Type="Int32" Name="IncludedProviders" Nullable="true" />
+  </ComplexType>
+</Schema>

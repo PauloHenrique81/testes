@@ -1,0 +1,447 @@
+﻿@model CTVAMIL_2.Models.frmProviderAssignmentDetail
+@{
+    ViewBag.Title = "frmProviderAssignmentDetailUI";
+    PageData["ShowMenu"] = true;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    if (ViewBag.ShouldClose == null)
+    {
+        ViewBag.ShouldClose = false;
+
+    }
+
+
+    if (ViewBag.ShouldClose)
+    {
+        <script type="text/javascript">
+            window.close();
+          //  history.go(-1);
+        </script>
+
+    }
+}
+@section scripts
+ {
+    <script>
+        $(document).ready(function () {
+            $('.username-display').html($('#hdnUsername').val());
+
+            IsTransferChecked();
+
+            $('.loading').fadeOut();
+
+        });
+
+        
+
+        function toggleAssignment(e) {
+            //e.preventDefault();
+
+            //e.stopPropagation works only in Firefox.
+            if (e.stopPropagation) {
+                e.stopPropagation();
+                e.preventDefault();
+            }
+
+            var dataItem = this.dataItem($(e.currentTarget).closest("tr"));
+            var jsonData = JSON.stringify(dataItem);
+            var filtroType;
+            var revisorID = $("#hdnRevisorID").val();
+            var filtroItemID;
+            var gridName;
+           
+            var assigned = dataItem.Assignment;
+
+           
+        }
+
+                
+        
+        function CancelAnaystProfileDetail()
+        {    
+            close();
+           // history.go(-1);
+
+        }
+
+       function chkbxIsNurseChecked(box) {
+            if (box.checked == true) {
+                document.getElementById("chkbxIsDoctor").checked = false;
+            }
+       }
+       function chkbxIsDoctorChecked(box) {
+           if (box.checked == true) {
+               document.getElementById("chkbxIsNurse").checked = false;
+           }
+       }
+       function IsTransferChecked(transferValue) {
+
+           var transferValue;
+           var IsUpdateNurse = document.getElementById("IsUpdateNurse").checked;
+           var IsUpdateDoctor =document.getElementById("IsUpdateDoctor").checked;
+           var IsUpdateBoth = document.getElementById("IsUpdateBoth").checked;
+
+           if (IsUpdateNurse === false && IsUpdateDoctor === false && IsUpdateBoth === false)
+           {
+               document.getElementById("IsUpdateNurse").disabled = false;
+               document.getElementById("IsUpdateDoctor").disabled = false;
+               document.getElementById("IsUpdateBoth").disabled = false;
+               $("#SelectDoctorID").data("kendoDropDownList").enable(false);
+               $("#SelectNurseID").data("kendoDropDownList").enable(false);
+
+           }
+
+           
+           var IsCopyFile = false;
+           var IsMoveFile = false;
+
+           if (IsUpdateNurse) {
+               transferValue = "1"
+           }
+           else if (IsUpdateDoctor) {
+               transferValue = "2";                
+           }
+           else if (IsUpdateBoth) {
+              transferValue = "3"               
+           }
+           
+
+           if (IsUpdateNurse === true)   
+           {
+                
+               $("#SelectDoctorID").data("kendoDropDownList").enable(false);
+               $("#SelectNurseID").data("kendoDropDownList").enable(true);
+           }
+           else if (IsUpdateDoctor) {
+               $("#SelectNurseID").data("kendoDropDownList").enable(false);
+               $("#SelectDoctorID").data("kendoDropDownList").enable(true);
+           }
+           else if (IsUpdateBoth)
+           {
+               $("#SelectNurseID").data("kendoDropDownList").enable(true);
+               $("#SelectDoctorID").data("kendoDropDownList").enable(true);
+           }
+       }
+
+
+         
+    </script>
+    <script src="@Url.Content("~/Scripts/kendo.culture.es-ES.min.js")"></script>
+    <script type="text/javascript">
+        kendo.culture("es-ES");
+    </script>
+}
+
+
+
+@using (@Html.BeginForm())
+{
+    <div style="clear:both;">&nbsp;</div>
+    <br />     
+    <div class="row">
+        <div class="col-md-3">&nbsp;</div> 
+        <div class="col-md-4">
+            <div class="details-header-container">
+                <div class="details-header-container-left-item">
+                    <h3 title="Detalhes do Usuario (User Details)">@Resources.Context.UpdateProviderAssignments</h3>
+                </div>
+                
+                @*<div class="details-header-container-right-item"><a href="frmAnalystProfileUI" class="k-button" title="Retornar para a grade do usuário (Return to user grid)">&laquo; Retornar para a grade do usuário</a></div>*@
+                
+                <div class="clearboth"></div>
+            </div>
+        </div>
+        <div class="col-md-5">&nbsp;</div>
+    </div>
+
+    <div class="row">
+        @*<div class="col-md-1">&nbsp;</div>*@
+        <div class="col-md-12">
+            <div class="profile-details-container form-group">
+                <br />
+
+                <div class="profile-details-container-group">
+                   
+
+                    
+                 </div>
+                <br /><br />
+                <div class="profile-details-container-group">
+                    <div class="row">
+                        
+                        <div class="col-md-1"> </div>
+                        <div class="col-md-2">
+                             <label id="Prof_Status_Label" title="Status">  @Resources.Context.Nurse</label>
+                        </div>
+                        <div class="col-md-1"> </div>
+                            <div class="col-md-2">
+                               <label id="Prof_Status_Label" title="Status">  @Resources.Context.Doctor</label>
+                            </div>
+                        <div class="col-md-1"> </div>
+                            <div class="col-md-2">
+                                <label id="Prof_Status_Label" title="Status">  @Resources.Context.Both</label>
+                            </div>
+                            <div class="col-md-3">
+                            </div>
+                        </div>
+                    </div>
+                 
+                <div class="clearboth"></div>
+                <div class="profile-details-container-group">
+                    <div class="row">
+                        <div class="col-md-1"> </div>
+                        <div class="col-md-2">  &nbsp;&nbsp; &nbsp;&nbsp;
+                             
+                                @Html.RadioButtonFor(model => model.UpdateNurseDoctorBothBtnValue, "1", new { id = "IsUpdateNurse", disabled = "disabled", onclick = "IsTransferChecked();", @class = "RadioBtn" })
+                             
+                        </div>
+                        <div class="col-md-1"> </div>
+                        <div class="col-md-2"> &nbsp;&nbsp; &nbsp;&nbsp;
+                                @Html.RadioButtonFor(model => model.UpdateNurseDoctorBothBtnValue, "2", new { id = "IsUpdateDoctor", disabled = "disabled", onclick = "IsTransferChecked();", @class = "RadioBtn" })
+
+                          </div>
+                        <div class="col-md-1">
+                                </div>
+                        <div class="col-md-2"> &nbsp;&nbsp; &nbsp;&nbsp;
+                            @Html.RadioButtonFor(model => model.UpdateNurseDoctorBothBtnValue, "3", new { id = "IsUpdateBoth", disabled = "disabled", onclick = "IsTransferChecked();", @class = "RadioBtn" })
+
+                        </div>
+                        <div class="col-md-3">
+                        </div>
+                    </div>
+                         
+                    </div>
+                <br /><br />
+
+
+
+
+                    <div class="profile-details-container-group">
+                        <div class="row">
+                            
+                            <div class="col-md-3">
+
+
+                                &nbsp;&nbsp;  <label id="Prof_Status_Label" title="Status">@Resources.Context.Nurse</label>
+                            </div>
+                            <div class="col-md-1"> </div>
+
+                            <div class="col-md-3">
+                                &nbsp;&nbsp;<label id="Prof_Status_Label" title="Status">@Resources.Context.Doctor</label>
+                            </div>
+
+                            <div class="col-md-1"></div>
+
+
+                            <div class="col-md-2">
+                                &nbsp;&nbsp;<label id="Prof_RefMonth_Label" title="Status">@Resources.Context.RefMonth</label>
+                            </div>
+
+                            <div class="col-md-2"> </div>
+                        </div>
+
+                    </div>
+                    <br />
+
+
+
+                    <div class="profile-details-container-group">
+                        <div class="row">
+
+
+
+                            <div class="col-md-3">
+
+
+                                @(Html.Kendo().DropDownListFor(model => model.SelectNurseID)
+                        .Name("SelectNurseID")
+                        .Enable(true)
+                        .DataTextField("FirstLastName")
+                        .DataValueField("UserDetailID")
+                        .DataSource(dataSource => dataSource.Read(read => read.Action("NurseList", "Home")))
+                        .HtmlAttributes(new { style = "width:300px;" })
+                        .OptionLabel(" ")
+                                )
+                            </div>
+
+                            <div class="col-md-1"></div>
+
+                            <div class="col-md-3">
+
+
+                                @(Html.Kendo().DropDownListFor(model => model.SelectDoctorID)
+                        .Name("SelectDoctorID")
+                        .Enable(true)
+                        .DataTextField("FirstLastName")
+                        .DataValueField("UserDetailID")
+                        .DataSource(dataSource => dataSource.Read(read => read.Action("DoctorList", "Home")))
+                        .HtmlAttributes(new { style = "width:300px;" })
+                        .OptionLabel(" ")
+                                )
+                            </div>
+
+
+
+                            <div class="col-md-1"> </div>
+
+
+                            <div class="col-md-3">
+
+                                @(Html.Kendo().DropDownListFor(model => model.SelectReferenceMonthID)
+                        .Name("SelectReferenceMonthID")
+                        .Enable(false)
+                        .DataTextField("MonthYearReferenceFMT")
+                        .DataValueField("MonthYearReferenceID")
+                        .DataSource(dataSource => dataSource.Read(read => read.Action("ActiveReferenceMonthList", "Home")))
+                        .HtmlAttributes(new { style = "width:120px;" })
+                                )
+
+                            </div>
+
+                        </div> <!-- Row -->
+
+                    </div>
+
+
+
+                 
+                    
+                    <div class="clearboth">&nbsp;</div>
+                    <div class="row">
+
+                        <div class="col-md-8"></div>
+                        <div class="col-md-3">
+
+                            <div class="profile-details-buttons-container">
+                                @*<button type="submit" id="btnSaveProfileDetails" class="btn btn-primary btn-sm" title="Salvar as Alterações (Save Changes)" onclick="SetProfileDetails(event)">Salvar </button>&nbsp;*@
+
+                                <button type="submit" id="btnSaveProfileDetails" class="btn btn-primary btn-sm" title=@Resources.Context.Save>@Resources.Context.Update</button>&nbsp;
+
+                                <button type="reset" class="btn btn-primary btn-sm" title=@Resources.Context.Cancel onclick="CancelAnaystProfileDetail();">@Resources.Context.Cancel</button>
+                            </div>
+                        </div>
+                        <div class="col-md-1"></div>
+
+                    </div>
+
+                    <div class="clearboth">&nbsp;</div>
+
+
+
+                </div>
+                </div>
+                @*<div class="col-md-1">&nbsp;</div>*@
+        </div>
+    <br />
+
+
+    @*<div class="row">
+        <div class="col-md-1">&nbsp;</div>
+        <div class="col-md-10">
+            <div class="profile-details-container">
+
+                
+            </div>
+        </div>
+        <div class="col-md-1">&nbsp;</div>
+        <input type="hidden" name="hdnSelectReferenceMonthID" id="hdnSelectReferenceMonthID" value="" class="clear-field" />
+    </div>*@
+
+    <input type="hidden" name="hdnSelectReferenceMonthID" id="hdnSelectReferenceMonthID" value="" class="clear-field" />
+
+    @*<input type="hidden" id="SelectedFiltroPrestadorIDs" />*@
+    <input type="hidden" id="Selected_AssginID" />
+
+    <div class="row">
+        @*<div class="col-md-1">&nbsp;</div>*@
+
+        <div class="col-md-10">
+
+            @try
+            {
+                if (!(string.IsNullOrEmpty(Model.ProviderIDSet)))
+                {
+
+                <div id="profile-grid-inner-container">
+
+
+                    @(Html.Kendo().Grid<CTVAMIL_2.Models.uspGetProviderAssignmentsByProviderIDSet_Result>()
+                                            .Name("GridProviderAssignments")
+                                            .Events(events =>
+                                            {
+                                                //events.Change("onRowSelected");
+
+                                            })
+                                            .DataSource(dataSource => dataSource
+                                            .Ajax() // Specify that ajax binding is used
+                                                    // Set the action method which will return the data in JSON format
+                                            .Read(read => read.Action("GetProviderAssignmentsbyProvider_Result_Read", "Home", new { ProviderIDSet = Model.ProviderIDSet }))
+                                            .PageSize(1000)
+                                            )
+                                                //.ToolBar(toolBar => toolBar.Template("<div id='toolBarContainer'><a id='btnAddProfile' class='k-button k-button-icontext' href='#'>" + @Resources.Context.AddUser + "</a>  </div>  "))
+
+                                                //.ToolBar(toolBar => toolBar.Template("<div id='toolBarContainer'><a id='btnAddProfile' class='k-button k-button-icontext' href='#'>" + @Resources.Context.AddUser + "</a> <a id='btnRefreshProviderAssignmentsGrid' class='k-button k-button-icontext' href='#' >" + @Resources.Context.Refresh + "</a></div>  "))
+
+                                                                       // .ToolBar(toolBar => toolBar.Template("<div id='toolBarContainer'><a id='btnUpdateProviderAssignment' class='k-button k-button-icontext' href='#'>" + @Resources.Context.Update + "</a> <a id='btnRefreshProviderAssignmentsGrid' class='k-button k-button-icontext' href='#' >" + @Resources.Context.Refresh + "</a></div>  "))
+
+                                                                       .Columns(columns =>
+                                                                       {
+
+                                                                           columns.Bound(ProfilesDetailViews => ProfilesDetailViews.ProviderCode).Title(@Resources.Context.ProviderID).Width("70px");
+                                                                           columns.Bound(ProfilesDetailViews => ProfilesDetailViews.ProviderName).Title(@Resources.Context.Provider).Width("200px");
+                                                                           // columns.Bound(ProfilesDetailViews => ProfilesDetailViews.MonthYearReference).Title(@Resources.Context.RefMonth).Format("{0:dd/MM/yyyy hh:mm:ss}").Width("75px");
+                                                                           columns.Bound(ProfilesDetailViews => ProfilesDetailViews.MonthYearReference).Title(@Resources.Context.RefMonth).Width("100px");
+
+                                                                           columns.Bound(ProfilesDetailViews => ProfilesDetailViews.LoginName).Title(@Resources.Context.UserName).Width("65px");
+
+
+                                                                           columns.Bound(ProfilesDetailViews => ProfilesDetailViews.ReviewerRoleName).Title(@Resources.Context.Role).Width("85px");
+
+
+                                                                           columns.Bound(ProfilesDetailViews => ProfilesDetailViews.ProviderCode).ClientTemplate(@Html.ActionLink("#=ProviderCode#", "frmProviderAssignmentDetailUI", "Home", new { ProviderCode = "#=ProviderCode#", target = "_blank", id = "provid#=ProviderCode#" }).ToHtmlString()).Width(50).Title("ProviderCode").Hidden(true);
+
+
+                                                                       })
+
+
+
+
+
+                            .Groupable()
+
+                            .Pageable(x => x.PageSizes(new List<object> { 100, 200, 300, 400, "all" }).Refresh(true))
+                            .Sortable()
+                            .Resizable(resize => resize.Columns(true))
+                            //.Reorderable(reorder => reorder.Columns(true))
+                            .Scrollable(s => s.Height("330px"))
+                            .Filterable()
+                            .Selectable(selectable => selectable.Mode(GridSelectionMode.Multiple))
+
+
+                    )
+
+                    <script type="text/javascript">
+                        $(document).ready(function () {
+                           // var ProviderAssignmentFirstTime = '<%=Session["ProviderAssignmentFirstTime"]%>';
+                           // if (ProviderAssignmentFirstTime = 'firstTime') {
+                               // SearchProviderAssignmentDetails();
+                           // }
+                        });
+                    </script>
+
+                </div>
+                }
+            }
+            catch {
+
+            }
+        </div>
+           
+
+        <div class="col-md-2">&nbsp;</div>
+    </div>
+
+
+
+
+}

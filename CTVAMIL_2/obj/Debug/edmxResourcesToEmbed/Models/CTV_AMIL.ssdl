@@ -1,0 +1,641 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Schema Namespace="CTV_AmilModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+  <EntityType Name="DialysisFilter">
+    <Key>
+      <PropertyRef Name="Rule02_FiltroID" />
+    </Key>
+    <Property Name="Rule02_FiltroID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="ProcedureCode" Type="varchar" MaxLength="10" />
+    <Property Name="SisAmilDesc" Type="varchar" MaxLength="255" />
+    <Property Name="TipoDaGuia" Type="varchar" MaxLength="11" />
+    <Property Name="Quantity" Type="tinyint" />
+    <Property Name="AddedBy" Type="int" />
+    <Property Name="AddDate" Type="datetime" />
+    <Property Name="ChangeBy" Type="int" />
+    <Property Name="ChangeDate" Type="datetime" />
+    <Property Name="IsActive" Type="bit" />
+  </EntityType>
+  <EntityType Name="OutpatientDialysis">
+    <Key>
+      <PropertyRef Name="Rule01_AmbulatorioID" />
+    </Key>
+    <Property Name="Rule01_AmbulatorioID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="ProcedureCode" Type="varchar" MaxLength="8" />
+    <Property Name="SisAmilDesc" Type="varchar" MaxLength="255" />
+    <Property Name="TipoDaGuia" Type="varchar" MaxLength="11" />
+    <Property Name="AddedBy" Type="int" />
+    <Property Name="AddDate" Type="datetime" />
+    <Property Name="ChangeBy" Type="int" />
+    <Property Name="ChangeDate" Type="datetime" />
+    <Property Name="IsActive" Type="bit" />
+  </EntityType>
+  <EntityType Name="QuantityVsMultipleCodes">
+    <Key>
+      <PropertyRef Name="Rule02ID" />
+    </Key>
+    <Property Name="Rule02ID" Type="smallint" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="ProcedureCode" Type="varchar" MaxLength="35" />
+    <Property Name="SisAmilDesc" Type="varchar" MaxLength="255" />
+    <Property Name="Quantity" Type="tinyint" />
+    <Property Name="IsActive" Type="bit" />
+    <Property Name="AddedBy" Type="int" />
+    <Property Name="AddDate" Type="datetime" />
+    <Property Name="ChangeBy" Type="int" />
+    <Property Name="ChangeDate" Type="datetime" />
+  </EntityType>
+  <EntityType Name="DenialCode">
+    <Key>
+      <PropertyRef Name="DenialID" />
+    </Key>
+    <Property Name="DenialID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="DenialCode" Type="int" />
+    <Property Name="DenialDescription" Type="varchar" MaxLength="255" />
+    <Property Name="IsActive" Type="bit" />
+    <Property Name="AddBy" Type="int" />
+    <Property Name="AddDate" Type="datetime" />
+    <Property Name="ChangeBy" Type="int" />
+    <Property Name="ChangeDate" Type="datetime" />
+    <Property Name="DenialTypeID" Type="tinyint" />
+    <Property Name="IsViewableToUser" Type="bit" />
+  </EntityType>
+  <EntityType Name="Documents">
+    <Key>
+      <PropertyRef Name="DocumentID" />
+    </Key>
+    <Property Name="DocumentID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="Name" Type="nvarchar" MaxLength="50" />
+    <Property Name="Data" Type="varbinary(max)" />
+    <Property Name="Filename" Type="nvarchar" MaxLength="500" />
+    <Property Name="ContentType" Type="nvarchar" MaxLength="200" />
+    <Property Name="URL" Type="nvarchar" MaxLength="500" />
+    <Property Name="MenuSequence" Type="tinyint" />
+    <Property Name="IsActive" Type="bit" />
+    <Property Name="AddBy" Type="int" />
+    <Property Name="AddDate" Type="datetime" />
+    <Property Name="UpdateBy" Type="int" />
+    <Property Name="UpdateDate" Type="datetime" />
+    <Property Name="Description" Type="nvarchar" MaxLength="500" />
+    <Property Name="Divider" Type="bit" />
+  </EntityType>
+  <EntityType Name="Justification">
+    <Key>
+      <PropertyRef Name="JustificationID" />
+    </Key>
+    <Property Name="JustificationID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="JustificationCode" Type="smallint" />
+    <Property Name="JustificationDescription" Type="varchar" MaxLength="255" />
+    <Property Name="AddBy" Type="int" />
+    <Property Name="AddDate" Type="datetime" />
+    <Property Name="ChangeBy" Type="int" />
+    <Property Name="ChangeDate" Type="datetime" />
+    <Property Name="IsActive" Type="bit" />
+    <Property Name="IsViewableToUser" Type="bit" />
+  </EntityType>
+  <!--Errors Found During Generation:
+warning 6002: The table/view 'CTV_Amil_Dev_Roulette.uda.TipoDeGuia' does not have a primary key defined. The key has been inferred and the definition was created as a read-only table/view.-->
+  <EntityType Name="TipoDeGuia">
+    <Key>
+      <PropertyRef Name="TipoDeGuiaID" />
+    </Key>
+    <Property Name="TipoDeGuiaID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="TipoDeGuiaValue" Type="nvarchar" MaxLength="25" />
+    <Property Name="TipoDeGuiaText" Type="nvarchar" MaxLength="25" />
+    <Property Name="IsActive" Type="bit" />
+    <Property Name="AddBy" Type="int" />
+    <Property Name="AddDate" Type="datetime" />
+    <Property Name="UpdateBy" Type="int" />
+    <Property Name="UpdateDate" Type="datetime" />
+  </EntityType>
+  <EntityType Name="UserDetail">
+    <Key>
+      <PropertyRef Name="UserDetailID" />
+    </Key>
+    <Property Name="UserDetailID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="ManagerUserDetailID" Type="int" />
+    <Property Name="FirstName" Type="varchar" MaxLength="100" Nullable="false" />
+    <Property Name="LastName" Type="varchar" MaxLength="100" Nullable="false" />
+    <Property Name="LoginName" Type="varchar" MaxLength="20" Nullable="false" />
+    <Property Name="ReviewerTypeID" Type="int" Nullable="false" />
+    <Property Name="RuleFilterFlag" Type="bit" Nullable="false" />
+    <Property Name="ProviderFilterFlag" Type="bit" Nullable="false" />
+    <Property Name="LowThresholdAmount" Type="money" />
+    <Property Name="HighThresholdAmount" Type="money" />
+    <Property Name="IsActive" Type="bit" />
+    <Property Name="AddBy" Type="int" />
+    <Property Name="AddDate" Type="datetime" />
+    <Property Name="ChangeBy" Type="int" />
+    <Property Name="ChangeDate" Type="datetime" />
+    <Property Name="ReviewerRoleID" Type="tinyint" />
+    <Property Name="NurseTitleID" Type="int" />
+  </EntityType>
+  <Association Name="FK_DialysisFilter_AddedBy">
+    <End Role="UserDetail" Type="Self.UserDetail" Multiplicity="0..1" />
+    <End Role="DialysisFilter" Type="Self.DialysisFilter" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="UserDetail">
+        <PropertyRef Name="UserDetailID" />
+      </Principal>
+      <Dependent Role="DialysisFilter">
+        <PropertyRef Name="AddedBy" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_DialysisFilter_ChangeBy">
+    <End Role="UserDetail" Type="Self.UserDetail" Multiplicity="0..1" />
+    <End Role="DialysisFilter" Type="Self.DialysisFilter" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="UserDetail">
+        <PropertyRef Name="UserDetailID" />
+      </Principal>
+      <Dependent Role="DialysisFilter">
+        <PropertyRef Name="ChangeBy" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Justification_AddBy">
+    <End Role="UserDetail" Type="Self.UserDetail" Multiplicity="0..1" />
+    <End Role="Justification" Type="Self.Justification" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="UserDetail">
+        <PropertyRef Name="UserDetailID" />
+      </Principal>
+      <Dependent Role="Justification">
+        <PropertyRef Name="AddBy" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Justification_ChangeBy">
+    <End Role="UserDetail" Type="Self.UserDetail" Multiplicity="0..1" />
+    <End Role="Justification" Type="Self.Justification" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="UserDetail">
+        <PropertyRef Name="UserDetailID" />
+      </Principal>
+      <Dependent Role="Justification">
+        <PropertyRef Name="ChangeBy" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_OutpatientDialysis_AddedBy">
+    <End Role="UserDetail" Type="Self.UserDetail" Multiplicity="0..1" />
+    <End Role="OutpatientDialysis" Type="Self.OutpatientDialysis" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="UserDetail">
+        <PropertyRef Name="UserDetailID" />
+      </Principal>
+      <Dependent Role="OutpatientDialysis">
+        <PropertyRef Name="AddedBy" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_OutpatientDialysis_ChangeBy">
+    <End Role="UserDetail" Type="Self.UserDetail" Multiplicity="0..1" />
+    <End Role="OutpatientDialysis" Type="Self.OutpatientDialysis" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="UserDetail">
+        <PropertyRef Name="UserDetailID" />
+      </Principal>
+      <Dependent Role="OutpatientDialysis">
+        <PropertyRef Name="ChangeBy" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_QuantityVsMultipleCodes_AddedBy">
+    <End Role="UserDetail" Type="Self.UserDetail" Multiplicity="0..1" />
+    <End Role="QuantityVsMultipleCodes" Type="Self.QuantityVsMultipleCodes" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="UserDetail">
+        <PropertyRef Name="UserDetailID" />
+      </Principal>
+      <Dependent Role="QuantityVsMultipleCodes">
+        <PropertyRef Name="AddedBy" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_QuantityVsMultipleCodes_ChangeBy">
+    <End Role="UserDetail" Type="Self.UserDetail" Multiplicity="0..1" />
+    <End Role="QuantityVsMultipleCodes" Type="Self.QuantityVsMultipleCodes" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="UserDetail">
+        <PropertyRef Name="UserDetailID" />
+      </Principal>
+      <Dependent Role="QuantityVsMultipleCodes">
+        <PropertyRef Name="ChangeBy" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Function Name="CheckIfRobotReturnErrors" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="UserDetailID" Type="int" Mode="In" />
+  </Function>
+  <Function Name="uspAddActivityEvent" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="userid" Type="int" Mode="In" />
+    <Parameter Name="event" Type="varchar" Mode="In" />
+    <Parameter Name="comment" Type="nvarchar" Mode="In" />
+    <Parameter Name="sessionid" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspAddOrUpdateSingleUser" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="UserID" Type="int" Mode="In" />
+    <Parameter Name="RefMonthID" Type="int" Mode="In" />
+    <Parameter Name="ProviderList" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspApproveAllRemainingLines" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="userid" Type="int" Mode="In" />
+    <Parameter Name="claimdetailid" Type="int" Mode="In" />
+  </Function>
+  <Function Name="uspCheckForCodGlosaItem" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="list" Type="varchar(max)" Mode="In" />
+  </Function>
+  <Function Name="uspCompleteAllAssociatedClaimDetails" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="userid" Type="int" Mode="In" />
+    <Parameter Name="culture" Type="varchar" Mode="In" />
+    <Parameter Name="ClaimDetailID" Type="varchar" Mode="In" />
+    <Parameter Name="ClaimHeaderID" Type="varchar" Mode="In" />
+    <Parameter Name="ApprovedAmount" Type="decimal" Mode="In" />
+    <Parameter Name="QuantityApproved" Type="decimal" Mode="In" />
+    <Parameter Name="Decision" Type="varchar" Mode="In" />
+    <Parameter Name="Comments" Type="varchar" Mode="In" />
+    <Parameter Name="SystemDenial" Type="int" Mode="In" />
+    <Parameter Name="TechnicalDenial" Type="int" Mode="In" />
+    <Parameter Name="JustificationID" Type="int" Mode="In" />
+    <Parameter Name="mode" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspCompleteClaimLines" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="userid" Type="int" Mode="In" />
+    <Parameter Name="culture" Type="varchar" Mode="In" />
+    <Parameter Name="claimArray" Type="varchar" Mode="In" />
+    <Parameter Name="decision" Type="varchar" Mode="In" />
+    <Parameter Name="claimHeaderID" Type="bigint" Mode="In" />
+    <Parameter Name="qtdAprovado" Type="int" Mode="In" />
+    <Parameter Name="valAprovado" Type="decimal" Mode="In" />
+    <Parameter Name="distributeEvenly" Type="bit" Mode="In" />
+    <Parameter Name="justificationId" Type="int" Mode="In" />
+    <Parameter Name="observation" Type="varchar" Mode="In" />
+    <Parameter Name="technicalDenialCode" Type="int" Mode="In" />
+    <Parameter Name="result" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspGetAllUserClaimDetailForGrid" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="userid" Type="int" Mode="In" />
+    <Parameter Name="threshold" Type="int" Mode="In" />
+    <Parameter Name="culture" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspGetAmilWSExceptions" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app" />
+  <Function Name="uspGetAmilWSGlosasInProcess" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app" />
+  <Function Name="uspGetAmilWSRequestResponse" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app" />
+  <Function Name="uspGetAssociatedProcedures" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="userid" Type="int" Mode="In" />
+    <Parameter Name="claimdetailid" Type="int" Mode="In" />
+    <Parameter Name="culture" Type="varchar" Mode="In" />
+    <Parameter Name="includecompleted" Type="bit" Mode="In" />
+  </Function>
+  <Function Name="uspGetClaim" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="userid" Type="int" Mode="In" />
+    <Parameter Name="threshold" Type="int" Mode="In" />
+    <Parameter Name="claimdetailid" Type="int" Mode="In" />
+    <Parameter Name="culture" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspGetDecisionValues" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="detailids" Type="varchar(max)" Mode="In" />
+    <Parameter Name="claimheaderid" Type="bigint" Mode="In" />
+    <Parameter Name="culture" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspGetDoctors" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app" />
+  <Function Name="uspGetDuplicateDoctorsAssignments" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app" />
+  <Function Name="uspGetDuplicateNursesAssignments" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app" />
+  <Function Name="uspGetExcludedProviderCountByRule" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="ruleid" Type="int" Mode="In" />
+  </Function>
+  <Function Name="uspGetNewNextClaim" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="userid" Type="int" Mode="In" />
+    <Parameter Name="selectedclaimdetailidids" Type="varchar(max)" Mode="In" />
+    <Parameter Name="claimheaderid" Type="bigint" Mode="In" />
+  </Function>
+  <Function Name="uspGetNextBestClaimDetail" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="CallingUser" Type="varchar" Mode="In" />
+    <Parameter Name="LastClaimDetailID" Type="bigint" Mode="In" />
+    <Parameter Name="ClaimHeaderID" Type="bigint" Mode="In" />
+  </Function>
+  <Function Name="uspGetNurses" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app" />
+  <Function Name="uspGetTabelas" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="Abreviation" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspGetProviderAssignmentsByProviderIDSet" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="CallingUser" Type="int" Mode="In" />
+    <Parameter Name="culture" Type="varchar" Mode="In" />
+    <Parameter Name="ProviderList" Type="varchar" Mode="In" />
+    <Parameter Name="RefMonthID" Type="int" Mode="In" />
+  </Function>
+  <Function Name="uspGetProviderBatches" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="uid" Type="int" Mode="In" />
+    <Parameter Name="culture" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspGetReviewerRoles" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app" />
+  <Function Name="uspGetReviewersNotOnUserDetail" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app" />
+  <Function Name="uspGetReviewTypes" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app" />
+  <Function Name="uspGetRuleCountSummary" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app" />
+  <Function Name="uspGetRuleEntities" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="ruleid" Type="int" Mode="In" />
+    <Parameter Name="ruleentity" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspGetRules" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app" />
+  <Function Name="uspGetSystemFunctionIDForUser" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="UserDetailID" Type="int" Mode="In" />
+    <Parameter Name="RoleID" Type="int" Mode="In" />
+  </Function>
+  <Function Name="uspGetTeams" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app" />
+  <Function Name="uspGetUserBatchHeaderInventory" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="userid" Type="int" Mode="In" />
+    <Parameter Name="threshold" Type="int" Mode="In" />
+    <Parameter Name="culture" Type="varchar" Mode="In" />
+    <Parameter Name="batch" Type="bigint" Mode="In" />
+    <Parameter Name="providerid" Type="int" Mode="In" />
+    <Parameter Name="duedate" Type="varchar" Mode="In" />
+    <Parameter Name="referralmonth" Type="varchar" Mode="In" />
+    <Parameter Name="situacaocontacode" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspGetUserClaimDetailForGrid" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="userid" Type="int" Mode="In" />
+    <Parameter Name="threshold" Type="int" Mode="In" />
+    <Parameter Name="culture" Type="varchar" Mode="In" />
+    <Parameter Name="ruleID" Type="bigint" Mode="In" />
+    <Parameter Name="ClaimHeaderID" Type="bigint" Mode="In" />
+  </Function>
+  <Function Name="uspGetUserHeaderInventory" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="userid" Type="int" Mode="In" />
+    <Parameter Name="threshold" Type="int" Mode="In" />
+    <Parameter Name="culture" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspGetUserHierarchyRole" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="UserDetailID" Type="int" Mode="In" />
+  </Function>
+  <Function Name="uspGetUserHistory" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="userid" Type="int" Mode="In" />
+    <Parameter Name="culture" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspGetUserProfile" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app" />
+  <Function Name="uspGetUserProviders" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="userid" Type="int" Mode="In" />
+    <Parameter Name="culture" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspInsertUpdateRuleEntities" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="ruleid" Type="int" Mode="In" />
+    <Parameter Name="itemid" Type="int" Mode="In" />
+    <Parameter Name="ruleentity" Type="varchar" Mode="In" />
+    <Parameter Name="code" Type="int" Mode="In" />
+    <Parameter Name="action" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspKpiCardsDatapoints" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="userid" Type="int" Mode="In" />
+    <Parameter Name="culture" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspKpiClaimCountByDueDate" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="userid" Type="int" Mode="In" />
+    <Parameter Name="threshold" Type="int" Mode="In" />
+    <Parameter Name="team" Type="bit" Mode="In" />
+  </Function>
+  <Function Name="uspKpiClaimCountByRule" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="userid" Type="int" Mode="In" />
+    <Parameter Name="team" Type="bit" Mode="In" />
+  </Function>
+  <Function Name="uspKpiClaimCountByStatus" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="userid" Type="int" Mode="In" />
+    <Parameter Name="team" Type="bit" Mode="In" />
+  </Function>
+  <Function Name="uspKpiClaimDollarsByDueDate" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="userid" Type="int" Mode="In" />
+    <Parameter Name="threshold" Type="int" Mode="In" />
+    <Parameter Name="formatted" Type="bit" Mode="In" />
+    <Parameter Name="team" Type="bit" Mode="In" />
+  </Function>
+  <Function Name="uspKpiClaimDollarsByRule" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="userid" Type="int" Mode="In" />
+    <Parameter Name="formatted" Type="bit" Mode="In" />
+    <Parameter Name="team" Type="bit" Mode="In" />
+  </Function>
+  <Function Name="uspKpiClaimDollarsByStatus" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="userid" Type="int" Mode="In" />
+    <Parameter Name="formatted" Type="bit" Mode="In" />
+    <Parameter Name="team" Type="bit" Mode="In" />
+  </Function>
+  <Function Name="uspMergeProviderRuleCrosswalk" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="codes" Type="varchar(max)" Mode="In" />
+    <Parameter Name="ruleid" Type="int" Mode="In" />
+    <Parameter Name="active" Type="bit" Mode="In" />
+    <Parameter Name="userid" Type="int" Mode="In" />
+  </Function>
+  <Function Name="uspPreviewClaimLines" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="userid" Type="int" Mode="In" />
+    <Parameter Name="culture" Type="varchar" Mode="In" />
+    <Parameter Name="claimArray" Type="varchar" Mode="In" />
+    <Parameter Name="decision" Type="varchar" Mode="In" />
+    <Parameter Name="qtdAprovado" Type="int" Mode="In" />
+    <Parameter Name="valAprovado" Type="decimal" Mode="In" />
+    <Parameter Name="distributeEvenly" Type="bit" Mode="In" />
+    <Parameter Name="justificationId" Type="int" Mode="In" />
+    <Parameter Name="observation" Type="varchar" Mode="In" />
+    <Parameter Name="technicalDenialCode" Type="int" Mode="In" />
+    <Parameter Name="result" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspProviderExclusions" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="ruleid" Type="int" Mode="In" />
+  </Function>
+  <Function Name="uspSearchProvider" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="ruleid" Type="int" Mode="In" />
+    <Parameter Name="searchstring" Type="nvarchar" Mode="In" />
+    <Parameter Name="gridtype" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspTruncateProviderUpdate" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="UserDetailID" Type="int" Mode="In" />
+  </Function>
+  <Function Name="uspUpdateAllProviderRuleCrosswalk" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="ruleid" Type="int" Mode="In" />
+    <Parameter Name="active" Type="bit" Mode="In" />
+    <Parameter Name="userid" Type="int" Mode="In" />
+  </Function>
+  <Function Name="uspUpdateClaimDetail" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="CallingUser" Type="varchar" Mode="In" />
+    <Parameter Name="ClaimDetailID" Type="varchar(max)" Mode="In" />
+    <Parameter Name="AssignedTo" Type="int" Mode="In" />
+    <Parameter Name="ApprovedAmount" Type="decimal" Mode="In" />
+    <Parameter Name="QuantityApproved" Type="decimal" Mode="In" />
+    <Parameter Name="Decision" Type="varchar" Mode="In" />
+    <Parameter Name="Comments" Type="varchar" Mode="In" />
+    <Parameter Name="LineStatus" Type="int" Mode="In" />
+    <Parameter Name="SystemDenial" Type="int" Mode="In" />
+    <Parameter Name="TechnicalDenial" Type="int" Mode="In" />
+    <Parameter Name="JustificationID" Type="int" Mode="In" />
+    <Parameter Name="Mode" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspUpdateDocument" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="documentid" Type="int" Mode="In" />
+    <Parameter Name="name" Type="nvarchar" Mode="In" />
+    <Parameter Name="filename" Type="nvarchar" Mode="In" />
+    <Parameter Name="menusequence" Type="tinyint" Mode="In" />
+    <Parameter Name="isactive" Type="bit" Mode="In" />
+    <Parameter Name="updateby" Type="int" Mode="In" />
+    <Parameter Name="description" Type="nvarchar" Mode="In" />
+    <Parameter Name="divider" Type="bit" Mode="In" />
+  </Function>
+  <Function Name="uspUpdateProviderCrosswalk" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="MonthYearReference" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspUpdateProviderUpdateList" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="CallingUserID" Type="int" Mode="In" />
+    <Parameter Name="DoctorNurseUpdateIndicator" Type="int" Mode="In" />
+    <Parameter Name="NurseID" Type="int" Mode="In" />
+    <Parameter Name="DoctorID" Type="int" Mode="In" />
+    <Parameter Name="ProviderDetailIDList" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspUpdateRuleDetails" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="ClaimRuleID" Type="int" Mode="In" />
+    <Parameter Name="ClaimRuleName" Type="varchar" Mode="In" />
+    <Parameter Name="IsActive" Type="bit" Mode="In" />
+    <Parameter Name="ChangeBy" Type="int" Mode="In" />
+    <Parameter Name="IsRobotEligible" Type="bit" Mode="In" />
+    <Parameter Name="Instructions" Type="nvarchar" Mode="In" />
+  </Function>
+  <Function Name="uspUpdateSystemFunctionForAccessRole" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="UserDetailID" Type="int" Mode="In" />
+    <Parameter Name="RoleID" Type="int" Mode="In" />
+  </Function>
+  <Function Name="uspUpdateSystemFunctionForDoctorNurseRole" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="app">
+    <Parameter Name="UserDetailID" Type="int" Mode="In" />
+    <Parameter Name="RoleID" Type="int" Mode="In" />
+  </Function>
+  <Function Name="uspArchiveProviderUpdate" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="CallingUserID" Type="int" Mode="In" />
+    <Parameter Name="MonthYearReference" Type="datetime" Mode="In" />
+  </Function>
+  <Function Name="uspGetActiveReferenceMonthList" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="culture" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspGetManagers" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
+  <Function Name="uspGetNurseTitles" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
+  <Function Name="uspGetProfileStatusList" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo" />
+  <Function Name="uspGetProviderAssignments" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="CallingUser" Type="int" Mode="In" />
+  </Function>
+  <Function Name="uspGetReferenceMonthByID" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="CallingUser" Type="int" Mode="In" />
+    <Parameter Name="MonthYearReferenceID" Type="smallint" Mode="In" />
+    <Parameter Name="culture" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspGetReferenceMonthByReferenceMonthID" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="CallingUser" Type="int" Mode="In" />
+    <Parameter Name="culture" Type="varchar" Mode="In" />
+    <Parameter Name="ReferenceMonthID" Type="int" Mode="In" />
+  </Function>
+  <Function Name="uspGetReferenceMonths" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="CallingUser" Type="int" Mode="In" />
+    <Parameter Name="culture" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspGetReferenceMonthsV2" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="culture" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspGetUserDetailIDByLoginName" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="CallingUserID" Type="int" Mode="In" />
+    <Parameter Name="LoginName" Type="varchar" Mode="In" />
+  </Function>
+  <Function Name="uspGetUserProfileDetail" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="UserDetailID" Type="int" Mode="In" />
+  </Function>
+  <Function Name="uspInsertMonthYearReference" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="CallingUserID" Type="int" Mode="In" />
+    <Parameter Name="MonthYearReference" Type="datetime" Mode="In" />
+    <Parameter Name="StartDate" Type="datetime" Mode="In" />
+    <Parameter Name="EndDate" Type="datetime" Mode="In" />
+    <Parameter Name="IsActive" Type="bit" Mode="In" />
+  </Function>
+  <Function Name="uspInsertUserDetail" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="CallingUserID" Type="int" Mode="In" />
+    <Parameter Name="FirstName" Type="varchar" Mode="In" />
+    <Parameter Name="LastName" Type="varchar" Mode="In" />
+    <Parameter Name="LoginName" Type="varchar" Mode="In" />
+    <Parameter Name="IsActive" Type="bit" Mode="In" />
+    <Parameter Name="ManagerID" Type="int" Mode="In" />
+    <Parameter Name="ReviewTypeID" Type="smallint" Mode="In" />
+    <Parameter Name="ReviewRoleID" Type="smallint" Mode="In" />
+    <Parameter Name="NurseTitleID" Type="int" Mode="In" />
+  </Function>
+  <Function Name="uspSearchProviderAssignments" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="CallingUser" Type="int" Mode="In" />
+    <Parameter Name="culture" Type="varchar" Mode="In" />
+    <Parameter Name="ProviderID" Type="bigint" Mode="In" />
+    <Parameter Name="NurseID" Type="int" Mode="In" />
+    <Parameter Name="DoctorID" Type="int" Mode="In" />
+    <Parameter Name="RefMonthID" Type="int" Mode="In" />
+  </Function>
+  <Function Name="uspUpdateMonthYearReference" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="CallingUserID" Type="int" Mode="In" />
+    <Parameter Name="ReferenceID" Type="int" Mode="In" />
+    <Parameter Name="MonthYearReference" Type="datetime" Mode="In" />
+    <Parameter Name="StartDate" Type="datetime" Mode="In" />
+    <Parameter Name="EndDate" Type="datetime" Mode="In" />
+    <Parameter Name="IsActive" Type="bit" Mode="In" />
+  </Function>
+  <Function Name="uspUpdateUserDetail" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="dbo">
+    <Parameter Name="CallingUserID" Type="int" Mode="In" />
+    <Parameter Name="UserDetailID" Type="int" Mode="In" />
+    <Parameter Name="FirstName" Type="varchar" Mode="In" />
+    <Parameter Name="LastName" Type="varchar" Mode="In" />
+    <Parameter Name="LoginName" Type="varchar" Mode="In" />
+    <Parameter Name="IsActive" Type="bit" Mode="In" />
+    <Parameter Name="ManagerID" Type="int" Mode="In" />
+    <Parameter Name="ReviewerTypeID" Type="smallint" Mode="In" />
+    <Parameter Name="ReviewerRoleID" Type="smallint" Mode="In" />
+    <Parameter Name="NurseTitleID" Type="int" Mode="In" />
+  </Function>
+  <Function Name="uspAssignOpenClaims" Aggregate="false" BuiltIn="false" NiladicFunction="false" IsComposable="false" ParameterTypeSemantics="AllowImplicitConversion" Schema="Review" />
+  <EntityContainer Name="CTV_AmilModelStoreContainer">
+    <EntitySet Name="DialysisFilter" EntityType="Self.DialysisFilter" Schema="RulePolicy" store:Type="Tables" />
+    <EntitySet Name="OutpatientDialysis" EntityType="Self.OutpatientDialysis" Schema="RulePolicy" store:Type="Tables" />
+    <EntitySet Name="QuantityVsMultipleCodes" EntityType="Self.QuantityVsMultipleCodes" Schema="RulePolicy" store:Type="Tables" />
+    <EntitySet Name="DenialCode" EntityType="Self.DenialCode" Schema="uda" store:Type="Tables" />
+    <EntitySet Name="Documents" EntityType="Self.Documents" Schema="uda" store:Type="Tables" />
+    <EntitySet Name="Justification" EntityType="Self.Justification" Schema="uda" store:Type="Tables" />
+    <EntitySet Name="UserDetail" EntityType="Self.UserDetail" Schema="uda" store:Type="Tables" />
+    <EntitySet Name="TipoDeGuia" EntityType="Self.TipoDeGuia" store:Type="Tables" store:Schema="uda">
+      <DefiningQuery>SELECT 
+    [TipoDeGuia].[TipoDeGuiaID] AS [TipoDeGuiaID], 
+    [TipoDeGuia].[TipoDeGuiaValue] AS [TipoDeGuiaValue], 
+    [TipoDeGuia].[TipoDeGuiaText] AS [TipoDeGuiaText], 
+    [TipoDeGuia].[IsActive] AS [IsActive], 
+    [TipoDeGuia].[AddBy] AS [AddBy], 
+    [TipoDeGuia].[AddDate] AS [AddDate], 
+    [TipoDeGuia].[UpdateBy] AS [UpdateBy], 
+    [TipoDeGuia].[UpdateDate] AS [UpdateDate]
+    FROM [uda].[TipoDeGuia] AS [TipoDeGuia]</DefiningQuery>
+    </EntitySet>
+    <AssociationSet Name="FK_DialysisFilter_AddedBy" Association="Self.FK_DialysisFilter_AddedBy">
+      <End Role="UserDetail" EntitySet="UserDetail" />
+      <End Role="DialysisFilter" EntitySet="DialysisFilter" />
+    </AssociationSet>
+    <AssociationSet Name="FK_DialysisFilter_ChangeBy" Association="Self.FK_DialysisFilter_ChangeBy">
+      <End Role="UserDetail" EntitySet="UserDetail" />
+      <End Role="DialysisFilter" EntitySet="DialysisFilter" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Justification_AddBy" Association="Self.FK_Justification_AddBy">
+      <End Role="UserDetail" EntitySet="UserDetail" />
+      <End Role="Justification" EntitySet="Justification" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Justification_ChangeBy" Association="Self.FK_Justification_ChangeBy">
+      <End Role="UserDetail" EntitySet="UserDetail" />
+      <End Role="Justification" EntitySet="Justification" />
+    </AssociationSet>
+    <AssociationSet Name="FK_OutpatientDialysis_AddedBy" Association="Self.FK_OutpatientDialysis_AddedBy">
+      <End Role="UserDetail" EntitySet="UserDetail" />
+      <End Role="OutpatientDialysis" EntitySet="OutpatientDialysis" />
+    </AssociationSet>
+    <AssociationSet Name="FK_OutpatientDialysis_ChangeBy" Association="Self.FK_OutpatientDialysis_ChangeBy">
+      <End Role="UserDetail" EntitySet="UserDetail" />
+      <End Role="OutpatientDialysis" EntitySet="OutpatientDialysis" />
+    </AssociationSet>
+    <AssociationSet Name="FK_QuantityVsMultipleCodes_AddedBy" Association="Self.FK_QuantityVsMultipleCodes_AddedBy">
+      <End Role="UserDetail" EntitySet="UserDetail" />
+      <End Role="QuantityVsMultipleCodes" EntitySet="QuantityVsMultipleCodes" />
+    </AssociationSet>
+    <AssociationSet Name="FK_QuantityVsMultipleCodes_ChangeBy" Association="Self.FK_QuantityVsMultipleCodes_ChangeBy">
+      <End Role="UserDetail" EntitySet="UserDetail" />
+      <End Role="QuantityVsMultipleCodes" EntitySet="QuantityVsMultipleCodes" />
+    </AssociationSet>
+  </EntityContainer>
+</Schema>

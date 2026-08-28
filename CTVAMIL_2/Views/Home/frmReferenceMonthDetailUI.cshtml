@@ -1,0 +1,339 @@
+﻿@model CTVAMIL_2.Models.frmReferenceMonthDetail
+@{
+    ViewBag.Title = "frmReferenceMonthDetailUI";
+    PageData["ShowMenu"] = true;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    if (ViewBag.ShouldClose == null)
+    {
+        ViewBag.ShouldClose = false;
+
+    }
+
+
+    if (ViewBag.ShouldClose)
+    {
+        <script type="text/javascript">
+            window.close();
+          //  history.go(-1);
+        </script>
+
+    }
+}
+@section scripts
+ {
+    <script>
+        $(document).ready(function () {
+            $('.username-display').html($('#hdnUsername').val());
+
+            $('.loading').fadeOut();
+
+        });
+
+       
+
+        
+
+        //$('#btnSaveProfileDetails').click(function (event) {
+        function SetProfileDetails(e) {
+            //e.preventDefault();
+
+            //e.stopPropagation works only in Firefox.
+            @*if (e.stopPropagation) {
+                e.stopPropagation();
+                e.preventDefault();
+            }
+
+            var DTO = {
+                RevisorID: $("#hdnRevisorID").val(),
+                GerenteID: $("#Prof_GerenteNome").val(),
+                PrimeiroNome: $("#Prof_PrimeiroNome").val(),
+                UltimoNome: $("#Prof_UltimoNome").val(),
+                UsuarioSistema: $("#Prof_UsuarioSistema").val(),
+                RevisorTipoID: $("#ddlReviewerTipoList").val(),
+                FiltroRegra: $("#Prof_FiltroRegra").is(":checked"),
+                FiltroPrestador: $("#Prof_FiltroPrestador").is(":checked"),
+                LimiarBaixo: $("#Prof_LimiarBaixo").val(),
+                LimiarAlto: $("#Prof_LimiarAlto").val(),
+                IsActive: $("#Prof_IsActive").is(":checked")
+            };
+            console.log(JSON.stringify(DTO));
+            $.ajax({
+                url: '@Url.Action("AtualizarPerfil")',
+                dataType: 'json', //to work with json format
+                type: 'POST', //to do a post request
+                contentType: 'application/json; charset=utf-8', //define a contentType of your request
+                cache: false, //avoid caching results
+                data: JSON.stringify(DTO),
+                success: function (data) {
+                    if (data.success) {
+                        alert(data.message);
+                    }
+                },
+                error: function (xhr) {
+                    alert('error');
+                }
+            });*@
+            //.done(function (data) {
+            //    //$('#divId').html(data);
+            //    alert(JSON.stringify(data));
+            //});
+        }//);
+
+        //function SetProfileManager(e) {
+        //    //alert('test')
+        //}
+
+        //function gerenteID() {
+        //    var g = $('#hdnGerenteID').val();
+        //    return g;
+        //}
+
+        //multi-select grid items
+        function onSelected(e) {
+            var rows = e.sender.select();
+            var arr = [];
+            //rows.each(function (e) {
+            //    var grid = $("#GridRevisorPrestador").data("kendoGrid");
+            //    var dataItem = grid.dataItem(this);
+
+            //    if (arr.indexOf(dataItem.FiltroPrestadorID) >= 0) {
+            //        arr.pop(dataItem.FiltroPrestadorID);
+            //    } else {
+            //        arr.push(dataItem.FiltroPrestadorID);
+            //    }
+            //})
+            //$('#SelectedFiltroPrestadorIDs').val(arr.toString());
+            //console.log(arr.toString());
+        };
+
+
+        function CancelAnaystProfileDetail()
+        {
+            close();
+           // history.go(-1);
+
+        }
+
+      
+      
+
+        function UpdateProviders(action) {
+
+            @*if ($('#SelectedFiltroPrestadorIDs').val().length <= 0 && (action == 'as' || action == 'rs')) {
+                alert('Por favor, selecione um ou mais provedores antes de salvar. Selecione um provedor clicando em sua linha na tabela.\n\n(Please select one or more providers before saving. Select a provider by clicking its row in the table.)');
+            } else {
+
+                var revisorid = $("#hdnRevisorID").val();
+                var providerids = $('#SelectedFiltroPrestadorIDs').val();
+
+                revisorid = '"revisorid": ' + revisorid + ', ';
+                providerids = '"providerids": "' + providerids + '", ';
+                action = '"action": "' + action + '" ';
+
+                var dataString = revisorid + providerids + action;
+                //var dataStringIds = '"tblClaimDetailID": "' + $('#SelectedFiltroPrestadorIDs').val() + '" ';
+                console.log(dataString);
+                console.log('data: ' + '{ ' + dataString + ' }');
+
+                $.ajax({
+                    url: '@Url.Action("UpdateProviders")',
+                    dataType: "json",
+                    type: "POST",
+                    contentType: 'application/json; charset=utf-8',
+                    cache: false,
+                    data: '{ ' + dataString + ' }',
+                    success: function (result) {
+                        if (result.success) {
+                            alert(result.message);
+                        }
+                        $("#GridRevisorPrestador").data("kendoGrid").dataSource.read();
+                    },
+                    error: function (xhr) {
+                        alert('Desculpe, ocorreu um erro durante o processamento. (Sorry, an error occurred during processing.)');
+                    }
+                });
+         }
+        *@
+        }
+    </script>
+    <script src="@Url.Content("~/Scripts/kendo.culture.es-ES.min.js")"></script>
+    <script type="text/javascript">
+        kendo.culture("es-ES");
+    </script>
+}
+
+
+
+@using (@Html.BeginForm())
+{
+    <div style="clear:both;">&nbsp;</div>
+    <br />   <br />  
+    <div class="row">
+        <div class="col-md-2"> </div>
+        <div class="col-md-5">
+            <div class="details-header-container">
+                <div class="details-header-container-left-item">
+                    <h3 title="Detalhes do Usuario (Add or update reference month)">@Resources.Context.UpdateReferenceMonth</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-5">&nbsp;</div>
+    </div>
+    <br /><br />
+    <div class="row">
+        
+        <div class="col-md-12">
+            <div class="profile-details-container form-group">
+                <br />
+
+                <div class="profile-details-container-group">
+                    <div class="row">
+                        <div class="col-md-2">
+                            <label id="ReferenceMonth_Label" title="Reference_Month">@Resources.Context.RefMonth</label>
+                        </div>
+                       
+                        <div class="col-md-2">
+                            <label id="StartDate_Label" title="StartDate">@Resources.Context.StartDate</label>
+                        </div>
+                        
+                        <div class="col-md-2">
+                            <label id="EndDate_Label" title="EndDate">@Resources.Context.EndDate</label>
+                        </div>
+                        
+                        
+                        <div class="col-md-2">
+                            <label id="EndDate_Label" title="Active/Inactive">@Resources.Context.ActiveInactive</label>
+                        </div>
+                        <div class="col-md-4"> </div>
+
+                    </div>
+
+                </div>
+                <br />        
+
+
+
+                <div class="profile-details-container-group">
+                    <div class="row">
+                        <input type="hidden" name="hdnReferenceID" id="hdnReferenceID" value="" class="clear-field" />
+
+                        <div class="col-md-2">
+
+                            @*@(Html.Kendo().DatePickerFor(model => model.ReferenceMonth).Name("ReferenceMonth").Format()mm yyyy). HtmlAttributes(new { style = "width:120px" }))*@
+                             
+                       
+                        @(Html.Kendo().DatePickerFor(model => model.ReferenceMonth)
+                          .Name("ReferenceMonth")
+                          //.Start(Model.ReferenceMonth)
+                          //.Depth(CalendarView.Year)
+                          .Format("MM / yyyy")
+                          //.Value("November 2011")
+                          //.DateInput()
+                          .HtmlAttributes(new { style = "width: 100%", title = "monthpicker" })
+                        )
+
+                        
+                        
+                         </div>
+
+                        
+
+                        <div class="col-md-2">
+
+                            @(Html.Kendo().DatePickerFor(model => model.StartDate).Name("StartDate").HtmlAttributes(new { style = "width:120px" }))
+
+                        </div>
+
+                         
+
+                        <div class="col-md-2">
+
+                            @(Html.Kendo().DatePickerFor(model => model.EndDate).Name("EndDate").HtmlAttributes(new { style = "width:120px" }))
+
+                        </div>
+
+                        
+                        <div class="col-md-2"> 
+                            @(Html.Kendo().DropDownListFor(model => model.SelectActiveInd)
+                        .Name("SelectActiveInd")
+                        .Enable(true)
+                        .DataTextField("ProfileStatusCodeDescription")
+                        .DataValueField("ProfileStatusCode")
+                        .DataSource(dataSource => dataSource.Read(read => read.Action("ProfileStatusList", "Home")))
+                        .HtmlAttributes(new { style = "width:120px;" })
+                            )
+
+                        </div>
+                        <div class="col-md-4"></div>
+
+                         
+
+                </div>
+                <br />
+
+
+
+                
+
+
+                
+                <br />
+                <br />
+                <div class="clearboth">&nbsp;</div>
+                <div class="row">
+
+                    <div class="col-md-6"></div>
+                    <div class="col-md-3">
+
+                        <div class="profile-details-buttons-container">
+                            @*<button type="submit" id="btnSaveProfileDetails" class="btn btn-primary btn-sm" title="Salvar as Alterações (Save Changes)" onclick="SetProfileDetails(event)">Salvar </button>&nbsp;*@
+
+                            <button type="submit" id="btnSaveProfileDetails" class="btn btn-primary btn-sm" title=@Resources.Context.Save>@Resources.Context.Update</button>&nbsp;
+
+                            <button type="reset" class="btn btn-primary btn-sm" title=@Resources.Context.Cancel onclick="CancelAnaystProfileDetail();">@Resources.Context.Cancel</button>
+                        </div>
+                    </div>
+                    <div class="col-md-3"></div>
+
+                </div>
+
+                <div class="clearboth">&nbsp;</div>
+
+
+
+            </div>
+        </div>
+        </div>  
+    </div>
+        <br />
+        <br />
+        <br />
+
+        <div class="row">
+            <div class="col-md-1">&nbsp;</div>
+            <div class="col-md-10">
+                <div class="profile-details-container">
+
+                    @*<h4 title="Funcao Sistema (System Function)">Funcao Sistema para <span class="username-display"></span></h4>*@
+
+                </div>
+            </div>
+            <div class="col-md-1">&nbsp;</div>
+        </div>
+        @*<input type="hidden" id="SelectedFiltroPrestadorIDs" />*@
+        <input type="hidden" id="Selected_AssginID" />
+
+
+        
+
+
+
+
+        <script>
+       // $(document).ready(function () {
+           // $("#Prof_GerenteNome").data('kendoDropDownList').value($("#hdnGerenteID").val());
+           // $("#SelectProfileStatusID").data('kendoDropDownList').value($("#hdnGerenteID").val());
+       // });
+        </script>
+}

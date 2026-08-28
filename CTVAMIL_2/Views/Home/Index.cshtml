@@ -1,0 +1,2903 @@
+﻿@model CTVAMIL_2.Models.Index
+
+@{ViewBag.Title = "AMIL CTV";}
+
+@section scripts
+{
+    <script src="~/Scripts/index-copy-value-items.js"></script>
+    <script>
+        // ---------------------- Index Functions ----------------------
+
+        //Error & warning messages:
+        var culture = $('#hdnCulture').val();
+        var claimNotFound = (culture == 'pt-BR') ? 'Erro - Regra não encontrada.' : 'Error - Claim not found.';
+        var unsavedChangesWarning = (culture == 'pt-BR') ? 'Você tem alterações que não foram salvas. Clique em OK para continuar e perder as alterações feitas nesta conta, ou em Cancelar e continue a trabalhar nesta conta.' : 'You have unsaved changes. Press OK to continue and lose your changes to this claim, or press Cancel to continue working with this claim.';
+        var gncError = (culture == 'pt-BR') ? 'Ocorreu um erro ao obter a próxima conta.' : 'An error occurred getting your next claim.';
+        var openClaimFailed = (culture == 'pt-BR') ? 'Erro - Esta conta não pode ser aberta.' : 'Error - this claim cannot be opened.';
+        var decisionRequired = (culture == 'pt-BR') ? 'Aviso - Selecione uma decisão antes de concluir a análise da conta' : 'Warning - You must select a Decision before completing the claim review.';
+        var denialCodeRequired = (culture == 'pt-BR') ? 'Aviso - Selecione um código de glosa antes de concluir a análise da conta.' : 'Warning - You must select a Denial Code before completing the claim review.';
+        var justificationCodeRequired = (culture == 'pt-BR') ? 'Aviso - Selecione uma justificativa antes de concluir a análise da conta.' : 'Warning - You must select a Justification Code before completing the claim review.';
+        var confirmCompletion = (culture == 'pt-BR') ? 'A análise desta conta foi concluída. Clique em OK para continuar para a próxima conta, ou em Cancelar para voltar ao inventário.' : 'This claim has been completed. Click OK to continue and get your next claim, or Cancel to return to your inventory.';
+        var denialAmountsWarning = (culture == 'pt-BR') ? '"Montante aprovado" não pode ser igual ou superior a "Montante cobrado" se a reivindicação for recusada.' : '"Approved Amount" cannot equal or be greater than "Billed Amount" if claim is denied.';
+        var claimSavedSuccessfuly = (culture == 'pt-BR') ? 'Regra salva com sucesso.' : 'Claim line/s saved successfully.';
+        var claimNotSaved = (culture == 'pt-BR') ? 'Regra não salva.:' : 'Claim line/s not saved: ';
+        var errorMsgBegin = (culture == 'pt-BR') ? 'Erro - ' : 'Error - ';
+        var claimNotAssigned = (culture == 'pt-BR') ? 'Aviso - Esta conta não foi atribuída a você.' : 'Warning - This claim is not assigned to you.';
+        var denialAmtGreaterWarning = (culture == 'pt-BR') ? '"Valor aprovado" não pode ser maior que "Valor faturado".' : '"Approved Amount" cannot be greater than "Billed Amount".';
+        var denialQtyGreaterWarning = (culture == 'pt-BR') ? '"Qtd Aprovada" não pode ser maior que "Qtd Informada".' : '"Quantity Approved" cannot be greater than "Quantity Billed".';
+        var deniedQtyGreaterWarning = (culture == 'pt-BR') ? '"Quantidade negada" não pode ser maior que "Quantidade faturada".' : '"Quantity Denied" cannot be greater than "Quantity Billed".';
+        var deniedAmtGreaterWarning = (culture == 'pt-BR') ? '"Valor negado" não pode ser maior que "Valor faturado".' : '"Denied Amount" cannot be greater than "Amount Billed."';
+        var warningCompleteAllNotReady = (culture == 'pt-BR') ? 'Pelo menos um procedimento associado não está pronto para ser concluído.' : 'At least one associated procedure is not ready to be completed.';
+        var oneOrMoreLinesApprAmtGreater = (culture == 'pt-BR') ? 'Pelo menos uma linha tem um valor aprovado maior que o valor faturado. Isso não é permitido.' : 'At least one line has an approved amount greater than the billed amount. This is not allowed.';
+        var denialNegative = (culture == 'pt-BR') ? 'Val Glosado não pode ser negativo.' : 'Val Glosado cannot be negative.';
+        var approvalNegative = (culture == 'pt-BR') ? 'Val Aprovado não pode ser negativo.' : 'Val Aprovado cannot be negative.';
+        var denialNaN = (culture == 'pt-BR') ? 'Forneça um valor válido para Val Glosado.' : 'Please provide a valid value for Val Glosado.';
+        var aprovalNaN = (culture == 'pt-BR') ? 'Forneça um valor válido para Val Aprovado.' : 'Please provide a valid value for Val Aprovado.';
+        var checkForCodGlosaErr = (culture == 'pt-BR') ? 'Ocorreu um erro ao verificar itens selecionados para itens de cód glosa.' : 'An error occurred while checking selected items for cód glosa.';
+
+
+        const formCurrency = new Intl.NumberFormat('pt-BR', {
+            style: 'currency',
+            currency: 'BRL',
+            minimumFractionDigits: 2
+        })
+
+        var skipCalc = false;
+
+        let _isInformado = false;
+        let _selector;
+        //CAM-907 replacing _selector radio bttn choice with _linesSelected, which will be either 'This' (when one row is selected) or 'Sel' (when multiple rows are selected)
+        let _linesSelected = '';
+        let _valAprovado = 0.00;
+        let _isAdjustment = false;
+        let _isdistributeEvenly = false;
+        let _claimArrayString = '';
+        let _isMultipleLines = false;
+        let _isOriginalSelected = true;
+        let _claimLineCount;
+        let _updateWithToggle = true;
+        let _maxQtd = 0;
+
+        let _mBatch;
+        let _mProviderID;
+        let _mDueDate;
+        let _mReferralMonth;
+
+        let _qtyInf = 0,
+            _qtyGlo = 0,
+            _qtyApr = 0,
+            _valInf = 0,
+            _valGlo = 0,
+            _valApr = 0,
+            _valUnitPrice = 0,
+            _itemcount = 0;
+
+        $(document).ready(function () {
+            //set decision radio tooltip content
+            $('#decision-radio-this').tooltip({ title: "A decisão de pagamento ou recusa é aplicada apenas a esta linha.", html: true, placement: "auto", trigger: "click" }); //The decision to pay or decline applies to this line only.
+            $('#decision-radio-selected').tooltip({ title: "A decisão de pagar ou recusar será aplicada a esta linha e a todas as linhas selecionadas na lista Itens da conta.", html: true, placement: "auto", trigger: "click" }); //The decision to pay or decline will apply to this line and all lines selected in the Account Items list.
+            $('#decision-radio-remaining').tooltip({ title: "A decisão de pagar ou recusar se aplica a esta linha e a todas as linhas de conta que ainda não foram concluídas.", html: true, placement: "auto", trigger: "click" }); //The decision to pay or decline applies to this line and to all account lines that have not yet been completed.
+            $('#decision-radio-all').tooltip({ title: "A decisão de pagar ou recusar se aplica a esta linha e a todas as linhas de conta, incluindo aquelas que já foram concluídas. Essa decisão pode reverter as decisões tomadas para linhas previamente concluídas.", html: true, placement: "auto", trigger: "click" }); //The decision to pay or decline applies to this line and all account lines, including those that have already been completed. This decision can reverse decisions made for previously completed lines.
+
+            $('#distributeEvenlyInfo').tooltip({ title: "Exemplo / explicação clique aqui.<br /><i>Example/explanation go here.</i>", html: true, placement: "auto", trigger: "click" });
+            //$('#txtValAprovado').prop('readOnly', true);
+
+
+            var myWindow = $("#completedColorGuide");
+            myWindow.kendoWindow({
+                width: "600px",
+                title: "Guia de cores",
+                visible: false,
+                actions: [
+                    "Minimize",
+                    "Maximize",
+                    "Close"
+                ]
+            }).data("kendoWindow").center();
+        });
+
+
+        function displayLoading(target) {
+            var element = $(target);
+            kendo.ui.progress(element, true);
+        }
+
+        function hideLoading(target) {
+            var element = $(target);
+            kendo.ui.progress(element, false);
+        }
+
+        function togglePanel(panel) {
+            //hideLoading($('.panel-group'));
+            $('#' + panel).slideToggle();
+            $('#icon-expando-' + panel + '-closed').toggle();
+            $('#icon-expando-' + panel + '-opened').toggle();
+            if (panel == 'pnlReview' && $('#icon-expando-pnlReview-opened').is(':visible')) {
+                //calculateFields();
+            }
+        }
+
+        function getDecisionValues() {
+            //function getDecisionValues(_providerID = 0, _batch = 0, _beneficiaryID = '', _dateOfService = '') {
+            //This gets all values for Informado & Calculado This/Selected/Remaining/All combinations and
+            //populates hidden decision field values.
+          //console.log('------------------------------------------------ START getDecisionValues');
+
+            var _claimHeaderID = $('#hdnClaimHeaderID').val();
+            var _decisionParams = JSON.stringify({
+                DetailIDs: $('#hdnClaimArray').val(),
+                ClaimheaderID: _claimHeaderID, //$('#hdnClaimHeaderID').val(),
+                Culture: $('#hdnCulture').val()
+            });
+
+            //console.log('getDecisionValues() -- _decisionParams: ' + _decisionParams);
+
+            var DecisionValues = $.ajax({
+                type: "POST",
+                url: '@Url.Action("GetDecisionValues", "Home")',
+                cache: false,
+                async: false,
+                data: _decisionParams,
+                contentType: "application/json; charset=utf-8",
+                dataType: "json"
+            });
+
+            DecisionValues.done(function(jsonresponse){
+                //console.log('SelValInformado: ' + jsonresponse.selValInformado);
+                $('#hdnSelValInformado').val(jsonresponse.selValInformado);
+                $('#hdnSelValAprovado').val(jsonresponse.selValAprovado);
+                $('#hdnSelValCalculado').val(jsonresponse.selValCalculado);
+                $('#hdnSelValCoProcedimento').val(jsonresponse.selValCoProcedimento);
+                $('#hdnSelValCalculadoFilme').val(jsonresponse.selValCalculadoFilme);
+                $('#hdnSelValCalculadoTotal').val(jsonresponse.selValCalculadoTotal);
+
+                $('#hdnRemValInformado').val(jsonresponse.remValInformado);
+                $('#hdnRemValAprovado').val(jsonresponse.remValAprovado);
+                $('#hdnRemValCalculado').val(jsonresponse.remValCalculado);
+                $('#hdnRemValCoProcedimento').val(jsonresponse.selValCoProcedimento);
+                $('#hdnRemValCalculadoFilme').val(jsonresponse.selValCalculadoFilme);
+                $('#hdnRemValCalculadoTotal').val(jsonresponse.selValCalculadoTotal);
+
+                $('#hdnAllValInformado').val(jsonresponse.allValInformado);
+                $('#hdnAllValAprovado').val(jsonresponse.allValAprovado);
+                $('#hdnAllValCalculado').val(jsonresponse.allValCalculado);
+                $('#hdnAllValCoProcedimento').val(jsonresponse.selValCoProcedimento);
+                $('#hdnAllValCalculadoFilme').val(jsonresponse.selValCalculadoFilme);
+                $('#hdnAllValCalculadoTotal').val(jsonresponse.selValCalculadoTotal);
+
+                $('#hdnIsEdEligible').val(jsonresponse.isedeligible);
+                //$('#responseFrom').html(jsonresponse.Username + ' / ' + jsonresponse.DepartmentCodeDescription);
+                //var obsDate = moment(jsonresponse.ObservationDateTime).format('DD-MM-YYYY HH:mm:ss');
+                //$('#responseDate').html(obsDate);
+            });
+
+            DecisionValues.fail(function(jsonresponse){
+                _jsonresponse = JSON.stringify(jsonresponse);
+                alert('Um erro ocorreu.:\n' + _jsonresponse + '\n\n(An error occurred.)');
+                console.log('Um erro ocorreu.:\n' + _jsonresponse + '\n\n(An error occurred.)');
+            });
+            $('body').removeClass('waiting');
+            //console.log('------------------------------------------------ END getDecisionValues');
+        }
+
+        function setIsOriginalSelected() {
+            //console.log('------------------------------------------------ START setIsOriginalSelected');
+            var selectedClaims = $('#hdnClaimArray').val();
+            var originalIDSelected = parseInt($('#hdnClaimDetailID').val());
+            _isOriginalSelected = selectedClaims.includes(originalIDSelected, 0)
+            //console.log('_isOriginalSelected: ' + _isOriginalSelected);
+            //console.log('------------------------------------------------ END setIsOriginalSelected');
+        }
+
+        function setHdnClaimArrayVal() {    //doing this is the updateFields function now CAM-907
+            //console.log('------------------------------------------------ START setHdnClaimArrayVal');
+            //switch (_linesSelected) {
+            //    case 'Sel':
+            //        $('#hdnClaimArray').val($('#hdnSelectedClaimIDArray').val());
+            //        break;
+            //    case 'This':
+            //        $('#hdnClaimArray').val($('#hdnClaimDetailID').val());
+            //        break;
+            //}
+            //console.log('------------------------------------------------ END setHdnClaimArrayVal');
+        }
+
+        function setClaimLineCount() {    //doing this is the updateFields function now CAM-907
+            //console.log('------------------------------------------------ START setClaimLineCount');
+            //var _hdnClaimArray = $('#hdnClaimArray').val();
+            //_claimLineCount = (_hdnClaimArray.match(/,/g) || []).length + 1;
+            ////console.log('_claimLineCount: ' + _claimLineCount);
+            //console.log('------------------------------------------------ END setClaimLineCount');
+        }
+
+        function setDistributeEvenlyChkbx() {
+            //console.log('------------------------------------------------ START setDistributeEvenlyChkbx');
+            var _distributeEvenly = ($('#chkApplyToAllInGroup').prop('checked')) ? true : false;
+            $('#hdnDistributeEvenly').val(_distributeEvenly);
+            //console.log('----- hdnDistributeEvenly: ' + $('#hdnDistributeEvenly').val());
+            //console.log('------------------------------------------------ END setDistributeEvenlyChkbx');
+        }
+
+        function setFieldVariables() {
+            console.log('setFieldVariables');
+            _qtyInf = parseInt($('#txtQtdInformada').val());
+            _qtyGlo = parseInt($('#txtQtdGlosada').val());
+            _qtyApr = parseInt($('#txtQtdAprovada').val());
+            _valInf = parseFloat(parseFromMoney($('#hdn' + _linesSelected + 'ValInformado').val()));
+            _valGlo = parseFloat(parseFromMoney($('#txtValGlosado').val()));
+            _valApr = parseFloat(parseFromMoney($('#txtValAprovado').val()));
+            _valCal = parseFloat(parseFromMoney($('#txtValCalculadoTotal').val()));
+            _valUnitPrice = 0;
+            _itemcount = $('#hdnClaimArrayCount').val();
+
+            if (isNaN(_qtyInf)) _qtyInf = 0;
+            if (isNaN(_qtyGlo)) _qtyGlo = 0;
+            if (isNaN(_qtyApr)) _qtyApr = 0;
+        }
+
+        //CAM-907 - new updateFields function
+        function updateFields(source = '') {     //source is 'grid', 'qtyaprovada', 'qtyglosada', 'valglosado', or blank
+
+            //setDecisionParams -- set global Decision vars based on current state, formerly in the setDecisionParams function.
+            var _valapr = parseFromMoney($('#txtValAprovado').val());
+            var _valinf = parseFromMoney($('#txtValInformado').val());
+            //console.log('_valapr: ' + _valapr);
+            //console.log('_valinf: ' + _valinf);
+
+            //set _linesSelected
+            _claimArrayString = $('#hdnClaimArray').val();
+            _isMultipleLines = (_claimArrayString.includes(',')) ? true : false;
+            _linesSelected = (_isMultipleLines) ? 'Sel' : 'This';
+
+            //set DistributeEvenly
+            _isdistributeEvenly = ($('#chkApplyToAllInGroup').prop('checked')) ? true : false;
+            $('#hdnDistributeEvenly').val(_isdistributeEvenly);
+
+
+            //setHdnClaimArrayVal
+            switch (_linesSelected) {
+                case 'Sel':
+                    $('#hdnClaimArray').val($('#hdnSelectedClaimIDArray').val());
+                    break;
+                case 'This':
+                    $('#hdnClaimArray').val($('#hdnClaimDetailID').val());
+                    break;
+            }
+
+            //setClaimLineCount()
+            var _hdnClaimArray = $('#hdnClaimArray').val();
+            _claimLineCount = (_hdnClaimArray.match(/,/g) || []).length + 1;
+
+
+            //updateFields
+            var _showScenarios = true;
+            setFieldVariables();
+
+            console.log('_qtyInf: ' + _qtyInf);
+            console.log('_qtyGlo: ' + _qtyGlo);
+            //console.log('txtQtdGlosada: ' + $('#txtQtdGlosada').val());
+            //alert('pause');
+            console.log('_qtyApr: ' + _qtyApr);
+            console.log('_valInf: ' + _valInf);
+            console.log('_valGlo: ' + _valGlo);
+            console.log('_valApr: ' + _valApr);
+            console.log('_itemcount: ' + _itemcount);
+            console.log('_linesSelected: ' + _linesSelected);
+
+
+            //Calc unit price if number of selected items is one.
+            if (_itemcount == 1) {
+                if (_qtyInf > 1) {
+                    _valUnitPrice = parseFloat(_valInf / _qtyInf);
+                    //$('#txtQtdInformada').attr('title', 'R$ por 1 quantidade: ' + formCurrency.format(_valUnitPrice));
+                } else {
+                    _valUnitPrice = _valInf;
+                    //$('#txtQtdInformada').attr('title', 'R$ por 1 quantidade: ' + formCurrency.format(_valInf));
+                }
+            }   //else _valUnitPrice remains 0
+            console.log('_valUnitPrice: ' + _valUnitPrice);
+
+
+            if (source == 'valglosado') {   //user has changed the valglosado field amount
+                if (_valGlo == _valInf) {   //full denial    || _qtyGlo == _qtyInf
+                    console.log('---- 1');
+                    $('#txtQtdGlosada').val(_qtyInf);
+                    $('#txtQtdAprovada').val('0');
+                    $('#txtValGlosado').val(formCurrency.format(_valGlo));
+                    $('#txtValAprovado').val('R$ 0,00');
+                    $('#btnApproveAllRemaining').prop('disabled', true);
+                } else if (_valGlo == 0 || _valGlo == '') {     //full approval
+                    console.log('---- 2');
+                    $('#txtQtdGlosada').val('0');
+                    $('#txtQtdAprovada').val(_qtyInf);
+                    $('#txtValGlosado').val('R$ 0,00');
+                    $('#txtValAprovado').val(formCurrency.format(_valInf));
+                    $('#btnApproveAllRemaining').prop('disabled', false);
+                } else if ($('#txtValGlosado').val() == '') {     //nada
+                    console.log('---- 2b');
+                    $('#txtQtdGlosada').val('');
+                    $('#txtQtdAprovada').val('');
+                    $('#txtValGlosado').val('');
+                    $('#txtValAprovado').val('');
+                    $('#btnApproveAllRemaining').prop('disabled', false);
+                } else if (_valGlo < _valInf && _valGlo > 0) {    //partial denial
+                    console.log('---- 3');
+                    $('#txtQtdGlosada').val('');
+                    $('#txtQtdAprovada').val('');
+                    $('#txtValGlosado').val(formCurrency.format(_valGlo));
+                    _valApr = _valInf - _valGlo;
+                    $('#txtValAprovado').val(formCurrency.format(_valApr));
+                    $('#btnApproveAllRemaining').prop('disabled', true);
+                } else if (_valGlo > _valInf) {                     //error - not allowed
+                    console.log('---- 4');
+                    alert(htmlDecode(deniedAmtGreaterWarning));
+                    //$('#txtValGlosado').val('');
+                    $('#btnApproveAllRemaining').prop('disabled', true);
+                } else if (_valGlo < 0) {                           //error - not allowed
+                    console.log('---- 5');
+                    alert(htmlDecode(denialNegative));
+                    //$('#txtValGlosado').val('');
+                    $('#btnApproveAllRemaining').prop('disabled', true);
+                } else if (isNaN(_valGlo) || _valGlo == null) {    //error - not allowed
+                    console.log('---- 6');
+                    alert(htmlDecode(denialNaN));
+                    //$('#txtValGlosado').val('');
+                    $('#btnApproveAllRemaining').prop('disabled', true);
+                }
+                setFieldVariables();
+
+            //} else if (source == 'valaprovado') {   //user has changed the valaprovado field amount
+            //    if (_valApr == _valInf) {                           //full approval
+            //        console.log('---- 7');
+            //        $('#txtQtdGlosada').val('');
+            //        $('#txtQtdAprovada').val(_qtyInf);
+            //        $('#txtValGlosado').val('');
+            //        $('#txtValAprovado').val(formCurrency.format(_valApr));
+            //    } else if (_valApr == 0 || _valApr == '') {     //not full denial, that is set with the qtdGlosada
+            //        console.log('---- 8');
+            //        $('#txtQtdGlosada').val('');
+            //        $('#txtQtdAprovada').val('');
+            //        $('#txtValGlosado').val('');
+            //        $('#txtValAprovado').val('');
+            //    } else if (_valApr < _valInf && _valApr > 0) {    //partial denial
+            //        console.log('---- 9');
+            //        $('#txtQtdGlosada').val('');
+            //        $('#txtQtdAprovada').val('');
+            //        _valGlo = _valInf - _valApr;
+            //        $('#txtValGlosado').val(formCurrency.format(_valGlo));
+            //        $('#txtValAprovado').val(formCurrency.format(_valApr));
+            //    } else if (_valApr > _valInf) {                     //error - not allowed
+            //        console.log('---- 10');
+            //        alert(htmlDecode(denialAmtGreaterWarning));
+            //        $('#txtValAprovado').val('');
+            //    } else if (_valApr < 0) {                           //error - not allowed
+            //        console.log('---- 11');
+            //        alert(htmlDecode(approvalNegative));
+            //        $('#txtValAprovado').val('');
+            //    } else if (isNaN(_valApr) || _valApr == null) {    //error - not allowed
+            //        console.log('---- 12');
+            //        alert(htmlDecode(aprovalNaN));
+            //        $('#txtValAprovado').val('');
+            //    }
+            //    setFieldVariables();
+
+            } else if (source == 'qtdglosada') {   //user has changed the qtdglosada field amount
+                _valGlo = _qtyGlo * _valUnitPrice;
+
+                if (_qtyGlo == _qtyInf) {                           //full denial
+                    console.log('---- 13');
+                    $('#txtQtdAprovada').val('0');
+                    $('#txtValGlosado').val(formCurrency.format(_valInf));
+                    $('#txtValAprovado').val('R$ 0,00');
+                    $('#btnApproveAllRemaining').prop('disabled', true);
+                } else if (_qtyGlo == 0) {                          //full approval
+                    console.log('---- 14');
+                    $('#txtQtdGlosada').val('0');
+                    $('#txtQtdAprovada').val(_qtyInf);
+                    $('#txtValGlosado').val('R$ 0,00');
+                    $('#txtValAprovado').val(formCurrency.format(_valInf));
+                    $('#btnApproveAllRemaining').prop('disabled', false);
+                } else if ($('#txtQtdGlosada').val() == '') {       //nada
+                    console.log('---- 14b');
+                    $('#txtQtdGlosada').val('');
+                    $('#txtQtdAprovada').val('');
+                    $('#txtValGlosado').val('');
+                    $('#txtValAprovado').val('');
+                    $('#btnApproveAllRemaining').prop('disabled', false);
+                } else {                                            //partial denial, calculate denied and approved amounts based on unit price.
+                    console.log('---- 15');
+                    $('#txtQtdAprovada').val(_qtyInf - _qtyGlo);
+                    $('#txtValGlosado').val(formCurrency.format(_valGlo));
+                    $('#txtValAprovado').val(formCurrency.format(_valInf - _valGlo));
+                    $('#btnApproveAllRemaining').prop('disabled', true);
+                }
+                setFieldVariables();
+
+            //} else if (source == 'qtyaprovada') {
+            //    if (_qtyApr == _qtyInf) {                           //full approval
+            //        console.log('---- 16');
+            //        $('#txtQtdGlosada').val('');
+            //        $('#txtValGlosado').val('');
+            //        $('#txtValAprovado').val(formCurrency.format(_valInf));
+            //    } else if (_qtyApr == 0 || _qtyApr == '') {         //not full denial, that is set with the qtdGlosada
+            //        console.log('---- 17');
+            //        $('#txtQtdGlosada').val('');
+            //        $('#txtQtdAprovada').val('');
+            //        $('#txtValGlosado').val('');
+            //        $('#txtValAprovado').val('');
+            //    } else {                                            //partial denial, calculate denied and approved amounts based on unit price.
+            //        console.log('---- 18');
+            //        $('#txtQtdGlosada').val(_qtyInf - _qtyApr);
+            //        $('#txtValAprovado').val(formCurrency.format(_qtyApr * _valUnitPrice));
+            //        _valApr = parseFromMoney($('#txtValAprovado').val());
+            //        $('#txtValGlosado').val(formCurrency.format(_valInf - _valApr));
+            //    }
+            //    setFieldVariables();
+
+            } else if (source == 'grid') {  //occurs when an item or items selected in grid
+                console.log('---- 19');
+
+                if (_itemcount > 1) {
+                    $('#txtQtdInformada').val('');
+                } else {
+                    $('#txtQtdInformada').val($('#hdnThisQtdInformada').val());
+                }
+                $('#txtValInformado').val($('#hdn' + _linesSelected + 'ValInformado').val());
+
+                $('#txtValCalculado').val($('#hdn' + _linesSelected + 'ValCalculado').val());
+                $('#txtValCoProcedimento').val($('#hdn' + _linesSelected + 'ValCoProcedimento').val());
+                $('#txtValCalculadoFilme').val($('#hdn' + _linesSelected + 'ValCalculadoFilme').val());
+                $('#txtValCalculadoTotal').val($('#hdn' + _linesSelected + 'ValCalculadoTotal').val());
+
+                //reset fields with new grid selection
+                $('#txtQtdGlosada').val('');
+                $('#txtValGlosado').val('');
+                $('#txtQtdAprovada').val('');
+                $('#txtValAprovado').val('');
+                $('#btnApproveAllRemaining').prop('disabled', false);
+
+                setFieldVariables();
+            //} else if (source == 'btnApproveInformado') {  //occurs when user clicks btnApproveInformado
+            //    console.log('---- 20');
+
+            //    $('#txtQtdGlosada').val('0');
+            //    $('#txtQtdAprovada').val(_qtyInf);
+            //    $('#txtValGlosado').val('R$ 0,00');
+            //    $('#txtValAprovado').val(formCurrency.format(_valInf));
+
+            //    setFieldVariables();
+
+            //} else if (source == 'btnApproveCalculado') {  //occurs when user clicks btnApproveCalculado
+            //    console.log('---- 21');
+
+            //    $('#txtQtdGlosada').val('0');
+            //    $('#txtQtdAprovada').val(_qtyInf);
+            //    $('#txtValGlosado').val(formCurrency.format(_valInf - _valCal));
+            //    $('#txtValAprovado').val(formCurrency.format(_valCal));
+
+            //    setFieldVariables();
+
+            //} else if (source == 'btnDeny') {  //occurs when user clicks btnDeny
+            //    console.log('---- 22');
+
+            //    $('#txtQtdGlosada').val(_qtyInf);
+            //    $('#txtQtdAprovada').val('0');
+            //    $('#txtValGlosado').val(formCurrency.format(_valInf));
+            //    $('#txtValAprovado').val('R$ 0,00');
+
+            //    setFieldVariables();
+
+
+            } else {
+                console.log('---- 23');
+
+                setFieldVariables();
+                $('#btnApproveAllRemaining').prop('disabled', true);
+            }
+
+            //setElementsVisibility -- doing this here now, not in a separate function.
+            switch (_linesSelected) {
+                case 'This':
+                    $('#itemDetails').css('opacity', '1.0');        //show line item detail section
+                    $('.quant-field-item').css('opacity', '1.0');   //show qtd fields
+                    $('#txtQtdGlosada').prop('readOnly', false).attr('title', '').css('cursor', 'pointer');
+                    //$('#txtQtdAprovada').prop('readOnly', false).attr('title', '').css('cursor', 'pointer');
+                    $('#distDescription').css('opacity', '0.2');    //hide chkbx descr
+                    $('#chkApplyToAllInGroup').css('opacity', '0.2').prop('disabled', true);    //hide and disable chkbx
+                    console.log('---- 30');
+                    break;
+                case 'Sel':
+                    console.log('hdnClaimArrayCount: ' + $('#hdnClaimArrayCount').val());
+                    $('#itemDetails').css('opacity', '0.2');
+                    $('.quant-field-item').css('opacity', '0.2');
+                    $('#txtQtdGlosada').prop('readOnly', true).attr('title', 'Você não pode editar este valor quando várias linhas são selecionadas.').css('cursor', 'not-allowed');
+                    $('#txtQtdAprovada').prop('readOnly', true).attr('title', 'Você não pode editar este valor quando várias linhas são selecionadas.').css('cursor', 'not-allowed');
+                    if ($('#hdnIsEdEligible').val() == 'true') {
+                        $('#chkApplyToAllInGroup').css('opacity', '1.0').prop('disabled', false);
+                        $('#distDescription').css('opacity', '1.0');
+                        console.log('---- 31');
+                    } else {
+                        $('#chkApplyToAllInGroup').css('opacity', '0.2').prop('disabled', true);
+                        $('#distDescription').css('opacity', '0.2');
+                        console.log('---- 32');
+                    }
+                    break;
+            }
+            var denialDropdownlist = $("#SelectDenialList").data("kendoDropDownList");
+            var justificationDropdownlist = $("#SelectDenialJustificationList").data("kendoDropDownList");
+
+            //setHdnResult -- doing this here now, not in a separate function.
+            if (_valApr > 0 && (_valGlo == 0 || _valGlo == '')) {
+                console.log('Result: FA');
+                $('#hdnResult').val('FA');
+                $('#resultDescription').html('(Aprovação total)');
+                $('#frmReview > div:nth-child(3) > div > div > div:nth-child(2) > div > div > div > table').css('background-color', '#c2f0c2');
+                $('#frmReview > div:nth-child(3) > div > div > div:nth-child(2) > div > div > div > table > tbody > tr > td').css('color', '#393e46'); //text color
+                $('#lblApproveDeny').html('Aprovar').removeClass('lblApproveDenyGlosar').addClass('lblApproveDenyAprovar');
+                denialDropdownlist.enable(false);
+                justificationDropdownlist.enable(false);
+                $('#hdnDecision').val('P');
+
+            } else if (_valApr > 0 && _valGlo > 0) {
+                console.log('Result: PD');
+                $('#hdnResult').val('PD');
+                $('#resultDescription').html('(Negação parcial)');
+                $('#frmReview > div:nth-child(3) > div > div > div:nth-child(2) > div > div > div > table').css('background-color', '#ffcccc');
+                $('#frmReview > div:nth-child(3) > div > div > div:nth-child(2) > div > div > div > table > tbody > tr > td').css('color', '#393e46');
+                $('#lblApproveDeny').html('Glosar').removeClass('lblApproveDenyAprovar').addClass('lblApproveDenyGlosar');
+                denialDropdownlist.enable(true);
+                justificationDropdownlist.enable(true);
+                $('#hdnDecision').val('TD');
+
+            } else if ((_valApr == 0 || _valApr == '') && _valGlo > 0) {
+                console.log('Result: FD');
+                $('#hdnResult').val('FD');
+                $('#resultDescription').html('(Negação total)');
+                $('#frmReview > div:nth-child(3) > div > div > div:nth-child(2) > div > div > div > table').css('background-color', '#ffcccc');
+                $('#frmReview > div:nth-child(3) > div > div > div:nth-child(2) > div > div > div > table > tbody > tr > td').css('color', '#393e46');
+                $('#lblApproveDeny').html('Glosar').removeClass('lblApproveDenyAprovar').addClass('lblApproveDenyGlosar');
+                denialDropdownlist.enable(true);
+                justificationDropdownlist.enable(true);
+                $('#hdnDecision').val('TD');
+
+            } else if ((_valApr == 0 || _valApr == '') && (_valGlo == 0 || _valGlo == '')) {
+                console.log('Result: (nothing)');
+                $('#hdnResult').val('');
+                $('#resultDescription').html('');
+                $('#frmReview > div:nth-child(3) > div > div > div:nth-child(2) > div > div > div > table').css('background-color', '#f2f2f2');
+                $('#frmReview > div:nth-child(3) > div > div > div:nth-child(2) > div > div > div > table > tbody > tr > td').css('color', '#8f97a3');
+                $('#lblApproveDeny').html('').removeClass('lblApproveDenyGlosar').removeClass('lblApproveDenyAprovar');
+                denialDropdownlist.enable(false);
+                justificationDropdownlist.enable(false);
+                $('#hdnDecision').val('');
+
+            } else {
+                console.log('Result: (nothing 2)');
+                $('#hdnResult').val('');
+                $('#resultDescription').html('');
+                $('#frmReview > div:nth-child(3) > div > div > div:nth-child(2) > div > div > div > table').css('background-color', '#f2f2f2');
+                $('#frmReview > div:nth-child(3) > div > div > div:nth-child(2) > div > div > div > table > tbody > tr > td').css('color', '#8f97a3');
+                $('#lblApproveDeny').html('').removeClass('lblApproveDenyGlosar').removeClass('lblApproveDenyAprovar');
+                denialDropdownlist.enable(false);
+                justificationDropdownlist.enable(false);
+                $('#hdnDecision').val('');
+            }
+
+
+            @*//check to see if anything selected has a cod glosa item value. If so, disable the "approve remaining" button.
+            let _selectedClaims = $('#hdnSelectedClaimIDArray').val();
+            //console.log('_selectedClaims: ' + _selectedClaims);
+            //console.log('_claimHeaderID: ' + _claimHeaderID);
+
+            var _response = $.ajax({
+                type: "POST",
+                url: '@Url.Action("CheckForCodGlosaItem", "Home")',
+                cache: false,
+                data: JSON.stringify({ ClaimDetailIDs: _selectedClaims }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json"
+            });
+            _response.done(function (jsonresponse) {
+                let _jsonresponse = JSON.stringify(jsonresponse);
+                console.log('CheckForCodGlosaItem: ' + _jsonresponse);
+                if (_jsonresponse == 0) {
+                    $('#btnApproveAllRemaining').prop('disabled', false);
+                } else {
+                    $('#btnApproveAllRemaining').prop('disabled', true);
+                }
+            });
+
+            _response.fail(function (jsonresponse) {
+                let _jsonresponse = JSON.stringify(jsonresponse);
+                alert(checkForCodGlosaErr + ': ' + _jsonresponse);
+            });*@
+
+            var _table = $('#frmReview > div:nth-child(3) > div > div > div:nth-child(2) > div > div > div > table');
+            hideLoading(_table);
+
+        }
+
+        function updateReviewSection() {
+            //console.log('------------------------------------------------ START updateReviewSection');
+            //setHdnClaimArrayVal();
+            //setIsOriginalSelected();
+            //setClaimLineCount();
+            updateFields();
+            //setElementsVisibility();
+            //setHdnResult();
+            //console.log('------------------------------------------------ END updateReviewSection');
+        }
+
+        function OpenBatchGroup(batch, providerid, duedate, referralmonth, situacaocontacode) {
+            console.log('OpenBatchGroup- batch: ' + batch + ', providerid: ' + providerid + ', duedate: ' + duedate + ', referralmonth: ' + referralmonth + ', situacaocontacode: ' + situacaocontacode);
+            batch = '0';
+
+            var BatchDetails =
+                {
+                "batch": batch,
+                "providerid": providerid,
+                //"rule": rule,
+                "duedate": duedate,
+                "referralmonth": referralmonth,
+                "situacaocontacode": situacaocontacode
+                };
+            //console.log(JSON.stringify(BatchDetails));
+            $.ajax({
+                url: '@Url.Action("GetBatchInventory", "Home")',
+                type: 'POST',
+                contentType: "application/json;charset=utf-8",
+                data: JSON.stringify(BatchDetails),
+                dataType: "json",
+                success: function (data) {
+                    //console.log(JSON.stringify(data));
+                    var grid = $('#GridInventory').data("kendoGrid"); //.getKendoGrid();
+                    grid.dataSource.data(data);
+                    grid.refresh();
+                }
+            });
+
+            if (!$('#pnlInventory').is(':visible')) {
+                togglePanel('pnlInventory');
+            }
+        }
+
+        function OpenNextClaim() {
+            console.log('OpenNextClaim');
+            let _selectedClaims = $('#hdnNewClaimSelectedClaims').val();
+            let _claimHeaderID = $('#hdnNewClaimHeaderID').val();
+            //console.log('_selectedClaims: ' + _selectedClaims);
+            //console.log('_claimHeaderID: ' + _claimHeaderID);
+            var _response = $.ajax({
+                type: "POST",
+                url: '@Url.Action("GetNewNextClaim", "Home")',
+                cache: false,
+                data: JSON.stringify({ DetailIDs: _selectedClaims, ClaimheaderID: _claimHeaderID }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json"
+            });
+
+            _response.done(function (jsonresponse) {
+                let _jsonresponse = JSON.stringify(jsonresponse);
+                //console.log('Opening NEW claimid: ' + _jsonresponse);
+                OpenClaim(_jsonresponse);
+            });
+
+            _response.fail(function (jsonresponse) {
+                let _jsonresponse = JSON.stringify(jsonresponse);
+                alert(openClaimFailed + ': ' + _jsonresponse);
+            });
+
+            ////get remaining items count
+            //var grid = $("#GridAssociatedProcedures").data("kendoGrid");
+            //var _dataSource = grid.dataSource;
+            //var _AssociatedTotal = _dataSource.total();
+
+            //var _associatedTitle = '';
+            //if (_AssociatedTotal > 1) {
+            //    _associatedTitle = _AssociatedTotal + ' Itens de Conta';
+            //    //$('#associated-title').html(_associatedTitle);
+            //    //refreshGridSimple('AssociatedProcedures');
+            //    $('.multRdo').prop("disabled", false);
+            //} else if (_AssociatedTotal == 1) {
+            //    _associatedTitle = _AssociatedTotal + ' Item de Conta';
+            //    //$('#associated-title').html(_associatedTitle);
+            //    //refreshGridSimple('AssociatedProcedures');
+            //    $('.multRdo').prop("disabled", true);
+            //} else {
+            //    _associatedTitle = 'Sem contratos associados';
+            //    $('.multRdo').prop("disabled", true);
+            //}
+            //$('#associated-title').html(_associatedTitle);
+        }
+
+        function OpenClaim(claimID) {
+            //console.log('------------------------------------------------ START OpenClaim');
+            console.log('OpenClaim(): claimID: ' + claimID);
+            var denialDropdownlist = $("#SelectDenialList").data("kendoDropDownList");
+            var justificationDropdownlist = $("#SelectDenialJustificationList").data("kendoDropDownList");
+
+            $('#hdnHasAssociates').val('');
+
+            $('#hdnClaimDetailID').val(claimID);
+            $('.btn-decision').addClass('unSelectedDecision');
+
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("IndexClaimReview", "Home")',
+                cache: false,
+                data: JSON.stringify({
+                    ClaimID: claimID
+                }),
+                contentType: 'application/json; charset=utf-8',
+                dataType: 'json',
+                success: function (data) {
+                    if (data.length == 0) {
+                        alert(htmlDecode(claimNotFound));
+                        emptyFields();
+                    } else if (data[0].response != 'ok') {
+                        alert(htmlDecode(errorMsgBegin + data[0].response));
+                        emptyFields();
+                    } else {
+                        //console.log('openClaim successful...')
+                        //disable form inputs if claim is in completed status
+                        //Now weare allowing re-editing  of completed claims, so comment this...
+                        //if (data[0].Status == 'Completed') {
+                        //    $('#pnlReview :input').attr('disabled', true);
+                        //} else {
+                        //    $('#pnlReview :input').attr('disabled', false);
+                        //}
+
+                        //console.log('opening review panel...')
+                        var reviewPanel = $('#pnlReview');
+                        var reviewVisible = reviewPanel.is(':visible');
+                        if (!reviewVisible === true) {
+                            togglePanel('pnlReview');
+                        }
+                        $('#frmReview').prop("disabled", false);
+                        //closing history panel when opeing a completed item.
+                        var historyPanel = $('#pnlHistory');
+                        var historyVisible = historyPanel.is(':visible');
+                        if (historyVisible === true) {
+                            togglePanel('pnlHistory');
+                        }
+
+                        $('#ClaimNumber').html(data[0].ClaimNumber);
+                        $('#NumGuia').html(data[0].NumGuia);
+                        $('#InventoryID').html(data[0].ClaimDetailID);
+                        $('#ItemID').html(data[0].LineNumber);
+                        $('#claimStatus').html(data[0].Status);
+                        $('#claimDueDateWithColor').html(data[0].DueDateWithColor);
+                        //$('#claimAssignedTo').html(data[0].AssignedToName);
+                        $('#claimProviderID').html(data[0].ProviderID);
+                        $('#claimDisputedClaimFlag').html(data[0].DisputedClaimFlag);
+                        $('#claimDisputedClaimFlagColor').html(data[0].DisputedClaimFlagColor);
+                        $('#claimBeneficiaryAge').html(data[0].BeneficiaryAge);
+                        $('#claimProviderName').html(data[0].ProviderName);
+                        $('#claimBatch').html(data[0].Batch);
+                        $('#claimBeneficiaryID').html(data[0].BeneficiaryID);
+                        $('#claimBeneficiaryName').html(data[0].BeneficiaryName);
+                        $('#claimRule').html(data[0].Rule);
+                        $('#claimRuleAbbreviation').html(data[0].RuleAbbreviation + ' -- ');
+
+                        var tooltipContent = (!data[0].RuleInstructions == '') ? data[0].RuleInstructions : 'Instruções não disponíveis para esta regra.';
+                        $('#ruleInfo').tooltip({ title: tooltipContent, html: true, placement: "auto", trigger: "click" });
+
+                        $('#claimClaimDenialCode').html(data[0].ClaimDenialCodeColor);
+                        $('#claimCaseNumber').html(data[0].CaseNumber);
+                        $('#claimReferralMonth').html(data[0].ReferralMonth);
+                        $('#claimIdentifier').html(data[0].Identifier);
+                        $('#claimClaimType').html(data[0].ClaimType);
+                        $('#claimTreatment').html(data[0].Treatment);
+                        $('#claimHasAttachment').html(data[0].HasAttachment);
+                        $('#claimInformedProcedureCode').html(data[0].InformedProcedureCode);
+                        $('#claimInformedProcedureName').html(data[0].InformedProcedureName);
+                        $('#claimSisAmilProcedureCode').html(data[0].SisAmilProcedureCode);
+                        $('#claimSisAmilProcedureName').html(data[0].SisAmilProcedureName);
+                        $('#claimInitialDenial').html(data[0].InitialDenial);
+                        $('#claimItemPosition').html(data[0].Position);
+                        $('#claimPosition').html(data[0].PositionTitle);
+                        $('#situacaoConta').html(data[0].SituacaoDisplay);
+
+                        var _claimClinicalIndication = data[0].ClinicalIndication;
+                        if (_claimClinicalIndication !== null) {
+                            var _claimClinicalIndicationShort = _claimClinicalIndication.slice(0, 165) + (_claimClinicalIndication.length > 165 ? '...' : '');
+                            //$('#claimClinicalIndication').html(_claimClinicalIndicationShort).css('cursor', 'help').tooltip({ title: _claimClinicalIndication, html: false, placement: "auto", trigger: "click" }).attr('title', 'Clique para uma descrição completa.');
+                            $('#claimClinicalIndication').html(_claimClinicalIndicationShort).css('cursor', 'help').attr('title', _claimClinicalIndication);
+                        } else {
+                            $('#claimClinicalIndication').html('');
+                        }
+
+                        var _NomeCIDAutorizacao = data[0].NomeCIDAutorizacao;
+                        if (_NomeCIDAutorizacao !== null) {
+                            //$('#CIDAutorizacao').html(data[0].CIDAutorizacao).css('cursor', 'help').tooltip({ title: _NomeCIDAutorizacao, html: false, placement: "auto", trigger: "click" }).attr('title', 'Clique para obter a descrição da autorização do ICG.');
+                            $('#CIDAutorizacao').html(data[0].CIDAutorizacao).css('cursor', 'help').attr('title', _NomeCIDAutorizacao);
+                        } else {
+                            $('#CIDAutorizacao').html('');
+                        }
+
+                        var _NomeCIDConta = data[0].NomeCIDConta;
+                        if (_NomeCIDConta !== null) {
+                            //$('#CIDConta').html(data[0].CIDConta).css('cursor', 'help').tooltip({ title: _NomeCIDConta, html: false, placement: "auto", trigger: "click" }).attr('title', 'Clique para ver a descrição do ICG.');
+                            $('#CIDConta').html(data[0].CIDConta).css('cursor', 'help').attr('title', _NomeCIDConta);
+                        } else {
+                            $('#CIDConta').html('');
+                        }
+
+                        var _claimDownAdjustMsg = data[0].DownAdjustMsg;
+                        if (_claimDownAdjustMsg.length > 0) {
+                            $('#claimDownAdjustMsg').html(data[0].DownAdjustMsg);
+                            $('#down-adjust-row').show();
+                        }
+
+                        var _savedDenialCode = (data[0].SavedDenialCode != null) ? parseInt(data[0].SavedDenialCode) : 0;
+                        var _initialDenialCode = (data[0].InitialDenial != null) ? parseInt(data[0].InitialDenial) : 0;
+                        if (_savedDenialCode == 0 && _initialDenialCode > 0) {
+                            //this should be a glosa sistemica automatically...
+                            //setGlosaSistemica();
+                            denialDropdownlist.value(_initialDenialCode);
+                        }
+                        else if (_savedDenialCode > 0) {
+                            denialDropdownlist.value(_savedDenialCode);
+                        }
+
+                        //$("#SelectDenialList").data('kendoDropDownList').value(data[0].SavedDenialCode)
+                        $("#SelectDenialJustificationList").data('kendoDropDownList').value(data[0].JustificationID);
+                        $('#txtQtdInformada').val(data[0].QuantityBilled);
+                        $('#hdnThisQtdInformada').val(data[0].QuantityBilled);
+                        //$('#txtQtdAprovada').val(data[0].QuantityApproved); //  <-- CAM-548.1 -- Do not calc fields
+                        //$('#txtQtdGlosada').val((data[0].QuantityBilled != null && data[0].QuantityApproved != null) ? data[0].QuantityBilled - data[0].QuantityApproved : ''); // <----------------- the mystery 1
+
+                        //set max allowed val in qtd glosado and qtd aprovado
+                        $('#txtQtdGlosada').attr('max', data[0].QuantityBilled);
+                        $('#txtQtdAprovada').attr('max', data[0].QuantityBilled);
+
+                        //set value for regex use
+                        _maxQtd = data[0].QuantityBilled;
+
+                        $('#txtBilledAmount').val(data[0].BilledAmount);
+                        $('#txtValInformado').val(data[0].BilledAmount_ValInformado);
+                        $('#hdnThisValInformado').val(data[0].BilledAmount_ValInformado);
+                        //$('#txtValAprovado').val(data[0].ApprovedAmount); //  <-- CAM-548.1 -- Do not calc fields
+                        //console.log('Setting txtValAprovado from uspGetClaim --> ApprovedAmount');
+                        if (data[0].ApprovedAmount != null) {
+                            var hdnCulture = $('#hdnCulture').val();
+                            if (hdnCulture == 'pt-BR') {
+                                var hdnApprovedAmount = $('#txtValAprovado').val().replace('R$', '').replace('.', '').replace(',', '.');
+                            }
+                            else {
+                                var hdnApprovedAmount = $('#txtValAprovado').val().replace('$', '').replace(',', '');
+                            }
+                            $('#hdnApprovedAmount').val(hdnApprovedAmount);
+                        } else {
+                            $('#hdnApprovedAmount').val('');
+                        }
+
+                        $('#txtValCalculadoTotal').val(data[0].ValCalculadoTotal);
+                        $('#hdnThisValCalculado').val(data[0].ValCalculado);
+                        $('#hdnThisValCoProcedimento').val(data[0].ValCoProcedimento);
+                        $('#hdnThisValCalculadoFilme').val(data[0].ValCalculadoFilme);
+                        $('#hdnThisValCalculadoTotal').val(data[0].ValCalculadoTotal);
+
+
+                        $('#txtValCalculado').val(data[0].ValCalculado);
+                        $('#txtValCoProcedimento').val(data[0].ValCoProcedimento);
+                        $('#txtValCalculadoFilme').val(data[0].ValCalculadoFilme);
+
+
+                        //$('#paidAmt').html(data[0].ValCalculado);
+                        //$('#claimStatus').html(data[0].Status);  // <------ Denial dropdown
+                        $('#txtNotes').val(data[0].Comments);
+
+                        $('#hdnClaimHeaderID').val(data[0].ClaimHeaderID);
+                        $('#hdnDecision').val(data[0].Decision);
+
+                        var _associatedLines = data[0].AllAssociatedLines;
+                        $('#hdnHasAssociates').val(_associatedLines);
+                        $('#associatedCount').html(_associatedLines);
+
+                        var _remainingLines = data[0].AllRemainingAssociatedLines;
+                        var _remainingIDs = data[0].AllRemainingAssociatedIDs;
+                        var _allIDs = data[0].AllAssociatedIDs;
+                        $('#remainingCount').html(_remainingLines);
+                        $('#hdnClaimArrayRem').val(_remainingIDs);
+                        $('#hdnClaimArrayAll').val(_allIDs);
+                        $('#remaining-count-approve-all-remaining').html(_remainingLines);
+
+                        var _remainingClaimsCount = data[0].RemainingClaims;
+                        var _associatedTitle = '';
+                        if (_remainingClaimsCount > 1) {
+                            _associatedTitle = _remainingClaimsCount + ' de ' + _associatedLines + ' Itens de Conta';
+                            refreshGridSimple('AssociatedProcedures');
+                        } else if (_remainingClaimsCount == 1) {
+                            _associatedTitle = _remainingClaimsCount + ' de ' + _associatedLines + ' Item de Conta';
+                            refreshGridSimple('AssociatedProcedures');
+                        } else {
+                            _associatedTitle = 'Sem contratos associados';
+                        }
+                        $('#associated-title').html(_associatedTitle);
+                        $('#hdnMode').val(data[0].Mode);
+                        $('#hdnNextClaimDetailID').val(data[0].NextClaimDetailID);
+
+                        //checkFormChanges();
+
+                        if ($('#hdnUserID').val() != data[0].AssignedToID) {
+                            alert(htmlDecode(claimNotAssigned));
+                            $('#rowAssignedTo').show();
+                        } else {
+                            $('#rowAssignedTo').hide();
+                        }
+                    }
+                },
+                error: function () { alert(htmlDecode(openClaimFailed) + ' ClaimID: ' + claimID); }
+            });
+          //console.log('------------------------------------------------ END OpenClaim');
+        }
+
+        function emptyFields() {
+            $('.clear-field').html('').val('');
+            $('#txtQtdInformada').val('');
+            $('#txtQtdAprovada').val('');
+            $('#txtBilledAmount').val('');
+            $('#txtValAprovado').val('');
+            $('#txtValInformado').val('').removeClass('highlighted-field');
+            $('#txtValCalculado').val('').removeClass('highlighted-field');
+            $('#txtValCoProcedimento').val('');
+            $('#txtValCalculadoFilme').val('');
+            $('#txtValCalculadoTotal').val('');
+            $('#txtNotes').val('');
+            $('#hdnDecision').val('');
+        }
+
+        function resetPage() {
+            $('.clear-field').html('').val('');
+        }
+
+        function onBatchesRowSelected(e) {
+            console.log('onBatchesRowSelected');
+            displayLoading('#GridInventory');
+            //set inventory mode to 'batch'
+            $('#hdnInvMode').val('batch');
+            var changes = $('#changes').html();
+            var row = this.select();
+
+            //if (changes) {
+            //    if (confirm(unsavedChangesWarning)) {
+            //        //ok
+            //        $('#changes').html('');
+            //        $('.change-message').hide();
+            //        if (row.length > 0) {
+            //            selectedRow = e.sender.select();
+            //            var item = e.sender.dataItem(selectedRow);
+            //            //refreshGrid('Inventory');
+            //            //refreshGrid('History');
+            //            $('#hdnBatch').val(item.Batch);
+            //            $('#hdnProviderID').val(item.ProviderID);
+            //            $('#hdnRule').val(item.Rule);
+            //            $('#hdnDueDate').val(item.DueDate);
+            //            $('#hdnReferralMonth').val(item.ReferralMonth);
+            //            _mBatch = item.Batch;
+            //            _mProviderID = item.ProviderID;
+            //            _mDueDate = item.DueDate;
+            //            _mReferralMonth = item.ReferralMonth;
+            //            //console.log('OpenBatchGroup - batch: ' + item.Batch + ', providerid: ' + item.ProviderID + ', duedate: ' + item.DueDate + ', referralmonth: ' + item.ReferralMonth);
+            //            OpenBatchGroup(item.Batch, item.ProviderID, item.DueDate, item.ReferralMonth);
+
+            //            //setPanelBar('Providers', item);
+            //        }
+            //    } else {
+            //        //cancel
+            //    }
+            //}
+            //else {
+            //    if (row.length > 0) {
+            //        selectedRow = e.sender.select();
+            //        var item = e.sender.dataItem(selectedRow);
+            //        //refreshGrid('Inventory');
+            //        //refreshGrid('History');
+            //        $('#hdnBatch').val(item.Batch);
+            //        $('#hdnProviderID').val(item.ProviderID);
+            //        $('#hdnRule').val(item.Rule);
+            //        $('#hdnDueDate').val(item.DueDate);
+            //        $('#hdnReferralMonth').val(item.ReferralMonth);
+            //        _mBatch = item.Batch;
+            //        _mProviderID = item.ProviderID;
+            //        _mDueDate = item.DueDate;
+            //        _mReferralMonth = item.ReferralMonth;
+            //        //console.log('OpenBatchGroup - batch: ' + item.Batch + ', providerid: ' + item.ProviderID + ', duedate: ' + item.DueDate + ', referralmonth: ' + item.ReferralMonth);
+            //        OpenBatchGroup(item.Batch, item.ProviderID, item.DueDate, item.ReferralMonth);
+
+            //        //setPanelBar('Providers', item);
+            //    }
+            //}
+
+            if (row.length > 0) {
+                selectedRow = e.sender.select();
+                var item = e.sender.dataItem(selectedRow);
+                $('#hdnBatch').val(item.Batch);
+                $('#hdnProviderID').val(item.ProviderID);
+                $('#hdnRule').val(item.Rule);
+                $('#hdnDueDate').val(item.DueDate);
+                $('#hdnReferralMonth').val(item.ReferralMonth);
+                $('#hdnSituacaoContaCode').val(item.SituacaoContaCode);
+                _mBatch = item.Batch;
+                _mProviderID = item.ProviderID;
+                _mDueDate = item.DueDate;
+                _mReferralMonth = item.ReferralMonth;
+                OpenBatchGroup(item.Batch, item.ProviderID, item.DueDate, item.ReferralMonth, item.SituacaoContaCode);
+            }
+            togglePanel('pnlProviders');
+            //console.log('----------------------------------------------------- END onBatchesRowSelected');
+        }
+
+        function onBatchesDataBound() {
+            //console.log('onBatchesDataBound');
+            var grid = $("#GridBatches").data("kendoGrid");
+            var gridData = grid.dataSource.view();
+            var _ProvidersTotal, _ContasTotal, _LinhasTotal, _ValInformadoTotal, _ProvidersCount, _DistinctRuleCount, _DistinctRulesTTStr, _DistinctRules;
+            var _dataSource = grid.dataSource;
+            var _ProvidersTotal = _dataSource.total();
+            //_ProvidersTotal = gridData.total();
+            for (var i = 0; i < gridData.length; i++) {
+                _ContasTotal = gridData[i].ContasTotal;
+                _LinhasTotal = gridData[i].LinhasTotal;
+                _ValInformadoTotal = gridData[i].ValInformadoTotal;
+                _ProvidersCount = gridData[i].ProvidersCount;
+                _DistinctRuleCount = gridData[i].DistinctRuleCount;
+                _DistinctRulesTTStr = gridData[i].DistinctRulesTTStr;
+                //_DistinctRules = _DistinctRulesTTStr.replace(/&#10;/g, "\n");
+                //_DistinctRules = _DistinctRulesTTStr.replace("&#10;", "\n");
+            }
+            //console.log('_DistinctRulesTTStr: ' + _DistinctRulesTTStr.replace(/&#10;/g, '\n'));
+            $('#ContasTotal').html(_ContasTotal);
+            $('#LinhasTotal').html(_LinhasTotal);
+            $('#ValInformadoTotal').html(_ValInformadoTotal);
+            $('#ProvidersCount').html(_ProvidersCount).prop('title', 'Número de provedores distintos').css('cursor','help');
+            $('#DistinctRuleCount').html(_DistinctRuleCount).prop('title', _DistinctRulesTTStr);
+            $('#hdnProviderGridCount').val(_ProvidersTotal);
+
+        }
+
+        function onHeaderInventoryRowSelected(e) {
+            $('body').addClass('waiting');
+            console.log('onHeaderInventoryRowSelected');
+            //console.log('------------------------------------------------ START onHeaderInventoryRowSelected');
+            //NOTE: We are now bypassing the detail inventory grid and opening the claim right from the header grid...
+            //We'll need to determine the ClaimDetailID from the header item -- use the lowest sequence number that is in the correct status
+            //The function to open the claim from detail grid: OpenClaim(item.ClaimDetailID);
+
+            $('#hdnHeaderInvMode').val('header');
+
+            var grid = $("#GridInventory").data("kendoGrid");
+            var changes = $('#changes').html();
+            var row = this.select();
+
+            //if (changes) {
+            //    if (confirm(unsavedChangesWarning)) {
+            //        //ok
+            //        $('#changes').html('');
+            //        $('.change-message').hide();
+            //        if (row.length > 0) {
+            //            selectedRow = e.sender.select();
+            //            var item = e.sender.dataItem(selectedRow);
+            //            $('#hdnClaimHeaderID').val(item.ClaimHeaderID);
+            //            $('#hdnReferralMonth').val(item.ReferralMonth);
+            //            $('#hdnRule').val(item.RuleID);
+            //            $('#hdnProviderID').val(item.ProviderID);
+            //            $('#hdnBeneficiaryID').val(item.BeneficiaryID);
+            //            $('#hdnSpecialAssociatedLines').val(item.SpecialAssociatedLines);
+            //            $('#hdnNextClaimDetailID').val(item.NextClaimDetailID);
+
+            //            refreshGrid('Batches');
+            //            refreshGrid('Inventory');
+            //            refreshGrid('History');
+            //            //refreshGrid('DetailInventory');
+            //            OpenClaim(item.NextClaimDetailID);
+            //            //OpenDetailGroup(item.RuleID, item.ClaimHeaderID);
+            //            ////setPanelBar('Inventory', item);
+            //        }
+            //    } else {
+            //        //cancel
+            //    }
+            //}
+            //else {
+            //    if (row.length > 0) {
+            //        selectedRow = e.sender.select();
+            //        var item = e.sender.dataItem(selectedRow);
+            //        //console.log(JSON.stringify(item));
+            //        $('#hdnClaimHeaderID').val(item.ClaimHeaderID);
+
+            //        $('#hdnReferralMonth').val(item.ReferralMonth);
+            //        $('#hdnRule').val(item.RuleID);
+            //        $('#hdnProviderID').val(item.ProviderID);
+            //        $('#hdnBeneficiaryID').val(item.BeneficiaryID);
+            //        $('#hdnSpecialAssociatedLines').val(item.SpecialAssociatedLines);
+            //        $('#hdnNextClaimDetailID').val(item.NextClaimDetailID);
+
+            //        OpenClaim(item.NextClaimDetailID);
+            //    }
+            //}
+
+            if (row.length > 0) {
+                selectedRow = e.sender.select();
+                var item = e.sender.dataItem(selectedRow);
+                $('#hdnClaimHeaderID').val(item.ClaimHeaderID);
+
+                $('#hdnReferralMonth').val(item.ReferralMonth);
+                $('#hdnRule').val(item.RuleID);
+                $('#hdnProviderID').val(item.ProviderID);
+                $('#hdnBeneficiaryID').val(item.BeneficiaryID);
+                $('#hdnSpecialAssociatedLines').val(item.SpecialAssociatedLines);
+                $('#hdnNextClaimDetailID').val(item.NextClaimDetailID);
+
+                OpenClaim(item.NextClaimDetailID);  //this needs to happen to open the first claim
+
+                ////Now opening review section but not opening a claim yet. By request. CAM-907
+                //$('#hdnClaimDetailID').val(item.NextClaimDetailID);
+                //refreshGridSimple('AssociatedProcedures');
+                //var reviewPanel = $('#pnlReview');
+                //var reviewVisible = reviewPanel.is(':visible');
+                //if (!reviewVisible === true) {
+                //    togglePanel('pnlReview');
+                //}
+                //$('#frmReview').prop("disabled", false);
+                ////closing history panel when opeing a completed item.
+                //var historyPanel = $('#pnlHistory');
+                //var historyVisible = historyPanel.is(':visible');
+                //if (historyVisible === true) {
+                //    togglePanel('pnlHistory');
+                //}
+                ////need to deselect rows in grid
+                //var gridAP = $("#GridAssociatedProcedures").data("kendoGrid");
+                //gridAP.clearSelection();
+            }
+
+            togglePanel('pnlInventory');
+
+            //updateReviewSection();        // <-------------------------------------------------------------------------------------- mystery 1
+            getDecisionValues();
+            //console.log('------------------------------------------------ END onHeaderInventoryRowSelected');
+        }
+
+        function onHistoryRowSelected(e) {
+            var grid = $("#GridHistory").data("kendoGrid");
+            var changes = $('#changes').html();
+            var row = this.select();
+
+            //if (changes) {
+            //    if (confirm(unsavedChangesWarning)) {
+            //        //ok
+            //        $('#changes').html('');
+            //        $('.change-message').hide();
+            //        if (row.length > 0) {
+            //            selectedRow = e.sender.select();
+            //            var item = e.sender.dataItem(selectedRow);
+
+            //            //if (item.LineStatus == 16) {
+            //            //    // alert('Esta reivindicação não pode ser editada, foi enviada para pagamento.')
+            //            //    alert('As alterações devem ser feitas no Citrix.')
+
+            //            //} else {
+            //                refreshGrid('Batches');
+            //                refreshGrid('History');
+            //                refreshGrid('Inventory');
+            //                //refreshGrid('DetailInventory');
+            //                OpenClaim(item.ClaimDetailID);
+            //           // }
+
+
+
+            //        }
+            //    } else {
+            //        //cancel
+            //    }
+            //}
+            //else {
+            //    if (row.length > 0) {
+            //        selectedRow = e.sender.select();
+            //        var item = e.sender.dataItem(selectedRow);
+            //        if (item.LineStatus == 16) {
+            //            alert('As alterações devem ser feitas no Citrix.')
+
+            //        } else {
+            //            refreshGrid('Batches');
+            //            refreshGrid('History');
+            //            refreshGrid('Inventory');
+            //            //refreshGrid('DetailInventory');
+            //            OpenClaim(item.ClaimDetailID);
+            //        }
+
+            //    }
+            //}
+
+            if (row.length > 0) {
+                selectedRow = e.sender.select();
+                var item = e.sender.dataItem(selectedRow);
+                if (item.LineStatus == 21) {
+                    alert('As alterações devem ser feitas no Citrix.')  //"Changes must be made in Citrix."
+                } else if (item.LineStatus == 20) {
+                    alert('Este item está em processo de envio para o serviço web e não pode ser aberto.')  //"This item is in the process of being sent to the web service and cannot be opened."
+                } else {
+                    refreshGrid('Batches');
+                    refreshGrid('History');
+                    refreshGrid('Inventory');
+                    //refreshGrid('DetailInventory');
+                    OpenClaim(item.ClaimDetailID);
+                }
+            }
+        }
+
+        $("#GridHistory").on("click", "#customButton", function (e) {
+            e.preventDefault();
+            var window = $("#completedColorGuide").data("kendoWindow");
+            window.open();
+        });
+
+        function onAssociatedRowSelected(e) {
+            console.log('onAssociatedRowSelected');
+            //console.log('------------------------------------------------ START onAssociatedRowSelected');
+            var _table = $('#frmReview > div:nth-child(3) > div > div > div:nth-child(2) > div > div > div > table');
+            displayLoading(_table);
+            var grid = $("#GridAssociatedProcedures").data("kendoGrid");
+
+            //The row section will be used to check each row for AllowedToEdit in a future version.
+            //var row = this.select();
+            //if (row.length > 0) {
+            //    selectedRow = e.sender.select();
+            //    var item = e.sender.dataItem(selectedRow);
+            //    console.log('AllowedToEdit: ' + item.AllowedToEdit);
+            //    if (item.AllowedToEdit == 0) {
+            //        $(e).removeClass("k-state-selected");
+            //    }
+            //}
+
+            var rows = grid.select();
+            //console.log('selected row count: ' + row.length);
+
+            //var dataSource = grid.dataSource;
+            //var recordsOnCurrentView = dataSource.view().length;    //records on current view / page
+            //var totalRecords = dataSource.total();  //total records
+
+            //console.log('recordsOnCurrentView: ' + recordsOnCurrentView);
+            //console.log('totalRecords: ' + totalRecords);
+            //console.log('selected rows: ' + rows.length);
+
+            var SelectedClaimIDArray = new Array();
+            var count = 0;
+            rows.each(function (index, row) {
+                var selectedItem = grid.dataItem(row);
+                rowFound = true;
+                SelectedClaimIDArray[count] = selectedItem.ClaimDetailID;
+                count++;
+            });
+
+            $('#hdnClaimArray').val(SelectedClaimIDArray);
+            $('#hdnClaimArrayCount').val(rows.length);
+            $('#selectedCount').html(rows.length);
+            $('#hdnSelectedClaimIDArray').val(SelectedClaimIDArray);
+
+            if (rows.length > 1) {
+                $('#lblSelectedCount').html(rows.length + ' itens selecionados').attr('title', 'São ' + rows.length + ' itens selecionados.');    //"There are n items selected."
+                //hide itemDetails block
+                if ($('#itemDetails').is(':visible')) {
+                    $('#itemDetails').slideUp();
+                }
+                //show quantity action buttons
+                //$('#qty-action-btns-container').show();
+            } else {
+                $('#lblSelectedCount').html(rows.length + ' item selecionado').attr('title', 'Há ' + rows.length + ' item selecionado.');    //"There is 1 item selected."
+                if (!$('#itemDetails').is(':visible')) {
+                    $('#itemDetails').slideDown();
+                }
+                //$('#qty-action-btns-container').hide();
+            }
+
+            //check to see if we have only the originally selected row currently selected. If not, dim out related items.
+            var originalIDSelected = parseInt($('#hdnClaimDetailID').val());
+            //console.log('originalIDSelected: ' + originalIDSelected);
+            var isOriginalSelected = SelectedClaimIDArray.includes(originalIDSelected, 0)
+            //console.log('isOriginalSelected: ' + isOriginalSelected);
+
+
+
+            if (!isOriginalSelected && rows.length == 1) {
+                var item = grid.dataItem(grid.select());
+                OpenClaim(item.ClaimDetailID);
+            }
+
+            getDecisionValues();
+            //setIsOriginalSelected();
+            //setHdnClaimArrayVal();
+            updateFields('grid');
+            //setElementsVisibility();
+            //console.log('------------------------------------------------ END onAssociatedRowSelected');
+        }
+
+        function onAssociatedDataBound(e) {
+            var claimDetailID = $('#hdnClaimDetailID').val();
+            var grid = $("#GridAssociatedProcedures").data("kendoGrid");
+            var gridData = grid.dataSource.view();
+            var _dataSource = grid.dataSource;
+            var _AssociatedTotal = _dataSource.total();
+            $('#hdnAssociatedGridCount').val(_AssociatedTotal);
+            $('#hdnAssocCount').val(_AssociatedTotal);
+
+            ////CAM-907 removing dbl-click
+            //if (gridData.length > 0) {
+
+            //    $('#GridAssociatedProcedures table tr').dblclick(function () {
+            //        var item = grid.dataItem(grid.select());
+            //        OpenClaim(item.ClaimDetailID);
+            //        //onAssociatedRowSelected();
+            //    }).prop('title', 'Clique em uma linha para selecioná-la. Clique com a tecla Shift ou Ctrl pressionada para selecionar várias linhas.\n\nClique duas vezes em uma linha para abri-la.');
+            //}
+
+            //var originalItemIdIsSelected = false;
+            for (var i = 0; i < gridData.length; i++) {
+                if (gridData[i].ClaimDetailID == claimDetailID) {
+                    //grid.table.find("tr[data-uid='" + gridData[i].uid + "']").addClass("highlighted-row");
+                    var row = grid.table.find("tr[data-uid=" + gridData[i].uid + "]");
+                    grid.select(row);
+                    //originalItemIdIsSelected = true;
+                }
+                if (gridData[i].GuideNumber != $('#NumGuia').html()) {
+                    var row2 = grid.table.find("tr[data-uid=" + gridData[i].uid + "]");
+                    var cell = row2.children().eq(2);
+                    cell.addClass('special-associated-hl')
+                        .prop('title', 'Esta linha é de um Núm Guia diferente, mas tem o mesmo ID de Provedor, ID de Membro e data de serviço.') //"This line is from a different Guide Number but has the same Provider ID, Member ID and service date."
+                        .css('cursor', 'help');
+                }
+            }
+            //checkForGlosa();
+        }
+
+        function getClaimDetailID() {
+            var _claimDetailID = ($('#hdnClaimDetailID').val() != null) ? $('#hdnClaimDetailID').val() : 0;
+            return { claimDetailID: _claimDetailID };
+        }
+
+        function GetPreviewParams() {
+            //console.log('------------------------------------------------ START GetPreviewParams');
+            var _culture = $('#hdnCulture').val();
+            var _claimArray = $('#hdnClaimArray').val();
+            var _decision = $('#hdnDecision').val();
+            var _qtdAprovado = (!$('#txtQtdAprovada').val() == '') ? $('#txtQtdAprovada').val() : 0; // $('#txtQtdAprovada').val();
+            _valAprovado = (!$('#txtValAprovado').val() == '') ? parseFromMoney($('#txtValAprovado').val()) : 0.00;  //parseFromMoney($('#txtValAprovado').val());      // <-- format //  <-- CAM-548.1 -- Do not calc fields
+            //_valAprovado = (!$('#hdnApprovedAmount').val() == '') ? parseFromMoney($('#hdnApprovedAmount').val()) : 0.00;  //  <-- CAM-548.1 -- Do not calc fields
+
+            var _distributeEvenly = $('#hdnDistributeEvenly').val(); //(!$('#hdnDistributeEvenly').val() == undefined) ? $('#hdnDistributeEvenly').val() : false; //$('#hdnDistributeEvenly').val();
+            var _justificationID = (!$("#SelectDenialJustificationList").data('kendoDropDownList').value() == '') ? $("#SelectDenialJustificationList").data('kendoDropDownList').value() : 0; //$("#SelectDenialJustificationList").data('kendoDropDownList').value()
+            var _observation = $('#txtNotes').val();
+            var _technicalDenialCode = (!$("#SelectDenialList").data('kendoDropDownList').value() == '') ? $("#SelectDenialList").data('kendoDropDownList').value() : 0; //$("#SelectDenialList").data('kendoDropDownList').value();
+            var _result = (!$('#hdnResult').val() == '') ? $('#hdnResult').val() : ''; //$('#hdnResult').val();
+
+            //console.log('$(#hdnDistributeEvenly).val(): ' + $('#hdnDistributeEvenly').val());
+            //console.log(JSON.stringify({ Culture: _culture, ClaimArray: _claimArray, Decision: _decision, QtdAprovado: _qtdAprovado, Val_Aprovado: _valAprovado, DistributeEvenly: _distributeEvenly, JustificationID: _justificationID, Observation: _observation, TechnicalDenialCode: _technicalDenialCode, Result: _result }));
+            return { Culture: _culture, ClaimArray: _claimArray, Decision: _decision, QtdAprovado: Number(_qtdAprovado), Val_Aprovado: Number(_valAprovado), DistributeEvenly: _distributeEvenly, JustificationID: _justificationID, Observation: _observation, TechnicalDenialCode: _technicalDenialCode, Result: _result };
+            //console.log('------------------------------------------------ END GetPreviewParams');
+        }
+
+        function GetClaimCompletionParams() {
+            //console.log('------------------------------------------------ START GetClaimCompletionParams');
+            var _culture = $('#hdnCulture').val();
+            var _claimArray = $('#hdnClaimArray').val();
+            var _decision = $('#hdnDecision').val();
+            var _claimHeaderID = $('#hdnClaimHeaderID').val();
+            var _qtdAprovado = (!$('#txtQtdAprovada').val() == '') ? $('#txtQtdAprovada').val() : 0; // $('#txtQtdAprovada').val();
+            _valAprovado = (!$('#txtValAprovado').val() == '') ? parseFromMoney($('#txtValAprovado').val()) : 0.00;  //parseFromMoney($('#txtValAprovado').val());      // <-- format //  <-- CAM-548.1 -- Do not calc fields
+            //_valAprovado = (!$('#hdnApprovedAmount').val() == '') ? parseFromMoney($('#hdnApprovedAmount').val()) : 0.00;  //  <-- CAM-548.1 -- Do not calc fields
+            var _distributeEvenly = $('#hdnDistributeEvenly').val(); //(!$('#hdnDistributeEvenly').val() == undefined) ? $('#hdnDistributeEvenly').val() : false; //$('#hdnDistributeEvenly').val();
+            var _justificationID = (!$("#SelectDenialJustificationList").data('kendoDropDownList').value() == '') ? $("#SelectDenialJustificationList").data('kendoDropDownList').value() : null; //$("#SelectDenialJustificationList").data('kendoDropDownList').value()
+            var _observation = $('#txtNotes').val();
+            var _technicalDenialCode = (!$("#SelectDenialList").data('kendoDropDownList').value() == '') ? $("#SelectDenialList").data('kendoDropDownList').value() : null; //$("#SelectDenialList").data('kendoDropDownList').value();
+            var _result = (!$('#hdnResult').val() == '') ? $('#hdnResult').val() : ''; //$('#hdnResult').val();
+
+            //console.log(JSON.stringify({ Culture: _culture, ClaimArray: _claimArray, Decision: _decision, ClaimHeaderID: _claimHeaderID, QtdAprovado: _qtdAprovado, ValAprovado: _valAprovado, DistributeEvenly: _distributeEvenly, JustificationID: _justificationID, Observation: _observation, TechnicalDenialCode: _technicalDenialCode, Result: _result }));
+            return { Culture: _culture, ClaimArray: _claimArray, Decision: _decision, ClaimHeaderID: _claimHeaderID, QtdAprovado: Number(_qtdAprovado), ValAprovado: Number(_valAprovado), DistributeEvenly: _distributeEvenly, JustificationID: _justificationID, Observation: _observation, TechnicalDenialCode: _technicalDenialCode, Result: _result };
+            //console.log('------------------------------------------------ END GetClaimCompletionParams');
+        }
+
+        function getDenialTypeID() {
+            var _denialTypeID;
+            //console.log('hdnDecision(2): ' + $('#hdnDecision').val());
+
+            switch ($('#hdnDecision').val()) {
+                case 'TD':
+                    _denialTypeID = 1;
+                    break;
+                default:
+                    _denialTypeID = 2;
+                    break;
+            }
+
+            return { DenialTypeID: _denialTypeID }; //onDataBoundDetailInventory
+        }
+
+        function onDataBound(e) {
+            var claimHeaderID = $('#hdnClaimHeaderID').val();
+            var grid = $("#GridInventory").data("kendoGrid");
+            var gridData = grid.dataSource.view();
+            var _dataSource = grid.dataSource;
+            var _ContasTotal = _dataSource.total();
+            $('#hdnContasGridCount').val(_ContasTotal);
+            for (var i = 0; i < gridData.length; i++) {
+                if (gridData[i].ClaimHeaderID == claimHeaderID) {
+                    grid.table.find("tr[data-uid='" + gridData[i].uid + "']").addClass("highlighted-row");
+                }
+            }
+            hideLoading('#GridInventory');
+        }
+
+        function getStatusClass(linestatus) {
+            switch (linestatus) {
+                case 2:
+                    return 'default';
+                    break;
+                case 23:
+                    return 'red';
+                    break;
+                case 22:
+                    return 'orange';
+                    break;
+                case 21:
+                    return 'green';
+                    break;
+                case 20:
+                    return 'yellow';
+                    break;
+                default:
+                    return 'default';
+                    break;
+            }
+        }
+
+        function onHistoryDataBound(e) {
+            var rows = e.sender.tbody.children();
+            for (var j = 0; j < rows.length; j++) {
+                var row = $(rows[j]);
+                var dataItem = e.sender.dataItem(row);
+                var _linestatus = dataItem.get("LineStatus");
+                row.addClass("highlighted-row-" + getStatusClass(_linestatus));
+            }
+        }
+
+        function Preview_Databound() {
+            var showWarning = false;
+            var grid = $("#GridPreview").data("kendoGrid");
+            var data = grid.dataSource.data();
+            $.each(data, function (i, row) {
+                var _apprAmt = Number(parseFromMoney(row.ApprovedAmount));
+                var _bldAmt = Number(parseFromMoney(row.BilledAmount));
+                //var _valGlosado = row.ValorGlosado;
+                //console.log('_apprAmt: ' + _apprAmt);
+                //console.log('_bldAmt: ' + _bldAmt);
+                if (_apprAmt > _bldAmt) {
+                    $('tr[data-uid="' + row.uid + '"] td:nth-child(2)').css({ color: '#f00', background: '#ffff99' });
+                    $('tr[data-uid="' + row.uid + '"] td:nth-child(5)').css({ color: '#f00', background: '#ffff99' });
+                    showWarning = true;
+                }
+            });
+            if (showWarning) {
+                alert(oneOrMoreLinesApprAmtGreater);    //At least one line has an approved amount greater than the billed amount. This is not allowed.
+            }
+        }
+
+        function onShow(e) {
+            if (e.sender.getNotifications().length == 1) {
+                var element = e.element.parent(),
+                    eWidth = element.width(),
+                    eHeight = element.height(),
+                    wWidth = $(window).width(),
+                    wHeight = $(window).height(),
+                    newTop, newLeft;
+
+                newLeft = Math.floor(wWidth / 2 - eWidth / 2);
+                newTop = Math.floor(wHeight / 2 - eHeight / 2);
+
+                e.element.parent().css({ top: newTop, left: newLeft });
+            }
+        }
+
+        function refreshGridSimple(e) {
+            //console.log('refreshGridSimple: ' + e);
+            var grid = $("#Grid" + e).data("kendoGrid");
+            grid.dataSource.read();
+            grid.refresh();
+        }
+
+        function refreshGridR(e) {
+            console.log('refreshGridR: ' + e);
+            var grid = $("#Grid" + e).data("kendoGrid");
+            grid.dataSource.read();
+            grid.refresh();
+            console.log('refreshGridR: ' + e);
+            return 'OK';
+        }
+
+        function refreshGrid(e) {
+            var grid = $("#Grid" + e).data("kendoGrid");
+
+            if ($('#hdnInvMode').val() == 'batch' && e == 'Inventory') {
+                //Inventory grid is displaying batch inventory
+                //reload inventory grid with batch...
+                var _Batch = $('#hdnBatch').val();
+                var _ProviderID = $('#hdnProviderID').val();
+                var _Rule = $('#hdnRule').val();
+                var _DueDate = $('#hdnDueDate').val();
+                var _ReferralMonth = $('#hdnReferralMonth').val();
+                var _MemberID = $('#hdnMemberID').val();
+                console.log('OBG 1755');
+                OpenBatchGroup(_Batch, _ProviderID, _DueDate, _ReferralMonth);
+            } else {
+                grid.dataSource.read();
+                grid.refresh();
+            }
+        }
+
+        function openAlert(m, t) {
+            $('#alert-message').html(m);
+            $('#alertBox').addClass('alert-box-' + t).show();
+        }
+
+        function checkForGlosa() {
+            let _selectedClaims = $('#hdnClaimArrayRem').val();
+            var _response = $.ajax({
+                type: "POST",
+                url: '@Url.Action("CheckForCodGlosaItem", "Home")',
+                cache: false,
+                data: JSON.stringify({ ClaimDetailIDs: _selectedClaims }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json"
+            });
+            _response.done(function (jsonresponse) {
+                let _jsonresponse = JSON.stringify(jsonresponse);
+                console.log('checkForGlosa: ' + _jsonresponse);
+                if (_jsonresponse == 0) {
+                    $('#btnApproveAllRemaining').prop('disabled', false);
+                } else {
+                    $('#btnApproveAllRemaining').prop('disabled', true);
+                }
+            });
+
+            _response.fail(function (jsonresponse) {
+                let _jsonresponse = JSON.stringify(jsonresponse);
+                alert(checkForCodGlosaErr + ': ' + _jsonresponse);
+            });
+
+
+        }
+
+        //$('#btnApproveInformado').click(function (e) {
+        //    e.preventDefault();
+        //    //$('#txtValAprovado').val($('#txtValInformado').val());
+        //    updateFields('btnApproveInformado');
+        //});
+
+        //$('#btnApproveCalculado').click(function (e) {
+        //    e.preventDefault();
+        //    //$('#txtValAprovado').val($('#txtValCalculadoTotal').val());
+        //    updateFields('btnApproveCalculado');
+        //});
+
+        //$('#btnDeny').click(function (e) {
+        //    e.preventDefault();
+        //    //$('#txtValGlosado').val($('#txtValInformado').val());
+        //    updateFields('btnDeny');
+        //});
+
+        //Note - qty fields apply only when the original single line is selected, not when other/multiple lines are selected.
+        //CAM-907 -- changing this to when any single line is selected, qty fields are enabled. Now preventing analyst editing of Aprovado fields.
+        $('#txtQtdAprovada').change(function () {
+            //updateFields('qtyaprovada');
+        });
+
+        $('#txtQtdGlosada').change(function () {
+            updateFields('qtdglosada');
+        });
+
+        function checkMax(e) {
+            if ($('#' + e).val() > _maxQtd) {$('#' + e).val(_maxQtd);}
+        }
+
+        $('#txtValAprovado').change(function () {
+            //updateFields('valaprovado');
+        });
+
+        $('#txtValGlosado').change(function () {
+            updateFields('valglosado');
+        });
+
+        $('#btnPreview').click(function () {
+            var grid = $("#GridPreview").data("kendoGrid");
+            grid.dataSource.read();
+        });
+
+        $('#btnPreview2').click(function () {
+            var grid = $("#GridPreview").data("kendoGrid");
+            grid.dataSource.read();
+        });
+
+        $('#chkApplyToAllInGroup').click(function () {
+            setDistributeEvenlyChkbx();
+        });
+
+        $('#btnCompleteReview').click(function (e) {
+            e.preventDefault();
+            setNewClaimParams();
+            $('#hdnSelectedCount').val($('#hdnClaimArrayCount').val());
+            //console.log('btnCompleteReview - hdnSelectedCount: ' + $('#hdnSelectedCount').val());
+
+            //if this is a quick save (Save button clicked without entering any values), prompt user with confirm:
+            if ($('#txtQtdGlosada').val() == '' && $('#txtValGlosado').val() == '' && $('#txtQtdAprovada').val() == '' && $('#txtValAprovado').val() == '') {
+                if (confirm('Salvar sem inserir valores resultará na aprovação total deste item. Continuar?')) { //"Saving without entering values will result in full approval of this item. Continue?"
+                    //populate fields required for validation
+                    $('#hdnDecision').val('P');
+                    $('#txtQtdAprovada').val($('#txtQtdInformada').val());
+                    $('#txtValAprovado').val($('#txtValInformado').val());
+                    $('#txtNotes').val('Este item foi concluído sem uma observação.'); // "This item was completed without a note."
+                    $('#hdnResult').val('FA');
+                    validate();
+                } else {
+                    //cancel
+                    console.log('cancelled Save');
+                }
+            } else {
+                validate();
+            }
+
+
+
+
+        });
+
+        $('#btnClear').click(function () {
+            console.log('begin btnClear.click');
+            setFormChanges(false);
+            $('#txtQtdAprovada').val('');
+            $('#txtValAprovado').val('');
+            $('#hdnApprovedAmount').val('');
+            $('#hdnDeniedAmount').val('');
+            $('#txtQtdGlosada').val('');
+            $('#txtValGlosado').val('');
+            //$('#poupanca').html('').removeClass('btn-danger').removeClass('btn-success').addClass('btn-default');
+            $('#hdnStatus').val($('#claimStatus').html());
+
+            var denialDropdownlist = $("#SelectDenialList").data("kendoDropDownList");
+            var justificationDropdownlist = $("#SelectDenialJustificationList").data("kendoDropDownList");
+            denialDropdownlist.text(denialDropdownlist.options.optionLabel);
+            denialDropdownlist.element.val("");
+            denialDropdownlist.selectedIndex = -1;
+            justificationDropdownlist.text(justificationDropdownlist.options.optionLabel);
+            justificationDropdownlist.element.val("");
+            justificationDropdownlist.selectedIndex = -1;
+            $('#resultDescription').html('');
+            $('#frmReview > div:nth-child(3) > div > div > div:nth-child(2) > div > div > div > table').css('background-color', '#f2f2f2');
+            $('#frmReview > div:nth-child(3) > div > div > div:nth-child(2) > div > div > div > table > tbody > tr > td').css('color', '#8f97a3');
+            $('#lblApproveDeny').html('').removeClass('lblApproveDenyGlosar').removeClass('lblApproveDenyAprovar');
+            denialDropdownlist.enable(false);
+            justificationDropdownlist.enable(false);
+            $('#hdnDecision').val('');
+
+            $('#txtNotes').val('');
+            $('#btnApproveAllRemaining').prop('disabled', false);
+
+            //CAM-907 removing toggle control
+            //console.log('resetting toggles');
+            //$('#toggle-approve-deny').bootstrapToggle('on');
+            //$('#toggle-informado-calculado').bootstrapToggle('off');
+        });
+
+        $('#btnApproveAllRemaining').click(function (e) {
+            e.preventDefault();
+            if (confirm('Você está prestes a aprovar todas as linhas restantes deste contrato. Continuar?')) {  //'You are about to approve all remaining lines of this agreement. Continue?'
+                approveAllRemaining($('#hdnClaimDetailID').val());
+            } else {
+                //do nothing
+            }
+        });
+
+        $('#txtNotes').keyup(function () {
+            var characterCount = $(this).val().length,
+                current = $('#current'),
+                maximum = $('#maximum'),
+                theCount = $('#the-count');
+            current.text(characterCount);
+            if (characterCount >= 250) {
+                maximum.css('color', '#8f0001');
+                current.css('color', '#8f0001');
+                theCount.css('font-weight', 'bold');
+            } else {
+                maximum.css('color', '#666');
+                theCount.css('font-weight', 'normal');
+            }
+        });
+
+        function clearContaDetail() {
+            console.log('begin clearContaDetail()');
+            $('#claimClaimDenialCode').html('');
+            $('#claimReferralMonth').html('');
+            $('#claimCaseNumber').html('');
+            $('#claimTreatment').html('');
+            $('#NumGuia').html('');
+            $('#claimBatch').html('');
+            $('#claimIdentifier').html('');
+            $('#situacaoConta').html('');
+            $('#claimProviderID').html('');
+            $('#claimProviderName').html('');
+            $('#claimDisputedClaimFlagColor').html('');
+            $('#claimClaimType').html('');
+            $('#claimHasAttachment').html('');
+            $('#claimBeneficiaryID').html('');
+            $('#claimBeneficiaryName').html('');
+            $('#claimBeneficiaryAge').html('');
+            $('#claimDueDateWithColor').html('');
+            $('#CIDAutorizacao').html('');
+            $('#CIDConta').html('');
+            $('#claimClinicalIndication').html('');
+
+            //$('#txtQtdInformada').val('');
+            //$('#txtValInformado').val('');
+            //$('#txtValCalculado').val('');
+            ////$('#txtValInformado').removeClass('highlighted-field');
+            ////$('#txtValCalculado').removeClass('highlighted-field');
+        }
+
+        function clearLineDetail() {
+            console.log('begin clearLineDetail()');
+            $('#ItemID').html('');
+            $('#claimStatus').html('');
+            $('#claimSisAmilProcedureCode').html('');
+            $('#claimSisAmilProcedureName').html('');
+            $('#claimInitialDenial').html('');
+            $('#claimInformedProcedureCode').html('');
+            $('#claimInformedProcedureName').html('');
+            $('#claimRuleAbbreviation').html('');
+            $('#claimRule').html('');
+            $('#ruleInfo').hide();
+        }
+
+        function clearInputs() {
+            console.log('begin clearInputs');
+            var _associatedGridCount = $('#hdnAssociatedGridCount').val();
+            console.log('_associatedGridCount 2: ' + _associatedGridCount);
+            $('#txtQtdInformada').val('');
+            $('#txtQtdAprovada').val('');
+            //$('#txtValInformado').removeClass('highlighted-field');
+            //$('#txtValCalculado').removeClass('highlighted-field');
+            $('#txtValInformado').val('');
+            $('#txtBilledAmount').val('');
+            $('#txtValCalculado').val('');
+            $('#txtValCoProcedimento').val('');
+            $('#txtValCalculadoFilme').val('');
+            $('#txtValCalculadoTotal').val('');
+            $('#txtNotes').val('');
+            //$('#btnClear').click();
+            setFormChanges(false);
+
+            $('#txtValAprovado').val('');
+            $('#hdnApprovedAmount').val('');
+            $('#hdnDeniedAmount').val('');
+            $('#txtQtdGlosada').val('');
+            $('#txtValGlosado').val('');
+            ////$('#poupanca').html('').removeClass('btn-danger').removeClass('btn-success').addClass('btn-default');
+            $('#hdnStatus').val($('#claimStatus').html());
+
+            var denialDropdownlist = $("#SelectDenialList").data("kendoDropDownList");
+            var justificationDropdownlist = $("#SelectDenialJustificationList").data("kendoDropDownList");
+            denialDropdownlist.text(denialDropdownlist.options.optionLabel);
+            denialDropdownlist.element.val("");
+            denialDropdownlist.selectedIndex = -1;
+            justificationDropdownlist.text(justificationDropdownlist.options.optionLabel);
+            justificationDropdownlist.element.val("");
+            justificationDropdownlist.selectedIndex = -1;
+            denialDropdownlist.enable(false);
+            justificationDropdownlist.enable(false);
+
+            //CAM-907 removing toggle control
+            ////alert('resetting toggles');
+            //$('#toggle-approve-deny').bootstrapToggle('on');
+            //$('#toggle-informado-calculado').bootstrapToggle('off');
+
+            emptyFields();
+            $('#btnCompleteReview').blur();
+            $('#btnApproveAllRemaining').blur();
+
+            console.log('_associatedGridCount 3: ' + _associatedGridCount);
+            console.log('end clearInputs');
+        }
+
+        function isEmpty(str) {
+            return (!str || str.length === 0);
+        }
+
+        function parseFromMoney(str) {
+            let _culture = $('#hdnCulture').val();
+            let _str = str.trim();
+            let _returnVal = 0.00;
+            if (_culture == 'pt-BR') {
+                _returnVal = (isEmpty(_str)) ? 0.00 : _str.replace('R$', '').replace(/\./g, '').replace(',', '.').trim();
+            }
+            else {
+                _returnVal = (isEmpty(_str)) ? 0.00 : _str.replace('$', '').replace(/\,/g, '').trim();
+            }
+            return _returnVal;
+        }
+
+        function setNewClaimParams() {
+            $('#hdnNewClaimSelectedClaims').val($('#hdnSelectedClaimIDArray').val());
+            $('#hdnNewClaimHeaderID').val($('#hdnClaimHeaderID').val());
+        }
+
+        function validate() {
+            //console.log('beginning validate');
+
+            var _billedAmount = ($('#txtValInformado').val() != null) ? parseFromMoney($('#txtValInformado').val()) : 0;
+            var _billedQuantity = ($('#txtQtdInformada').val() != null) ? parseFromMoney($('#txtQtdInformada').val()) : 0;
+            var _approvedAmount = ($('#txtValAprovado').val() != null) ? parseFromMoney($('#txtValAprovado').val()) : 0;
+            var _approvedQuantity = ($('#txtQtdAprovada').val() != null) ? parseFromMoney($('#txtQtdAprovada').val()) : 0;
+
+            var _deniedAmount = ($('#txtValGlosado').val() != null) ? parseFromMoney($('#txtValGlosado').val()) : 0;
+            var _deniedQuantity = ($('#txtQtdGlosada').val() != null) ? parseFromMoney($('#txtQtdGlosada').val()) : 0;
+
+            _claimArrayString = $('#hdnClaimArray').val();
+            var _hasMultipleLines = (_claimArrayString.includes(',')) ? true : false;
+
+            if ($('#hdnDecision').val() == '') {
+                alert(htmlDecode(decisionRequired));
+            }
+            else if ($('#hdnDecision').val() == 'TD' && $("#SelectDenialList").val() == '') {
+                alert(htmlDecode(denialCodeRequired));
+            }
+            else if ($('#hdnDecision').val() == 'TD' && $("#SelectDenialJustificationList").val() == '') {
+                alert(htmlDecode(justificationCodeRequired));
+            }
+            else if (($('#hdnDecision').val() == 'TD') && (parseFloat(_approvedAmount) >= parseFloat(_billedAmount)) && (parseFloat(_approvedAmount) > 0)) {
+                alert(htmlDecode(denialAmountsWarning));
+            }
+            else if (parseFloat(_approvedAmount) > parseFloat(_billedAmount)) {
+                alert(htmlDecode(denialAmtGreaterWarning));
+            }
+            else if ((parseFloat(_approvedQuantity) > parseFloat(_billedQuantity)) && !_hasMultipleLines) {
+                alert(htmlDecode(denialQtyGreaterWarning));
+            }
+            else if (parseFloat(_deniedAmount) > parseFloat(_billedAmount)) {
+                alert(htmlDecode(deniedAmtGreaterWarning));
+            }
+            else if ((parseFloat(_deniedQuantity) > parseFloat(_billedQuantity)) && !_hasMultipleLines) {
+                alert(htmlDecode(deniedQtyGreaterWarning));
+            }
+            //else if (($('#hdnDecision').val() == 'P') && (parseFloat(_approvedAmount) != parseFloat(_billedAmount)) || (($('#hdnDecision').val() == 'P') && (parseFloat(_approvedQuantity) != parseFloat(_billedQuantity)))) {
+            //    alert(htmlDecode(denialAmountsWarning));
+            //}
+            else {
+                //displayLoading($('.panel-group'));
+                //displayLoading($('#pnlReview'));
+                update();
+            }
+        }
+
+        function update() {
+            //console.log('beginning update');
+            var updateResponse = $.ajax({
+                type: "POST",
+                url: '@Url.Action("CompleteClaimLines", "Home")',
+                cache: false,
+                data: JSON.stringify(GetClaimCompletionParams()),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json"
+            });
+
+            updateResponse.done(function (jsonresponse) {
+                complete(jsonresponse, 'done');
+            });
+
+            updateResponse.fail(function (jsonresponse) {
+                complete(jsonresponse, 'fail');
+            });
+        }
+
+        function complete(response, status) {
+            if (status == 'fail') {
+                alert(htmlDecode(claimNotSaved));
+            } else if (status == 'done') {
+                if (response.indexOf('ERROR') < 0) {    //will return a number or an error message from the CompleteClaimLines action method.
+                    //console.log('response: ' + response);
+                    //console.log('JSON.stringify(response): ' + JSON.stringify(response));
+                    var _associatedGridCount = $('#hdnAssociatedGridCount').val();
+                    var _selectedCount = $('#hdnClaimArrayCount').val();
+                    alert(htmlDecode(claimSavedSuccessfuly));
+                    if (parseInt(_selectedCount) == parseInt(_associatedGridCount)) {
+                        //nextAction('approveAll', response);
+                        nextAction('approveAll');
+                    } else {
+                        //nextAction('approve', response);
+                        nextAction('approve');
+                    }
+
+                } else {
+                    alert(htmlDecode(errorMsgBegin) + JSON.stringify(response));
+                }
+            }
+        }
+
+        function approveAllRemaining(claimdetailid) {
+            //console.log('approveAllRemaining claimdetailid: ' + claimdetailid);
+            var _response = $.ajax({
+                type: "POST",
+                url: '@Url.Action("ApproveAllRemaining", "Home")',
+                cache: false,
+                data: JSON.stringify({ ClaimDetailID: claimdetailid }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json"
+            });
+
+            _response.done(function (jsonresponse) {
+                let _jsonresponse = JSON.stringify(jsonresponse);
+                //console.log('JSON.stringify(jsonresponse): ' + JSON.stringify(jsonresponse));
+                if (_jsonresponse.indexOf('ERROR') >= 0) {
+                    alert('Um erro ocorreu: ' + _jsonresponse);
+                    //console.log('approveAllRemaining done: ' + _jsonresponse);
+                //} else if (_jsonresponse == '\"OK\"') {
+                } else {
+                    alert('Os itens foram atualizados com sucesso.');
+                    //kendo.ui.progress($('body'), true);
+                    //var _response = parseInt(JSON.stringify(jsonresponse));
+                    //nextAction('approveAll', _response);
+                    nextAction('approveAll');
+                }
+            });
+
+            _response.fail(function (jsonresponse) {
+                let _jsonresponse = JSON.stringify(jsonresponse);
+                alert('Um erro ocorreu: ' + _jsonresponse);
+                //console.log('approveAllRemaining fail: ' + _jsonresponse);
+            });
+        }
+
+        function nextAction(action) {
+            displayLoading($('body'));
+            console.log('nextAction-action: ' + action);
+            //console.log('nextAction-response: ' + response);
+            var _Batch = (_mBatch != 0) ? _mBatch : 0;
+            var _ProviderID = _mProviderID;
+            var _DueDate = _mDueDate;
+            var _ReferralMonth = _mReferralMonth;
+
+            clearLineDetail();  // Clear detail section
+            clearInputs();      // Clear all inputs
+            window.scrollTo(0, 0);
+
+            if (action == 'approveAll') {
+                alert('Esta conta está completa.'); //"This account is complete."
+                clearContaDetail(); // Clear Conta details
+                //displayLoading($('#GridInventory > div.k-grid-content.k-auto-scrollable'));
+                togglePanel('pnlReview');
+                setTimeout(() => {
+                    OpenBatchGroup(_Batch, _ProviderID, _DueDate, _ReferralMonth);
+                }, 2000);
+                setTimeout(() => {
+                    refreshGridSimple('Batches');
+                    refreshGridSimple('History');
+                }, 6000);
+                setTimeout(() => {
+                    $('#changes').html('');
+                    hideLoading($('body'));
+                }, 10000);
+            } else {
+
+                clearContaDetail(); // Clear Conta details
+                togglePanel('pnlReview');
+
+                $('#hdnSelectedCount').val('');
+
+                setTimeout(() => {
+                    OpenBatchGroup(_Batch, _ProviderID, _DueDate, _ReferralMonth);
+                    //alert('Os itens da conta estão sendo atualizados e o próximo item disponível será aberto. Para abrir um item diferente para revisão, clique duas vezes no item.\n(Account items are being updated and the next available item will open. To open a different item for review, double-click the item.)');
+                    alert('Os itens da conta estão sendo atualizados e o próximo item disponível será aberto.');  //"Account items are being updated and the next available item will open."
+                }, 2000);
+                setTimeout(() => {
+                    togglePanel('pnlInventory');
+                    OpenNextClaim();
+                }, 4000);
+                setTimeout(() => {
+                    refreshGridSimple('Batches');
+                    refreshGridSimple('History');
+                }, 6000);
+                setTimeout(() => {
+                    hideLoading($('body'));
+                }, 10000);
+            }
+        }
+
+        function openAlert(m, t) {
+            $('#alert-message').html(m);
+            $('#alertBox').addClass('alert-box-' + t).show();
+        }
+
+        var $form = $('#frmReview'),
+            origForm, newForm;
+
+        function checkFormChanges() {
+            //$form = $('#frmReview'),
+            origForm = $form.serialize();
+        }
+
+        function setFormChanges(b) {
+            $('.change-message').toggle(b);
+            $('#changes').html(b);
+        }
+
+        $('#frmReview :input').on('change input', function () {
+            //$('#frmReview').on('change', function () {
+            newForm = $form.serialize();
+            //console.log('change made...');
+            //console.log('origForm: ' + JSON.stringify(origForm));
+            //console.log('newform: ' + JSON.stringify(newForm));
+            $('.change-message').toggle(newForm !== origForm);
+            $('#changes').html(newForm !== origForm);
+        });
+
+
+
+        function show_DenialCodeSelection() {
+            var denialDropdownlist = $("#SelectDenialList").data("kendoDropDownList");
+        }
+
+        $('.calculado-display').click(function () {
+            $('.calculado-row').slideToggle(500);
+        });
+    </script>
+
+}
+
+
+@*@(Html.Kendo().Notification()
+        .Name("popupNotification")
+    )
+    @(Html.Kendo().Notification()
+        .Name("popupErrorNotification")
+    )*@
+@*<span id="centeredNotification" style="display:none;"></span>*@
+
+<input type="hidden" name="hdnUserID" id="hdnUserID" value="@Session["USER"].ToString()" />
+<input type="hidden" name="hdnUserName" id="hdnUserName" value="@Session["USERNAME"].ToString()" />
+<input type="hidden" name="hdnThreshold" id="hdnThreshold" value="@Session["ExpDateThresholdDays"].ToString()" />
+<input type="hidden" name="hdnClaimDetailID" id="hdnClaimDetailID" value="0" class="clear-field" />
+<input type="hidden" name="hdnDecision" id="hdnDecision" value="" class="clear-field" />
+<input type="hidden" name="hdnStatus" id="hdnStatus" value="" class="clear-field" />
+<input type="hidden" name="hdnApprovedAmount" id="hdnApprovedAmount" value="" class="clear-field" />
+<input type="hidden" name="hdnDeniedAmount" id="hdnDeniedAmount" value="" class="clear-field" />
+@*<input type="hidden" name="hdnUnitAmount" id="hdnUnitAmount" value="" class="clear-field" />*@
+
+<input type="hidden" name="hdnClaimHeaderID" id="hdnClaimHeaderID" value="" class="clear-field" />
+<input type="hidden" name="hdnCulture" id="hdnCulture" value="@Session["CULTURE"].ToString()" />
+<input type="hidden" name="hdnDoAll" id="hdnDoAll" value="" class="clear-field" />
+<input type="hidden" name="hdnMode" id="hdnMode" value="" class="clear-field" />
+@*<input type="hidden" name="hdnInitialDenialCode" id="hdnInitialDenialCode" value="" class="clear-field" />*@
+<input type="hidden" name="hdnHasAssociates" id="hdnHasAssociates" value="" class="clear-field" />
+<input type="hidden" name="hdnInvMode" id="hdnInvMode" value="all" class="clear-field" />
+<input type="hidden" name="hdnBatch" id="hdnBatch" value="" class="clear-field" />
+<input type="hidden" name="hdnProviderID" id="hdnProviderID" value="" class="clear-field" />
+<input type="hidden" name="hdnRule" id="hdnRule" value="" class="clear-field" />
+<input type="hidden" name="hdnDueDate" id="hdnDueDate" value="" class="clear-field" />
+<input type="hidden" name="hdnHeaderInvMode" id="hdnHeaderInvMode" value="all" class="clear-field" />
+<input type="hidden" name="hdnReferralMonth" id="hdnReferralMonth" value="" class="clear-field" />
+<input type="hidden" name="hdnMemberID" id="hdnMemberID" value="" class="clear-field" />
+<input type="hidden" id="hdnDistributeEvenly" value="" class="clear-field" />
+<input type="hidden" id="hdnResult" value="" class="clear-field" />
+
+<input type="hidden" id="hdnClaimArray" value="" class="clear-field" />
+<input type="hidden" id="hdnClaimArrayCount" value="" class="clear-field" />
+
+<input type="hidden" id="hdnClaimArrayRem" value="" class="clear-field" />
+<input type="hidden" id="hdnClaimArrayAll" value="" class="clear-field" />
+<input type="hidden" id="hdnSelectedClaimIDArray" value="" class="clear-field" />
+
+<input type="hidden" id="hdnThisQtdInformada" value="" class="clear-field" />
+<input type="hidden" id="hdnThisValInformado" value="" class="clear-field" />
+<input type="hidden" id="hdnThisValCalculado" value="" class="clear-field" />
+<input type="hidden" id="hdnThisValCoProcedimento" value="" class="clear-field" />
+<input type="hidden" id="hdnThisValCalculadoFilme" value="" class="clear-field" />
+<input type="hidden" id="hdnThisValCalculadoTotal" value="" class="clear-field" />
+
+<input type="hidden" id="hdnSelValInformado" value="" class="clear-field" />
+<input type="hidden" id="hdnSelValAprovado" value="" class="clear-field" />
+<input type="hidden" id="hdnSelValCalculado" value="" class="clear-field" />
+<input type="hidden" id="hdnSelValCoProcedimento" value="" class="clear-field" />
+<input type="hidden" id="hdnSelValCalculadoFilme" value="" class="clear-field" />
+<input type="hidden" id="hdnSelValCalculadoTotal" value="" class="clear-field" />
+
+<input type="hidden" id="hdnRemValInformado" value="" class="clear-field" />
+<input type="hidden" id="hdnRemValAprovado" value="" class="clear-field" />
+<input type="hidden" id="hdnRemValCalculado" value="" class="clear-field" />
+<input type="hidden" id="hdnRemValCoProcedimento" value="" class="clear-field" />
+<input type="hidden" id="hdnRemValCalculadoFilme" value="" class="clear-field" />
+<input type="hidden" id="hdnRemValCalculadoTotal" value="" class="clear-field" />
+
+<input type="hidden" id="hdnAllValInformado" value="" class="clear-field" />
+<input type="hidden" id="hdnAllValAprovado" value="" class="clear-field" />
+<input type="hidden" id="hdnAllValCalculado" value="" class="clear-field" />
+<input type="hidden" id="hdnAllValCoProcedimento" value="" class="clear-field" />
+<input type="hidden" id="hdnAllValCalculadoFilme" value="" class="clear-field" />
+<input type="hidden" id="hdnAllValCalculadoTotal" value="" class="clear-field" />
+
+<input type="hidden" id="hdnSpecialAssociatedLines" value="" class="clear-field" />
+<input type="hidden" id="hdnIsEdEligible" value="" class="clear-field" />
+<input type="hidden" id="hdnProviderGridCount" value="" class="clear-field" />
+<input type="hidden" id="hdnContasGridCount" value="" class="clear-field" />
+<input type="hidden" id="hdnAssociatedGridCount" value="" class="clear-field" />
+
+<input type="hidden" id="hdnNextClaimDetailID" value="" />
+<input type="hidden" id="hdnAssocCount" value="" />
+<input type="hidden" id="hdnSelectedCount" value="" />
+
+<input type="hidden" id="hdnNewClaimSelectedClaims" value="" />
+<input type="hidden" id="hdnNewClaimHeaderID" value="" />
+
+<input type="hidden" id="hdnSituacaoContaCode" value="" class="clear-field" />
+
+
+<style>
+    #the-count {
+        float: right;
+        padding: 0.1rem 0 0 0;
+        /*font-size: 0.875rem;*/
+        font-family: 'Open Sans', sans-serif;
+        font-size: 11px;
+        font-style: italic;
+        /*background: #d0e6ef;*/
+        color: #8f97a3;
+    }
+
+    body {
+        background-color: #f2f2f2;
+    }
+
+    button.close {
+        margin-top: -22px !important;
+    }
+</style>
+
+<br />
+@*Hiding all GNC for now. Uncomment this next div when GNC is re-enabled in the future.*@
+@*<div class="row">
+        <div class="col-md-12">
+            <button id="btnGetNextClaim" class="btn-success form-control form-control-lg"> @Resources.Context.GetNextClaimDetail</button>
+        </div>
+    </div>*@
+
+<div class="row">
+    <div class="col-md-12" style="background-color:#f2f2f2;">
+
+        <br />
+
+        <div class="uhc-pb" style="background-color:#f2f2f2;">
+
+            @* -------------------------------------------------------------- PANEL #1 - pnlProviders -------------------------------------------------------------- *@
+
+            <div class="uhc-pb-header" onclick="togglePanel('pnlProviders')">
+                <span class="uhc-pb-header-title"><span id="icon-expando-pnlProviders-closed">►</span><span id="icon-expando-pnlProviders-opened">▼</span>&nbsp;&nbsp;@Resources.Context.Providers</span>@*<a href="#" class="k-button" id="save">Save State</a><a href="#" class="k-button" id="load">Load State</a>*@
+            </div>
+
+            <div id="barProviders" class="panelBar"></div>
+
+            <div class="uhc-pb-panel" id="pnlProviders">
+                <div>
+                    @(Html.Kendo().Grid<CTVAMIL_2.Models.uspGetProviderBatches_Result>()
+                    .Name("GridBatches")
+                    .Filterable(filtering => filtering.Enabled(true))
+                    .Events(events => events
+                        .Change("onBatchesRowSelected")
+                        .DataBound("onBatchesDataBound")
+                    )
+                    .DataSource(dataSource => dataSource
+                        .Ajax()
+                        .Read(read => read.Action("GetProviderBatches", "Home"))
+                        .PageSize(10000)
+                        .ServerOperation(false)
+                    )
+                    .Columns(columns =>
+                    {
+                        columns.Bound(c => c.ReferralMonth).Title(Resources.Context.RefMonth).Width("65px").HeaderHtmlAttributes(new { @title = @Resources.Context.RefMonth });
+                        //columns.Bound(c => c.AutoDownAdjustFlag).ClientTemplate("# if (AutoDownAdjustFlag == 1 ) { # <img width='16' height='16' alt='Warning'  src='" + Url.Content("~/Content/img/BrightRed28Background.jpg") + "'/> # } else if  (AutoDownAdjustFlag == 0) {# <img width='16' height='16' alt='active' src='" + Url.Content("~/content/img/active.jpg") + "' /> # }   #").Width(50).Title("Ajuste").Filterable(false).HeaderHtmlAttributes(new { @title = "Ajuste" }).HtmlAttributes(new { style = "text-align: center;" }).ClientFooterTemplate("<div style='text-align:right;'>Totais:</div>");
+                        columns.Bound(c => c.ProviderID).Title(Resources.Context.ProviderID).Width("80px").HeaderHtmlAttributes(new { @title = @Resources.Context.ProviderID }).ClientFooterTemplate("<div id='ProvidersCount' style='text-align:center;'></div>");
+                        columns.Bound(c => c.ProviderName).Title(Resources.Context.Provider).Width("250px").HeaderHtmlAttributes(new { @title = @Resources.Context.Provider });
+                        columns.Bound(c => c.SituacaoContaCode).Hidden(true);
+                        columns.Bound(c => c.SituacaoContaDescription).Title(Resources.Context.SituacaoContaStatus).Width("150px").HeaderHtmlAttributes(new { @title = @Resources.Context.SituacaoContaStatus }).HtmlAttributes(new { style = "text-align: left;", @title = "#=SituacaoContaDescription#" });
+                        columns.Bound(c => c.AnalystTeam).Title(Resources.Context.AnalystTeam).Width("80px").HeaderHtmlAttributes(new { @title = @Resources.Context.AnalystTeam });
+                        columns.Bound(c => c.ClaimRuleCount).Title(Resources.Context.Rule).Width("75px").HeaderHtmlAttributes(new { @title = @Resources.Context.Rule }).HtmlAttributes(new { style = "cursor: help;", @title = "Regras diferentes para este provedor: #=RulesTTStr#" }).ClientFooterTemplate("<div id='DistinctRuleCount' style='text-align:left;cursor:help;'></div>");
+                        columns.Bound(c => c.ContrasCount).Title(Resources.Context.ClaimCount).Width("65px").HeaderHtmlAttributes(new { @title = @Resources.Context.ClaimCount }).ClientFooterTemplate("<div id='ContasTotal' style='text-align:left;'></div>");
+                        columns.Bound(c => c.ProviderRecordCount).Title(Resources.Context.Lines).Width("65px").HeaderHtmlAttributes(new { @title = Resources.Context.Lines }).ClientFooterTemplate("<div id='LinhasTotal' style='text-align:left;'></div>");
+                        columns.Bound(c => c.Amount).Title(@Resources.Context.Amount).Width("115px").HeaderHtmlAttributes(new { @title = @Resources.Context.Amount }).ClientFooterTemplate("<div id='ValInformadoTotal' style='text-align:left;'></div>");
+                        columns.Bound(c => c.DueDate).Title(Resources.Context.DueDatePgto).Width("115px").HeaderHtmlAttributes(new { @title = @Resources.Context.DueDatePgto });
+                        columns.Bound(c => c.DTE).Title(Resources.Context.DTE).Width("100px").HeaderHtmlAttributes(new { @title = @Resources.Context.DTE });
+                    })
+                    .Sortable(x => x.SortMode(GridSortMode.MultipleColumn).AllowUnsort(true).ShowIndexes(true))
+                    .Resizable(resize => resize.Columns(true))
+                    .Scrollable(s => s.Height("228px"))
+                    .Selectable(selectable => selectable
+                    .Mode(GridSelectionMode.Single))
+                    .Groupable()
+                    .NoRecords("Sem registros encontrados.")
+                    //.Pageable(x => x.PageSizes(new List<object> { 10, 20, 50, 100, "all" }).Refresh(true))
+                    .Pageable(pager => pager
+                        .Refresh(true)
+                        .PageSizes(false)
+                        .Info(true)
+                        .Numeric(false)
+                        .PreviousNext(false)
+                    )
+                )
+                </div>
+                <br />
+            </div>
+
+
+            @* -------------------------------------------------------------- PANEL #2 - pnlInventory -------------------------------------------------------------- *@
+
+            <div class="uhc-pb-header" onclick="togglePanel('pnlInventory')" id="pnlInventoryHeader">
+                <span class="uhc-pb-header-title"><span id="icon-expando-pnlInventory-closed">►</span><span id="icon-expando-pnlInventory-opened">▼</span>&nbsp;&nbsp;@Resources.Context.MyInventory</span>
+            </div>
+
+            <div id="barInventory" class="panelBar"></div>
+
+            <div class="uhc-pb-panel" id="pnlInventory">
+                <div>
+                    @(Html.Kendo().Grid<CTVAMIL_2.Models.uspGetUserHeaderInventory_Result>()
+                    .Name("GridInventory")
+                    .Filterable(filtering => filtering.Enabled(true))
+                    .Events(events => events
+                        .Change("onHeaderInventoryRowSelected")
+                        .DataBound("onDataBound")
+                    )
+                    .DataSource(dataSource => dataSource
+                        .Ajax()
+                        .ServerOperation(false)
+                        .Read(read => read.Action("GetUserInventory", "Home")) //returns nothing
+                        .PageSize(10000)
+                    )
+                    .Columns(columns =>
+                    {
+                        columns.Bound(c => c.ReferralMonth).Title(Resources.Context.RefMonth).Width("70px").HeaderHtmlAttributes(new { @title = Resources.Context.RefMonth }).HtmlAttributes(new { @title = "#=ReferralMonth#" });
+                        columns.Bound(c => c.ProviderID).Title(Resources.Context.ProviderID).Width("70px").HeaderHtmlAttributes(new { @title = Resources.Context.ProviderID }).HtmlAttributes(new { @title = "#=ProviderID#" });
+                        columns.Bound(c => c.Batch).Title(Resources.Context.Batch).Width("80px").HeaderHtmlAttributes(new { @title = Resources.Context.Batch }).HtmlAttributes(new { @title = "#=Batch#" });
+                        columns.Bound(c => c.GuideNumber).Title(Resources.Context.GuideNumber).Width("90px").HeaderHtmlAttributes(new { @title = Resources.Context.GuideNumber }).HtmlAttributes(new { @title = "#=GuideNumber#" });
+                        columns.Bound(c => c.BeneficiaryID).Title(Resources.Context.BeneficiaryID).Width("80px").HeaderHtmlAttributes(new { @title = Resources.Context.BeneficiaryID }).HtmlAttributes(new { @title = "#=BeneficiaryID#" });
+                        columns.Bound(c => c.BeneficiaryName).Title(Resources.Context.Beneficiary).Width("200px").HeaderHtmlAttributes(new { @title = Resources.Context.Beneficiary }).HtmlAttributes(new { @title = "#=BeneficiaryName#" });
+                        columns.Bound(c => c.Identifier).Title(Resources.Context.Senha).Width("75px").HeaderHtmlAttributes(new { @title = Resources.Context.Senha }).HtmlAttributes(new { @title = "#=Identifier#" });
+                        columns.Bound(c => c.ClaimType).Title(Resources.Context.ClaimType).Width("90px").HeaderHtmlAttributes(new { @title = Resources.Context.ClaimType });
+                        columns.Bound(c => c.DateOfService).Title(Resources.Context.DateOfService).Width("75px").HeaderHtmlAttributes(new { @title = Resources.Context.DateOfService }).HtmlAttributes(new { @title = "#=DateOfService#" });
+                        columns.Bound(c => c.ClaimLines).Title("Qtd Linhas").Encoded(false).Width("65px").HeaderHtmlAttributes(new { @title = "Qtd Linhas" });
+                        //columns.Bound(c => c.IncompleteClaimLines).Title("Linhas incompletas").Width("65px").HeaderHtmlAttributes(new { @title = "Linhas incompletas" });
+                        columns.Bound(c => c.BilledAmount).Title(Resources.Context.BilledAmount).Width("90px").HeaderHtmlAttributes(new { @title = Resources.Context.BilledAmount });
+                        columns.Bound(c => c.ApprovedAmount).Title(Resources.Context.ApprovedAmount).Width("90px").HeaderHtmlAttributes(new { @title = Resources.Context.ApprovedAmount });
+                        columns.Bound(c => c.ClaimDenialCode).Title(Resources.Context.ClaimDenialCode).Width("80px").HeaderHtmlAttributes(new { @title = Resources.Context.ClaimDenialCode });
+                        columns.Bound(c => c.DueDateFormattedCulture).Title(Resources.Context.DueDatePgto).Width("115px").HeaderHtmlAttributes(new { @title = Resources.Context.DueDatePgto });
+                        columns.Bound(c => c.ReferralMonth).Title("ReferralMonth").Filterable(false).Hidden(true);
+                        columns.Bound(c => c.Rule).Title("RuleName").Filterable(false).Hidden(true);
+                        columns.Bound(c => c.RuleID).Title("RuleID").Filterable(false).Hidden(true);
+                        columns.Bound(c => c.ClaimHeaderID).Title("CTV").Filterable(false).Width("40px").HeaderHtmlAttributes(new { @title = "CTV Claim Header ID" }).HtmlAttributes(new { @title = "#=ClaimHeaderID#" });
+                        columns.Bound(c => c.NextClaimDetailID).Title("NextClaimDetailID").Width("80px").Filterable(false).Hidden(false);
+                        columns.Bound(c => c.SpecialAssociatedLines).Title("SpAsLi").Filterable(false).Hidden(true);
+                    })
+                    .Sortable(x => x.SortMode(GridSortMode.MultipleColumn).AllowUnsort(true).ShowIndexes(true))
+                    .Resizable(resize => resize.Columns(true))
+                    .Scrollable(s => s.Height("248px"))
+                    .Selectable(selectable => selectable
+                    .Mode(GridSelectionMode.Single))
+                    .Groupable()
+                    //.NoRecords("Sem registros encontrados.")
+                    //.Pageable(x => x.PageSizes(new List<object> { 10, 20, 50, 100, "all" }).Refresh(true))
+                    .Pageable(pager => pager
+                        .Refresh(true)
+                        .PageSizes(false)
+                        .Info(true)
+                        .Numeric(false)
+                        .PreviousNext(false)
+                    )
+                )
+                </div>
+                <br />
+            </div>
+
+            @*<a href="#" class="k-button" id="saveInventoryState">Save Inventory Grid</a><a href="#" class="k-button" id="loadInventoryState">Load Saved Inventory Grid</a>*@
+
+            @* -------------------------------------------------------------- PANEL #4 - pnlReview -------------------------------------------------------------- *@
+
+            <div class="uhc-pb-header" onclick="togglePanel('pnlReview')" id="pnlReviewHeader">
+                <span class="uhc-pb-header-title"><span id="icon-expando-pnlReview-closed">►</span><span id="icon-expando-pnlReview-opened">▼</span>&nbsp;&nbsp;@Resources.Context.ClaimDetailGridTitle  </span>
+            </div>
+            <div class="uhc-pb-panel-no-height" id="pnlReview">
+                <div style="width:100%;">
+                    <form id="frmReview">
+
+                        <div class="row" style="background-color:#f2f2f2; padding:6px 20px 0 20px;">
+                            <div class="col-md-12">
+                                <div class="dark-bg-div" id="contaDetails">
+                                    @*DETALHES DA CONTA*@
+                                    <span class="details-table-label">&nbsp;&nbsp;Detalhes da conta</span>
+                                    <table class="table-data" style="background-color:#fff;" border="0">
+                                        <tr>
+                                            <td class="table-data-label">@Resources.Context.ClaimDenialCode: </td>
+                                            <td class="table-data-value" id="claimClaimDenialCode"></td>
+
+                                            <td class="table-data-label" colspan="2">@Resources.Context.RefMonth: </td>
+                                            <td class="table-data-value" id="claimReferralMonth" colspan="2"></td>
+
+                                            <td class="table-data-label">@Resources.Context.CaseNumber: </td>
+                                            <td class="table-data-value"><span id="claimCaseNumber"></span>&nbsp;&nbsp;<i id="iconCopyCaseNum" class="far fa-copy ctc" title="@Resources.Context.ClickToCopy"></i></td>
+
+                                            <td class="table-data-label">@Resources.Context.Treatment: </td>
+                                            <td class="table-data-value" id="claimTreatment" colspan="3"></td>
+
+                                        </tr>
+                                        <tr>
+                                            <td class="table-data-label">@Resources.Context.GuideNumber: </td>
+                                            <td class="table-data-value"><span id="NumGuia"></span>&nbsp;&nbsp;<i id="iconCopyNumGuia" class="far fa-copy ctc" title="@Resources.Context.ClickToCopy"></i></td>
+
+                                            <td class="table-data-label" colspan="2">@Resources.Context.Batch: </td>
+                                            <td class="table-data-value" colspan="2"><span id="claimBatch"></span>&nbsp;&nbsp;<i id="iconCopyClaimBatch" class="far fa-copy ctc" title="@Resources.Context.ClickToCopy"></i></td>
+
+                                            <td class="table-data-label">@Resources.Context.Identifier: </td>
+                                            <td class="table-data-value"><span id="claimIdentifier"></span>&nbsp;&nbsp;<i id="iconCopyClaimIdentifier" class="far fa-copy ctc" title="@Resources.Context.ClickToCopy"></i></td>
+
+                                            <td class="table-data-label">Situacao Conta: </td>
+                                            <td class="table-data-value" colspan="3"><span id="situacaoConta"></span></td>
+
+                                        </tr>
+                                        <tr>
+                                            <td class="table-data-label">@Resources.Context.ProviderID: </td>
+                                            <td class="table-data-value"><span id="claimProviderID"></span>&nbsp;&nbsp;<i id="iconCopyProviderID" class="far fa-copy ctc" title="@Resources.Context.ClickToCopy"></i></td>
+
+                                            <td class="table-data-label" colspan="2">@Resources.Context.Provider: </td>
+                                            <td class="table-data-value" id="claimProviderName" colspan="2"></td>
+
+                                            <td class="table-data-label">@Resources.Context.DisputedClaimFlag: </td>
+                                            <td class="table-data-value" id="claimDisputedClaimFlagColor"></td>
+
+                                            <td class="table-data-label">@Resources.Context.ClaimType: </td>
+                                            <td class="table-data-value" id="claimClaimType"></td>
+
+                                            <td class="table-data-label">@Resources.Context.HasAttachment: </td>
+                                            <td class="table-data-value" id="claimHasAttachment"></td>
+
+                                        </tr>
+                                        <tr>
+                                            <td class="table-data-label">@Resources.Context.BeneficiaryID: </td>
+                                            <td class="table-data-value"><span id="claimBeneficiaryID"></span>&nbsp;&nbsp;<i id="iconCopyclaimBeneficiaryID" class="far fa-copy ctc" title="@Resources.Context.ClickToCopy"></i></td>
+
+                                            <td class="table-data-label" colspan="2">@Resources.Context.Beneficiary: </td>
+                                            <td class="table-data-value" id="claimBeneficiaryName" colspan="2"></td>
+
+                                            <td class="table-data-label">@Resources.Context.BeneficiaryAge: </td>
+                                            <td class="table-data-value" id="claimBeneficiaryAge"></td>
+
+                                            <td class="table-data-label">@Resources.Context.DueDatePgto: </td>
+                                            <td class="table-data-value" id="claimDueDateWithColor" colspan="3"></td>
+
+                                        </tr>
+                                        <tr>
+                                            <td class="table-data-label">CID Autorização: </td>
+                                            <td class="table-data-value" id="CIDAutorizacao"></td>
+
+                                            <td class="table-data-label">CID Conta: </td>
+                                            <td class="table-data-value" id="CIDConta"></td>
+
+                                            <td class="table-data-label">@Resources.Context.ClinicalIndication: </td>
+                                            <td class="table-data-value" id="claimClinicalIndication" colspan="7"></td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <br />
+
+                        <div class="row" style="background-color:#f2f2f2;">
+                            <div class="col-md-12">
+                                <div class="panel-group">
+
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="container uhc-containter">
+                                                <div id="associated-container">
+
+                                                    @*ASSOCIATED PROCEDURES AREA*@
+
+                                                    <div class="uhc-pb-header-alt" onclick="togglePanel('pnlAssociated')" id="pnlAssociatedHeader">
+                                                        <span class="uhc-pb-header-title"><span id="icon-expando-pnlAssociated-closed">►</span><span id="icon-expando-pnlAssociated-opened">▼</span>&nbsp;&nbsp; <span id="associated-title"></span></span>
+                                                    </div>
+                                                    <div class="uhc-pb-panel-no-height" id="pnlAssociated">
+                                                        @(Html.Kendo().Grid<CTVAMIL_2.Models.uspGetAssociatedProcedures_Result>()
+                                                .Name("GridAssociatedProcedures")
+                                                .Filterable(filtering => filtering.Enabled(true))
+                                                .Events(events => events
+                                                    .Change("onAssociatedRowSelected")
+                                                    .DataBound("onAssociatedDataBound")
+                                                )
+                                                .DataSource(dataSource => dataSource
+                                                    .Ajax()
+                                                    .Read(read => read.Action("GetAssociatedProcedures", "Home").Data("getClaimDetailID"))
+                                                    .PageSize(10000)
+                                                )
+                                                .Columns(columns =>
+                                                {
+                                                    //columns.Bound(c => c.AutoDownAdjustFlag).ClientTemplate("# if (AutoDownAdjustFlag == 1 ) { # <img width='16' height='16' alt='Warning'  src='" + Url.Content("~/Content/img/BrightRed28Background.jpg") + "'/> # } else if  (AutoDownAdjustFlag == 0) {# <img width='16' height='16' alt='active' src='" + Url.Content("~/content/img/active.jpg") + "' /> # }   #").Width(30).Title("Ajuste").HeaderHtmlAttributes(new { @title = "Ajuste" });
+                                                    columns.Bound(c => c.CodGlosaContaIcon).Title("").Encoded(false).Width("20px").HeaderHtmlAttributes(new { @title = "" }).Filterable(false);
+                                                    columns.Bound(c => c.InitialDenial).Title(Resources.Context.InitialDenialColumn).Width("50px").HeaderHtmlAttributes(new { @title = @Resources.Context.InitialDenialColumn });
+                                                    columns.Bound(c => c.GuideNumber).Title(@Resources.Context.GuideNumber).Width("70px").HeaderHtmlAttributes(new { @title = @Resources.Context.GuideNumber });
+                                                    columns.Bound(c => c.RuleAbbreviation).Title(Resources.Context.Rule).Width("70px").HeaderHtmlAttributes(new { @title = @Resources.Context.Rule });
+                                                    columns.Bound(c => c.IsAutoDenialHTML).Title("Aut.").Encoded(false).Width("50px").HeaderHtmlAttributes(new { @title = "Regra automática" }).Hidden(true);
+                                                    columns.Bound(c => c.LineNumber).Title(@Resources.Context.Item).Width("50px").HeaderHtmlAttributes(new { @title = @Resources.Context.Item });
+                                                    columns.Bound(c => c.GECode).Title("GE").Width("50px").HeaderHtmlAttributes(new { @title = "Grupo Estatístico" });
+                                                    columns.Bound(c => c.InformedProcedureCode).Title(Resources.Context.InformadoProcedureCode).Width("70px").HeaderHtmlAttributes(new { @title = @Resources.Context.InformadoProcedureCode });
+                                                    columns.Bound(c => c.InformedProcedureName).Title(Resources.Context.InformadoProcedure).Width("160px").HeaderHtmlAttributes(new { @title = @Resources.Context.InformadoProcedure });
+                                                    columns.Bound(c => c.PositionTitle).Title(Resources.Context.Position).Width("70px").HeaderHtmlAttributes(new { @title = @Resources.Context.Position });
+                                                    columns.Bound(c => c.ItemRealizationDate).Title(Resources.Context.DataRealizacao).Width("80px").HeaderHtmlAttributes(new { @title = Resources.Context.DataRealizacao });
+                                                    columns.Bound(c => c.BilledAmount).Title(Resources.Context.Billed).Width("70px").HeaderHtmlAttributes(new { @title = @Resources.Context.Billed });
+                                                    columns.Bound(c => c.ApprovedAmount).Title(Resources.Context.ApprovedAmount).Width("70px").HeaderHtmlAttributes(new { @title = @Resources.Context.ApprovedAmount });
+                                                    columns.Bound(c => c.QuantityBilled).Title(Resources.Context.QuantityAbbreviated).Width("50px").HeaderHtmlAttributes(new { @title = @Resources.Context.QuantityAbbreviated });
+                                                    columns.Bound(c => c.Decision).Title(Resources.Context.DecisionAbbrev).Width("50px").HeaderHtmlAttributes(new { @title = @Resources.Context.DecisionAbbrev });
+                                                    columns.Bound(c => c.DenialCode).Title(Resources.Context.GlosaTecnica).Width("50px").HeaderHtmlAttributes(new { @title = @Resources.Context.GlosaTecnica });
+                                                    columns.Bound(c => c.Status).Title(Resources.Context.Status).Width("50px").HeaderHtmlAttributes(new { @title = @Resources.Context.Status });
+                                                    //columns.Bound(c => c.ReadyToComplete).Title(Resources.Context.Warning).Width("30px").HeaderHtmlAttributes(new { @title = @Resources.Context.Warning });
+                                                    //columns.Bound(c => c.ClaimHeaderID).Title(@Resources.Context.ClaimHeaderID).Width("50px").HeaderHtmlAttributes(new { @title = @Resources.Context.ClaimHeaderID });
+                                                    columns.Bound(c => c.ClaimDetailID).Title("Claim Detail ID").Width("50px").HeaderHtmlAttributes(new { @title = "Claim Detail ID" }).Hidden(true);
+                                                    columns.Bound(c => c.CTV).Title("CTV").Width("20px").HeaderHtmlAttributes(new { @title = "CTV Header-detail" }).Filterable(false);
+                                                    //columns.Bound(c => c.AssignedToName).Title("name").Hidden(true).Filterable(false);
+                                                    //columns.Bound(c => c.AllowedToEdit).Title("a").Width("20px").HeaderHtmlAttributes(new { @title = "Allowed to edit" }).Filterable(false);
+                                                })
+                                                .Sortable(x => x.SortMode(GridSortMode.MultipleColumn).AllowUnsort(true).ShowIndexes(true))
+                                                .Resizable(resize => resize.Columns(true))
+                                                .Scrollable()
+                                                .Selectable(selectable => selectable
+                                                .Mode(GridSelectionMode.Multiple))
+                                                .Groupable()
+                                                .NoRecords("Sem registros encontrados.")
+                                                //.Pageable(x => x.PageSizes(new List<object> { 10, 20, 50, 100, "all" }).Refresh(true))
+                                                .Pageable(pager => pager
+                                                    .Refresh(true)
+                                                    .PageSizes(false)
+                                                    .Info(true)
+                                                    .Numeric(false)
+                                                    .PreviousNext(false)
+                                                )
+                                            )
+                                                        @(Html.Kendo().Tooltip().For("#GridAssociatedProcedures").Filter("td:nth-child(3)").ContentHandler("toolTipGuideNumber").Position(TooltipPosition.Right).Width(150).AutoHide(true))
+                                                        @(Html.Kendo().Tooltip().For("#GridAssociatedProcedures").Filter("td:nth-child(16)").ContentHandler("toolTipStatus").Position(TooltipPosition.Right).Width(150).AutoHide(true))
+                                                        @(Html.Kendo().Tooltip().For("#GridAssociatedProcedures").Filter("td:nth-child(19)").ContentHandler("toolTipCTV").Position(TooltipPosition.Right).Width(250).AutoHide(true))
+                                                        <script>
+                                                function toolTipGuideNumber(e) {
+                                                    var dataItem = $("#GridAssociatedProcedures").data("kendoGrid").dataItem(e.target.closest("tr"));
+                                                    var content = '@Resources.Context.GuideNumber: ' + dataItem.GuideNumber;
+                                                    return content;
+                                                }
+                                                function toolTipStatus(e) {
+                                                    var dataItem = $("#GridAssociatedProcedures").data("kendoGrid").dataItem(e.target.closest("tr"));
+                                                    var content = '@Resources.Context.Status: ' + dataItem.Status;
+                                                    return content;
+                                                }
+                                                    function toolTipCTV(e) {
+                                                    var dataItem = $("#GridAssociatedProcedures").data("kendoGrid").dataItem(e.target.closest("tr"));
+                                                    var content = 'CTV Header-detail: ' + dataItem.CTV;
+                                                    return content;
+                                                }
+                                                        </script>
+                                                    </div>
+
+                                                    <br />
+                                                </div>
+
+                                                <div class="dark-bg-div" id="itemDetails">
+                                                    <span class="details-table-label">&nbsp;&nbsp;Detalhes do item selecionado</span>
+                                                    <table class="table-data" style="background-color:#fff;">
+                                                        <tr>
+                                                            <td class="table-data-label">@Resources.Context.Item: </td>
+                                                            <td class="table-data-value clear-field" id="ItemID"></td>
+
+                                                            <td class="table-data-label">@Resources.Context.SisAmilProcedureCode: </td>
+                                                            <td class="table-data-value clear-field" id="claimSisAmilProcedureCode"></td>
+
+                                                            <td class="table-data-label">@Resources.Context.SisAmilProcedure: </td>
+                                                            <td class="table-data-value clear-field" id="claimSisAmilProcedureName" colspan="3"></td>
+
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="table-data-label">@Resources.Context.InitialDenial: </td> @*Cod Glosa Item*@
+                                                            <td class="table-data-value clear-field" id="claimInitialDenial"></td>
+
+                                                            <td class="table-data-label">@Resources.Context.InformadoProcedureCode: </td>
+                                                            <td class="table-data-value clear-field" id="claimInformedProcedureCode"></td>
+
+                                                            <td class="table-data-label">@Resources.Context.InformadoProcedure: </td>
+                                                            <td class="table-data-value clear-field" id="claimInformedProcedureName" colspan="3"></td>
+
+                                                        </tr>
+                                                        <tr>
+                                                            <td class="table-data-label">@Resources.Context.Status: </td>
+                                                            <td class="table-data-value clear-field" id="claimStatus"></td>
+
+                                                            <td class="table-data-label">@Resources.Context.Rule: </td>
+                                                            <td class="table-data-value clear-field" colspan="5">
+                                                                <div id="claimRuleAbbreviation" class="f-l" style="margin-right:8px; font-weight:normal;"></div>
+                                                                <div id="claimRule" class="f-l"></div>
+                                                                &nbsp;&nbsp;<i class="claim-tooltip fas fa-info-circle" id="ruleInfo" data-toggle="tooltip"></i>
+                                                            </td>
+                                                        </tr>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                            @*<br />*@
+
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-12">
+                                            <div class="container uhc-containter">
+                                                <div class="dark-bg-div">
+                                                    <span class="details-table-label">&nbsp;&nbsp;@Resources.Context.Decision</span>
+                                                    <table class="table-data" style="background-color:#f2f2f2;">
+                                                        <tbody>
+                                                            <tr>
+                                                                <td rowspan="3" style="border-bottom:1px dotted #ccc; text-align:center; vertical-align:top;">
+                                                                    <div id="lblSelectedCount"></div>
+                                                                    <div id="lblApproveDenyContainer"><div id="lblApproveDeny"></div></div>
+                                                                    <div id="resultDescription"></div>
+                                                                    @*<div id="qty-action-btns-container">
+                                                                        <button id="btnApproveInformado" class="btn btn-xs btn-success">Aprovar Informado</button><br />
+                                                                        <button id="btnApproveCalculado" class="btn btn-xs btn-success">Aprovar Calculado</button><br />
+                                                                        <button id="btnDeny" class="btn btn-xs btn-danger">Recusar</button>
+
+                                                                    </div>*@
+                                                                    <div style="display:none;">
+                                                                        @*CAM-907 hiding toggle for now*@
+                                                                        <div class="checkbox">
+                                                                            <label>
+                                                                                <input type="checkbox" checked id="toggle-approve-deny" data-toggle="toggle" data-onstyle="success" data-offstyle="danger"
+                                                                                       data-on="Aprovar" data-off="Glosar" data-size="small" data-width="125">
+                                                                            </label>
+                                                                        </div>
+                                                                        <div class="checkbox disabled">
+                                                                            <label>
+                                                                                <input type="checkbox" checked id="toggle-informado-calculado" data-toggle="toggle" data-onstyle="primary" data-offstyle="primary"
+                                                                                       data-on="Val Informado" data-off="Val Calculado" data-size="small" data-width="125">
+                                                                            </label>
+                                                                        </div>
+                                                                    </div>
+                                                                </td>
+                                                                <td class="table-data-value-decisao" rowspan="3" style="border-bottom:1px dotted #ccc; padding-left:15px;">
+                                                                    @*CAM-907 hiding radio btns *@
+                                                                    <div style="display:none;">
+                                                                        <input checked type="radio" name="proceduresRadios" id="rdoThisProc" value="This"> <span id="decision-radio-this" class="decision-radio">Este procedimento</span><br />                  @*This procedure*@
+                                                                        <input type="radio" name="proceduresRadios" id="rdoSelectedProc" class="multRdo" value="Sel"> <span id="decision-radio-selected" class="decision-radio">Procedimentos selecionados (<span id="selectedCount"></span>)</span><br />     @*Selected procedures*@
+                                                                        <input type="radio" name="proceduresRadios" id="rdoRemainingProc" class="multRdo" value="Rem"> <span id="decision-radio-remaining" class="decision-radio">Procedimentos restantes (<span id="remainingCount"></span>)</span><br />       @*Remaining procedures*@
+                                                                        <input type="radio" name="proceduresRadios" id="rdoAllProc" class="multRdo" value="All"> <span id="decision-radio-all" class="decision-radio">Todos os procedimentos (<span id="associatedCount"></span>)</span>@*<br />*@              @*All procedures*@
+                                                                    </div>
+                                                                </td>
+
+                                                                <td class="table-data-label quant-field-item">@Resources.Context.QuantityBilled: </td>
+                                                                <td class="table-data-value-decisao quant-field-item"><input name="txtQtdInformada" id="txtQtdInformada" class="copyFields no-edit" type="text" value="" readonly /></td>
+
+                                                                <td class="table-data-label quant-field-item">@Resources.Context.QuantityDenied: </td>
+                                                                <td class="table-data-value-decisao quant-field-item"><input name="txtQtdGlosada" id="txtQtdGlosada" class="copyFields" type="number" min="0" value="" width="120" onkeyup="checkMax('txtQtdGlosada')" /></td>
+
+                                                                <td class="table-data-label quant-field-item" @*colspan="2"*@>@Resources.Context.QuantityApproved: </td>
+                                                                <td class="table-data-value-decisao quant-field-item"><input name="txtQtdAprovada" id="txtQtdAprovada" type="text" class="copyFields no-edit" value="" readonly /></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="table-data-label">@Resources.Context.BilledAmount: </td>
+                                                                <td class="table-data-value-decisao">
+                                                                    <input name="txtValInformado" id="txtValInformado" class="copyFields no-edit" type="text" value="" readonly />
+                                                                    <input type="hidden" name="txtBilledAmount" id="txtBilledAmount" class="clear-field" value="" />
+                                                                </td>
+
+                                                                <td class="table-data-label">@Resources.Context.AmountSaved: </td>
+                                                                <td class="table-data-value-decisao text-nowrap">
+                                                                    <input name="txtValGlosado" id="txtValGlosado" class="copyFields" type="text" value="" />
+                                                                </td>
+
+                                                                <td class="table-data-label" @*colspan="2"*@>@Resources.Context.ApprovedAmount: </td>
+                                                                <td class="table-data-value-decisao">
+                                                                    <input name="txtValAprovado" id="txtValAprovado" type="text" class="copyFields no-edit" value="" readonly />
+                                                                </td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="table-data-label calculado-display" title="Clique para exibir os valores individuais do Calculado.">
+                                                                    Val Calculado Total: @*"Click to display individual Calculado values."*@
+                                                                    <div id="calculado-label-spacer" class="calculado-row"></div>
+                                                                </td>
+                                                                <td class="table-data-value-decisao">
+                                                                    <input id="txtValCalculadoTotal" class="copyFields no-edit calculado-display" type="text" title="Clique para exibir os valores individuais do Calculado." value="" readonly /> <span class="calculado-display" title="Clique para exibir os valores individuais do Calculado.">▼</span>
+                                                                    <div id="calculado-input-spacer" class="calculado-row">
+                                                                        <span class="calculado-label">Calculado: </span><input id="txtValCalculado" class="copyFields-small no-edit" type="text" value="" readonly /><br />
+                                                                        <span class="calculado-label">Co Procedimento: </span><input id="txtValCoProcedimento" class="copyFields-small no-edit" type="text" value="" readonly /><br />
+                                                                        <span class="calculado-label">Calculado Filme: </span><input id="txtValCalculadoFilme" class="copyFields-small no-edit" type="text" value="" readonly />
+                                                                    </div>
+                                                                </td>
+                                                                <td class="table-data-label">&nbsp;</td>
+                                                                <td class="table-data-value-decisao">&nbsp;</td>
+                                                                <td class="table-data-value-decisao-r" title="Distribua o valor aprovado uniformemente em todas as linhas do grupo. (Distribute the approved amount evenly across all lines in the group.)"><input id="chkApplyToAllInGroup" type="checkbox" style="opacity:0.1;" disabled="disabled" />&nbsp;</td>
+                                                                <td class="table-data-label-r" title="Distribua o valor aprovado uniformemente em todas as linhas do grupo. (Distribute the approved amount evenly across all lines in the group.)"><span id="distDescription" style="opacity:0.1;">Distribua o valor aprovado uniformemente<br />em todas as linhas do grupo.&nbsp;&nbsp;<i class="claim-tooltip fas fa-info-circle" id="distributeEvenlyInfo" data-toggle="tooltip"></i></span></td>
+                                                            </tr>
+                                                            <tr id="down-adjust-row">
+                                                                <td @*colspan="2"*@></td>
+                                                                <td colspan="6" class="down-adjust-msg" id="claimDownAdjustMsg"></td>
+                                                            </tr>
+
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                            <br />
+
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="container uhc-containter">
+                                            <div class="col-md-6">
+
+                                                <span style="font-family: Verdana, sans-serif;font-size: 11px;color: #8f97a3;">@Resources.Context.GlosaTecnica:<br /></span>
+                                                @(Html.Kendo().DropDownListFor(x => x.DenialID)
+                                                    .Name("SelectDenialList")
+                                                    .Enable(true)
+                                                    .DataTextField("displayDescription")
+                                                    .DataValueField("DenialCode1")
+                                                    .DataSource(dataSource => dataSource.Read(read => read.Action("DenialCodeList", "Home").Data("getDenialTypeID")))
+                                                    .HtmlAttributes(new { style = "width:100%" })
+                                                    .OptionLabel(Resources.Context.SelectADenialCode)
+                                                    .Events(e =>
+                                                    {
+                                                        e.Select("show_DenialCodeSelection");
+                                                    })
+                                                )
+                                                <br />
+                                                <br />
+
+                                                <span style="font-family: Verdana, sans-serif;font-size: 11px;color: #8f97a3;">@Resources.Context.DenialJustification:<br /></span>
+                                                @(Html.Kendo().DropDownListFor(x => x.JustificationCode)
+                                                    .Name("SelectDenialJustificationList")
+                                                    .Enable(true)
+                                                    .DataTextField("displayDescription")
+                                                    .DataValueField("JustificationID")
+                                                    .DataSource(dataSource => dataSource.Read(read => read.Action("JustificationList", "Home")))
+                                                    .HtmlAttributes(new { style = "width:100%" })
+                                                    .OptionLabel(Resources.Context.SelectaJustificationCode)
+                                                )
+
+                                            </div>
+                                            <div class="col-md-6">
+                                                <span style="color: #8f97a3;">@Resources.Context.Notes:</span><br />
+                                                <textarea name="txtNotes" id="txtNotes" rows="5" maxlength="255"></textarea>
+                                                <div id="the-count">
+                                                    <span id="current">0</span>
+                                                    <span id="maximum">/ 255</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="container uhc-containter">
+                                            <div class="col-md-12">
+                                                <div id="completion-buttons">
+                                                    <button id="btnPreview2" type="button" class="btn btn-sm btn-primary completionButton" title="Prévia -- Clique para visualizar os cálculos da linha antes de salvar." data-toggle="modal" data-target="#preview-modal"><i class="fas fa-glasses"></i>&nbsp;&nbsp;Prévia</button>
+                                                    <button id="btnCompleteReview" type="button" class="btn btn-sm btn-success completionButton"><i class="fas fa-save"></i>&nbsp;&nbsp;Salvar</button>
+                                                    <button id="btnApproveAllRemaining" type="button" class="btn btn-sm btn-success completionButton" title="Você pode finalizar a reclamação clicando no botão 'Aprovar restante'. Isso definirá todas as linhas restantes para o status Aprovar. Quaisquer outras linhas desta reclamação que tenham sido negadas serão então enviadas para o Sisamil."><i class="fas fa-save"></i>&nbsp;&nbsp;Aprovar o restante</button>
+                                                    <button id="btnClear" type="button" class="btn btn-sm btn-danger completionButton"><i class="far fa-window-close"></i>&nbsp;&nbsp;@Resources.Context.Cancel</button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                    </div> <!-- table-responsive -->
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+
+
+            @* -------------------------------------------------------------- PANEL #5 - pnlHistory -------------------------------------------------------------- *@
+
+            <div class="uhc-pb-header" onclick="togglePanel('pnlHistory')">
+                <span class="uhc-pb-header-title"><span id="icon-expando-pnlHistory-closed">►</span><span id="icon-expando-pnlHistory-opened">▼</span>&nbsp;&nbsp;@Resources.Context.CompletedInventory</span>
+            </div>
+
+            <div class="uhc-pb-panel" id="pnlHistory">
+                <div>
+                    @(Html.Kendo().Grid<CTVAMIL_2.Models.uspGetUserHistory_Result>()
+                    .Name("GridHistory")
+                    .Filterable(filtering => filtering.Enabled(true))
+                    .Events(events => events
+                        .Change("onHistoryRowSelected")
+                        .DataBound("onHistoryDataBound")
+                    )
+                    .DataSource(dataSource => dataSource
+                        .Ajax()
+                        .Read(read => read.Action("GetUserHistory", "Home"))
+                        .PageSize(10000)
+                    )
+                    .Columns(columns =>
+                    {
+                        columns.Bound(c => c.ReferralMonth).Title(Resources.Context.RefMonth).Width("65px").HeaderHtmlAttributes(new { @title = Resources.Context.RefMonth });
+                        //columns.Bound(c => c.RobotReturnStatus).ClientTemplate("# if (RobotReturnStatus == 'Sucesso') { # <img width='16' height='16' alt='Warning'  src='" + Url.Content("~/Content/img/active.jpg") + "'/> # } else if (RobotReturnStatus == 'Falha') {# <img width='16' height='16' alt='active' src='" + Url.Content("~/content/img/warningYellow45.jpg") + "' /> # }   #").Width(30).Title(Resources.Context.Warning).Filterable(false);
+                        //columns.Bound(c => c.RobotReturnStatus).Title(Resources.Context.RobotStatus).Filterable(true).Width("70px").HeaderHtmlAttributes(new { @title = Resources.Context.RobotStatus });
+                        //columns.Bound(c => c.MOTIVO).Title(Resources.Context.Motivo).Filterable(true).Width("70px").HeaderHtmlAttributes(new { @title = Resources.Context.Motivo });
+                        columns.Bound(c => c.ProviderID).Title(Resources.Context.ProviderID).Width("75px").HeaderHtmlAttributes(new { @title = Resources.Context.ProviderID });
+                        columns.Bound(c => c.ProviderName).Title(Resources.Context.Provider).Width("150px").HeaderHtmlAttributes(new { @title = Resources.Context.Provider });
+                        columns.Bound(c => c.Batch).Title(Resources.Context.Batch).Width("90px").HeaderHtmlAttributes(new { @title = Resources.Context.Batch });
+                        columns.Bound(c => c.GuideNumber).Title(Resources.Context.GuideNumber).Width("90px").HeaderHtmlAttributes(new { @title = Resources.Context.GuideNumber }).HtmlAttributes(new { @title = "#=GuideNumber#" });
+                        columns.Bound(c => c.BeneficiaryID).Title(Resources.Context.BeneficiaryID).Width("80px").HeaderHtmlAttributes(new { @title = Resources.Context.BeneficiaryID });
+                        columns.Bound(c => c.BeneficiaryName).Title(Resources.Context.Beneficiary).Width("150px").HeaderHtmlAttributes(new { @title = Resources.Context.Beneficiary });
+                        columns.Bound(c => c.Identifier).Title(Resources.Context.Senha).Width("120px").HeaderHtmlAttributes(new { @title = Resources.Context.Senha });
+                        columns.Bound(c => c.ClaimType).Title(Resources.Context.ClaimType).Width("75px").HeaderHtmlAttributes(new { @title = Resources.Context.ClaimType });
+                        columns.Bound(c => c.DateOfService).Title(Resources.Context.DateOfService).Width("90px").HeaderHtmlAttributes(new { @title = Resources.Context.DateOfService });
+                        columns.Bound(c => c.InformedProcedureCode).Title(Resources.Context.InformadoProcedureCode).Width("75px").HeaderHtmlAttributes(new { @title = Resources.Context.InformadoProcedureCode }).HtmlAttributes(new { @title = "#=InformedProcedureCode#" });
+                        columns.Bound(c => c.InformedProcedureName).Title(Resources.Context.InformadoProcedure).Width("150px").HeaderHtmlAttributes(new { @title = Resources.Context.InformadoProcedure });
+                        columns.Bound(c => c.BilledAmount).Title(Resources.Context.BilledAmount).Width("75px").HeaderHtmlAttributes(new { @title = Resources.Context.BilledAmount });
+                        columns.Bound(c => c.ApprovedAmount).Title(Resources.Context.ApprovedAmount).Width("75px").HeaderHtmlAttributes(new { @title = Resources.Context.ApprovedAmount });
+                        columns.Bound(c => c.DeniedAmount).Title(Resources.Context.DeniedAmount).Width("75px").HeaderHtmlAttributes(new { @title = Resources.Context.DeniedAmount });
+                        columns.Bound(c => c.SituacaoContaCode).Title(Resources.Context.SituacaoContaStatus).Width("50px").HeaderHtmlAttributes(new { @title = Resources.Context.SituacaoContaStatus }).HtmlAttributes(new { style = "text-align: center;", @title = "#=SituacaoContaDescription#" });
+                        //columns.Bound(c => c.SituacaoContaDescription).Title(Resources.Context.SituacaoContaStatus).Width("150px").HeaderHtmlAttributes(new { @title = Resources.Context.SituacaoContaStatus });
+                        columns.Bound(c => c.UpdatedDate).Title("Atualizada").Width("70px").HeaderHtmlAttributes(new { @title = "Atualizada" });
+                        columns.Bound(c => c.Status).Title("Status").Width("70px").HeaderHtmlAttributes(new { @title = "Status" }).HtmlAttributes(new { @title = "#=LineStatus#" });
+                        columns.Bound(c => c.ErrorMessage).Title("Motivo").Width("150px").HeaderHtmlAttributes(new { @title = "Motivo" });
+                        columns.Bound(c => c.TechnicalDenial).Title(Resources.Context.GlosaTecnica).Width("60px").HeaderHtmlAttributes(new { @title = "Glosa Técnica" });
+                        columns.Bound(c => c.Position).Title("Seq.").Filterable(true).Width("50px").HeaderHtmlAttributes(new { @title = "Sequencia Item" });
+                        columns.Bound(c => c.ClaimLines).Title("Lin.").Filterable(true).Width("50px").HeaderHtmlAttributes(new { @title = "Qtd Linhas" });
+                        columns.Bound(c => c.ClaimDetailID).Title("CTV").Width("70px").HeaderHtmlAttributes(new { @title = "CTV Claim Detail ID" });
+                    })
+                    .Sortable()
+                    .Resizable(resize => resize.Columns(true))
+                    .Reorderable(reorder => reorder.Columns(true))
+                    .Scrollable(s => s.Height("348px"))
+                    //.Selectable(selectable => selectable
+                    //    .Mode(GridSelectionMode.Single))
+                    //.HtmlAttributes(new { style = "max-height: 310px" })
+                    .Groupable()
+                    //.ColumnMenu()
+                    .NoRecords("Sem registros encontrados.")
+                    //.Pageable(x => x.PageSizes(new List<object> { 10, 20, 50, 100, "all" }).Refresh(true))
+                    .Pageable(pager => pager
+                        .Refresh(true)
+                        .PageSizes(false)
+                        .Info(true)
+                        .Numeric(false)
+                        .PreviousNext(false)
+                    )
+                    //.ToolBar(tools => tools.Excel().Text("Exportar para Excel"))
+                    .ToolBar(e =>
+                    {
+                        e.Excel().Text("Exportar para Excel").HtmlAttributes(new { id = "exportExcelButton", @class = "floatRight" });
+                        e.Custom().Text("Guia de cores").HtmlAttributes(new { id = "customButton", @class = "floatRight" });
+                    })
+                    .Excel(excel => excel
+                    .FileName("CONTAS_CONCLUÍDAS.xlsx")
+                    .Filterable(true)
+                    .ProxyURL(Url.Action("Excel_Export_Save", "GridHistory"))
+                )
+                )
+                    <br />
+                    <br />
+                    <br />
+                </div>
+            </div>
+
+        </div>
+
+        @*<div id="result"></div>*@
+
+
+        &nbsp;<br />
+
+
+
+        <div style="height:700px;"></div>
+    </div>
+</div>  <!-- row -->
+
+<div class="alert-box" id="alertBox">
+    <span class="alert-box-closer" onclick="$('#alertBox').toggle();">&times;</span>
+    <span id="alert-message"></span>
+</div>
+<div id="changes" style="display:none;"></div>
+
+@*Assigned To Modal*@
+<div class="modal fade" id="assignment-modal">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <!-- Modal Header -->
+            <div class="modal-header">
+                <h4 class="modal-title"> @Resources.Context.AssignReAssignReviewer</h4>
+                <button type="button" class="close" data-dismiss="modal">×</button>
+            </div>
+
+            <!-- Modal body -->
+            <div class="modal-body">
+                Dropdown goes here.
+            </div>
+
+            <!-- Modal footer -->
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary">@Resources.Context.Save </button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@*Preview Modal*@
+<div class="modal fade" id="preview-modal" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable" style="width:1000px;" role="document">
+        <div class="modal-content">
+            <div class="modal-header" style="background-color:#428bca; color:#ffffff; border-radius:6px 6px 0 0;">
+                <h5 class="modal-title" id="exampleModalLongTitle">Prévia</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" style="width:100%;">
+                <div>
+                    @(Html.Kendo().Grid<CTVAMIL_2.Models.uspPreviewClaimLines_Result>()
+                            .Name("GridPreview")
+                            .AutoBind(false)
+                            .Events(events => events
+                                .DataBound("Preview_Databound")
+                            )
+                            .DataSource(dataSource => dataSource
+                                .Ajax()
+                                .Read(read => read.Action("GetClaimLinesPreview", "Home").Data("GetPreviewParams"))
+                            .PageSize(10)
+                            )
+                            .Columns(columns =>
+                            {
+                                columns.Bound(c => c.LineNumber).Title("Line number").Width("70px").HeaderHtmlAttributes(new { @title = "Line number" });
+                                columns.Bound(c => c.BilledAmount).Title("Val Informado").Width("100px").HeaderHtmlAttributes(new { @title = "Val Informado" });
+                                columns.Bound(c => c.ValCalculado).Title("Val Calculado*").Width("100px").HeaderHtmlAttributes(new { @title = "Val Calculado: Esta é a soma de ValCoProcedimento, ValCalculadoFilme, e ValCalculado." });
+                                columns.Bound(c => c.ValorGlosado).Title("Val Glosado").Width("100px").HeaderHtmlAttributes(new { @title = "Val Glosado" });
+                                columns.Bound(c => c.ApprovedAmount).Title("Val Aprovado").Width("100px").HeaderHtmlAttributes(new { @title = "Val Aprovado" });
+                                columns.Bound(c => c.QuantityBilled).Title("Qtd").Width("50px").HeaderHtmlAttributes(new { @title = "Qtd Informada" });
+                                columns.Bound(c => c.ItemRealizationDate).Title("Data").Width("70px").HeaderHtmlAttributes(new { @title = "Data de realização do item" });
+                            })
+                            .Sortable()
+                            .Resizable(resize => resize.Columns(true))
+                            .Scrollable(s => s.Height("248px"))
+                            .HtmlAttributes(new { style = "max-height: 310px" })
+                            .NoRecords("Sem registros encontrados.")
+                            .Pageable(x => x.PageSizes(new List<object> { 10, 20, 50, 100, "all" }).Refresh(true))
+                        )
+                </div>
+
+
+
+
+                <span class="sm-note">* Esta é a soma de ValCoProcedimento, ValCalculadoFilme e ValCalculado.</span>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="completedColorGuide">
+
+    <p>Estas são as condições de status da rede "CONTAS CONCLUÍDAS":</p> @*These are the status conditions for the “CONTAS CONCLUÍDAS” grid:*@
+
+    <p>
+        <span id="keyPreparado" class="colorKeys">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><b>Preparado</b> &mdash; A linha foi completada e será enviada para o serviço web quando todas as linhas desta conta estiverem completas. (sem cor de fundo)<br />    @*The line has been completed and will be sent to the web service when all lines for this conta are completed. (no color background)*@
+        <span id="keyEnviando" class="colorKeys highlighted-row-yellow">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><b>Enviando</b> &mdash; A linha está atualmente em processo de envio para o serviço web. (amarelo)<br />  @*The line is currently in the process of being sent to the web service. (yellow)*@
+        <span id="keyEnviandoWS" class="colorKeys highlighted-row-green">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><b>Enviado para serviço da web</b> &mdash; A linha foi submetida com sucesso ao serviço web. (verde)<br /> @*The line has been successfully submitted to the web service. (green)*@
+        <span id="keyTentando" class="colorKeys highlighted-row-orange">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><b>Tentando novamente</b> &mdash; A linha está em processo de ser reenviada para o serviço web. Essa situação ocorre quando outra linha diferente no lote de serviço da Web enviado foi recusada devido a um erro. (laranja)<br />  @*The line is in the process of being re-sent to the web service. This situation occurs when another different line in the submitted web service batch has been declined due to error. (orange)*@
+        <span id="keyErro" class="colorKeys highlighted-row-red">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span><b>Erro de serviço da web</b> &mdash; A linha foi recusada pelo serviço da Web devido a um erro. Não será reenviado. (vermelho)    @*The line has been declined by the web service due to an error. It will not be resubmitted. (red)*@
+    </p>
+
+    <p>As linhas concluídas são exibidas na grade até que a Data Final do Mês de Referência seja atingida.</p>   @*Completed lines are displayed in the grid until the End Date for their Reference Month is reached.*@
+
+</div>
+
+
+@*<div id="item-details" class="clear-field"></div>*@
+
+
+<div id="amthldr" style="color:#ccc; font-size:1px;"></div>

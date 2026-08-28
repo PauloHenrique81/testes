@@ -1,0 +1,15 @@
+---
+description: Não adicionar comentários no código durante o desenvolvimento
+alwaysApply: true
+---
+
+# Sem comentários no desenvolvimento
+
+Durante implementação, correções e refatorações neste projeto:
+
+- **Não adicionar** comentários novos (`//`, `/* */`, `///`, `@* *@`, `<!-- -->`, `#`, etc.).
+- **Não adicionar** comentários explicativos, TODOs, notas de revisão ou trechos comentados “para referência”.
+- **Manter** comentários que já existem no arquivo, salvo se o usuário pedir remoção ou a alteração exigir atualizá-los.
+- **Só adicionar comentário** quando o usuário pedir explicitamente.
+
+Priorize código autoexplicativo (nomes claros, métodos pequenos, estrutura simples) em vez de comentários.

@@ -1,0 +1,167 @@
+@if (Session["AUTH"] != null)
+{
+    if (Session["AUTH"].ToString() != "True")
+    {
+        Response.Redirect(Url.Action("Login", "Home"));
+    }
+}
+else
+{
+    Response.Redirect(Url.Action("Login", "Home"));
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title</title>
+    @Scripts.Render("~/bundles/modernizr")
+    <!--This bundle was moved by the Telerik VS Extensions for compatibility reasons-->
+    @Scripts.Render("~/bundles/jquery")
+    <link href="@Url.Content("~/Content/kendo/2018.3.911/kendo.common-bootstrap.min.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/kendo/2018.3.911/kendo.mobile.all.min.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/kendo/2018.3.911/kendo.fiori.min.css")" rel="stylesheet" type="text/css" />
+    @*<link href="@Url.Content("~/Content/kendo/2018.3.911/kendo.blueopal.min.css")" rel="stylesheet" type="text/css" />*@
+    <link href="@Url.Content("~/Content/FontAwesome/css/all.min.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/c3.css")" rel="stylesheet" type="text/css" />
+    <script src="@Url.Content("~/Scripts/kendo/2018.3.911/jquery.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/kendo/2018.3.911/jszip.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/kendo/2018.3.911/kendo.all.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/kendo/2018.3.911/kendo.aspnetmvc.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/kendo.modernizr.custom.js")"></script>
+    <script src="@Url.Content("~/Scripts/d3.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/c3.js")"></script>
+    <script src="@Url.Content("~/Scripts/prepAccentsLigaturesForJS.js")"></script>
+    <script src="@Url.Content("~/Scripts/innersvg.js")"></script>
+    <script src="@Url.Content("~/Scripts/bootstrap-session-timeout.js")"></script>
+    <script charset="utf-8" src="@Url.Content("~/Scripts/cultures/kendo.culture.pt-BR.min.js")"></script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            kendo.culture("pt-BR");
+
+            $('#server-details').mouseover(function () {
+                $('#server-details').css({ 'opacity': '.8' });
+            });
+            $('#server-details').mouseout(function () {
+                $('#server-details').css({ 'opacity': '.0' });
+            });
+        });
+    </script>
+
+    @Styles.Render("~/Content/css")
+
+</head>
+<body>
+    <div class="navbar navbar-inverse navbar-fixed-top" style="background-color:#000;">
+        <div class="container-fluid">
+            <div class="navbar-header">
+                <img src="~/Content/img/CTVamil_blk_sm.png" id="nav_logo" />
+                <div>
+                    <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#myNavbar">
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                        <span class="icon-bar"></span>
+                    </button>
+                </div>
+            </div>
+            <div class="navbar-collapse collapse" id="myNavbar">
+                <ul class="nav navbar-nav amil-nav">
+                    <li>@Html.ActionLink(Resources.Context.Inventory, "Index", "Home")</li>
+
+                    @if (CTVAMIL_2.Controllers.HomeController.GetUsersRole() == 14 || CTVAMIL_2.Controllers.HomeController.GetUsersRole() == 15 || CTVAMIL_2.Controllers.HomeController.GetUsersRole() == 16)
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                Gerir<span class="caret"></span>
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                                <li>
+                                    @Html.ActionLink("Regras", "Rules", "Home")
+                                </li>
+                                <li>
+                                    @Html.ActionLink(Resources.Context.UserDetail, "frmAnalystProfileUI", "Home") @*Users*@
+                                </li>
+                                <li>
+                                    @Html.ActionLink(Resources.Context.UpdateProviderAssignments, "frmProviderAssignmentsUI", "Home") @*Provider Assignments*@
+                                </li>
+                                <li>
+                                    @Html.ActionLink(Resources.Context.RefMonth, "frmReferenceMonthUI", "Home")
+                                </li>
+                                @if (CTVAMIL_2.Controllers.HomeController.GetUsersRole() == 15 || CTVAMIL_2.Controllers.HomeController.GetUsersRole() == 16)
+                                {
+                                    <li>
+                                        @Html.ActionLink(Resources.Context.ProviderUpload, "frmProviderUpLoadUI", "Home")
+                                    </li>
+                                }
+                                <li>
+                                    @Html.ActionLink("Documentos", "Documents", "Home")
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="navbarDropdownRelatorios" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                Relatórios<span class="caret"></span>
+                            </a>
+                            <ul class="dropdown-menu" aria-labelledby="navbarDropdownRelatorios">
+                                <li>
+                                    @Html.ActionLink("Logs DML", "Logs", "Home")
+                                </li>
+                            </ul>
+                        </li>
+                    }
+
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            @Resources.Context.Information<span class="caret"></span>
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <li><a href="~/Docs/RegrasTecnicas.xlsx"><img src="~/Content/img/icon-XLS.png" />&nbsp;&nbsp;Regras Técnicas</a></li>
+                            <li class="divider"></li>
+                            <li><a href="~/Docs/REGRA_1_LINHA_DE_INFUSAO_FOTOSSENSIVEL.xlsx"><img src="~/Content/img/icon-XLS.png" />&nbsp;&nbsp;REGRA 1 LINHA DE INFUSAO FOTOSSENSIVEL</a></li>
+                            <li><a href="~/Docs/REGRA_3_ LINHA_DE_INFUSAO_PVC_FREE.xlsx"><img src="~/Content/img/icon-XLS.png" />&nbsp;&nbsp;REGRA 3 LINHA DE INFUSAO PVC FREE</a></li>
+                            <li><a href="~/Docs/REGRAS_DE_DERMATOLOGIA_1_a_8.xlsx"><img src="~/Content/img/icon-XLS.png" />&nbsp;&nbsp;REGRAS DE DERMATOLOGIA 1 a 8</a></li>
+                            <li><a href="~/Docs/REGRAS_DE_DIALISE_1_e_2.xlsx"><img src="~/Content/img/icon-XLS.png" />&nbsp;&nbsp;REGRAS DE DIÁLISE 1 e 2</a></li>
+                            <li><a href="~/Docs/REGRAS_DE_FISIOTERAPIA_1_a_12.xlsx"><img src="~/Content/img/icon-XLS.png" />&nbsp;&nbsp;REGRAS DE FISIOTERAPIA 1 á  12</a></li>
+                        </ul>
+                    </li>
+
+                    <li>@Html.ActionLink("Métricos", "Metrics", "Home")</li>
+                </ul>
+                <ul class="nav navbar-nav navbar-right amil-nav">
+                    <li><a>Olá @System.Web.HttpContext.Current.Session["USERNAME"].ToString()</a></li>
+                    <li>@Html.ActionLink(@Resources.Context.Logout, "Logout", "Home")</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="body-content">
+
+        @RenderBody()
+        @*<hr />*@
+        <footer>
+            @*<p>&copy; @DateTime.Now.Year - My ASP.NET Application</p>*@
+            @*<p><text>@Session["USERNAME"].ToString()</text>, <text>@Session["USER"].ToString()</text>, auth=<text>@Session["AUTH"].ToString()</text>, session ends in about <span id="sessionEnds"></span> minutes.</p>*@
+        </footer>
+    </div>
+    <div id="server-details"><b>Server:</b> @CTVAMIL_2.Controllers.HomeController.GetServer()</div>
+
+    @Scripts.Render("~/bundles/bootstrap")
+    @RenderSection("scripts", required: false)
+    <!-- @typeof(CTVAMIL_2.MvcApplication).Assembly.GetName().FullName; -->
+
+    <script language="javascript" type="text/javascript">
+        $(document).ready(function () {
+            $.sessionTimeout({
+                keepAliveUrl: '@Url.Content("~/KeepSessionAlive.ashx")',
+                logoutUrl: '@Url.Action("Logout", "Home")',
+                redirUrl: '@Url.Action("SessionExpired", "Home")'
+            });
+
+            //console.log('Timeout: ' + @Session.Timeout.ToString());
+        });
+    </script>
+</body>
+</html>
+

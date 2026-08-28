@@ -1,0 +1,1482 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.1.0.0\build\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props" Condition="Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.1.0.0\build\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" />
+  <Import Project="..\packages\Microsoft.Net.Compilers.1.0.0\build\Microsoft.Net.Compilers.props" Condition="Exists('..\packages\Microsoft.Net.Compilers.1.0.0\build\Microsoft.Net.Compilers.props')" />
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>
+    </ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{B77CDFF4-7D29-4EC7-B43E-F29C73B72CCD}</ProjectGuid>
+    <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>CTVAMIL_2</RootNamespace>
+    <AssemblyName>CTVAMIL_2</AssemblyName>
+    <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
+    <MvcBuildViews>false</MvcBuildViews>
+    <UseIISExpress>true</UseIISExpress>
+    <IISExpressSSLPort />
+    <IISExpressAnonymousAuthentication />
+    <IISExpressWindowsAuthentication />
+    <IISExpressUseClassicPipelineMode />
+    <UseGlobalApplicationHostFile />
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+    <SccProjectName>SAK</SccProjectName>
+    <SccLocalPath>SAK</SccLocalPath>
+    <SccAuxPath>SAK</SccAuxPath>
+    <SccProvider>SAK</SccProvider>
+    <Use64BitIISExpress />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Aspose.Cells, Version=25.9.0.0, Culture=neutral, PublicKeyToken=716fcc553a201e56, processorArchitecture=MSIL">
+      <HintPath>..\packages\Aspose.Cells.25.9.0\lib\net40\Aspose.Cells.dll</HintPath>
+    </Reference>
+    <Reference Include="ClosedXML, Version=0.94.2.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\ClosedXML.0.94.2\lib\net40\ClosedXML.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="DocumentFormat.OpenXml, Version=2.5.5631.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\packages\DocumentFormat.OpenXml.2.7.2\lib\net40\DocumentFormat.OpenXml.dll</HintPath>
+    </Reference>
+    <Reference Include="Elmah, Version=1.2.13605.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\elmah.corelibrary.1.2\lib\Elmah.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Elmah.Mvc, Version=2.1.2.1389, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Elmah.Mvc.2.1.2\lib\net40\Elmah.Mvc.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="EntityFramework.SqlServer, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
+      <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="EPPlus, Version=8.2.0.0, Culture=neutral, PublicKeyToken=ea159fdaa78159a1, processorArchitecture=MSIL">
+      <HintPath>..\packages\EPPlus.8.2.0\lib\net35\EPPlus.dll</HintPath>
+    </Reference>
+    <Reference Include="EPPlus.Interfaces, Version=8.1.0.0, Culture=neutral, PublicKeyToken=a694d7f3b0907a61, processorArchitecture=MSIL">
+      <HintPath>..\packages\EPPlus.Interfaces.8.1.0\lib\net35\EPPlus.Interfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="ExcelNumberFormat, Version=1.0.3.0, Culture=neutral, PublicKeyToken=23c6f5d73be07eca, processorArchitecture=MSIL">
+      <HintPath>..\packages\ExcelNumberFormat.1.0.3\lib\net20\ExcelNumberFormat.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="FastMember, Version=1.3.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\FastMember.1.3.0\lib\net45\FastMember.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Grpc.Core, Version=2.0.0.0, Culture=neutral, PublicKeyToken=d754f35622e28bad, processorArchitecture=MSIL">
+      <HintPath>..\packages\Grpc.Core.2.46.6\lib\net45\Grpc.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Grpc.Core.Api, Version=2.0.0.0, Culture=neutral, PublicKeyToken=d754f35622e28bad, processorArchitecture=MSIL">
+      <HintPath>..\packages\Grpc.Core.Api.2.46.6\lib\net45\Grpc.Core.Api.dll</HintPath>
+    </Reference>
+    <Reference Include="Kendo.Mvc">
+      <HintPath>..\lib\KENDOUIMVC\2018.3.911.545\Kendo.Mvc.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Kendo.Mvc.Export">
+      <HintPath>..\lib\KENDOUIMVC\2018.3.911.545\export\binaries\net40\Kendo.Mvc.Export.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform, Version=1.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.1.0.0\lib\net45\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="Newtonsoft.Json, Version=12.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.12.0.2\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="System" />
+    <Reference Include="System.Buffers, Version=4.0.2.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Buffers.4.4.0\lib\netstandard1.1\System.Buffers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Data" />
+    <Reference Include="System.DirectoryServices.AccountManagement" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Memory, Version=4.0.1.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Memory.4.5.3\lib\netstandard1.1\System.Memory.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.Http.Formatting, Version=5.2.7.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.Client.5.2.7\lib\net45\System.Net.Http.Formatting.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=4.0.4.1, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.4.5.2\lib\netstandard1.0\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Web.DynamicData" />
+    <Reference Include="System.Web.Entity" />
+    <Reference Include="System.Web.ApplicationServices" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Web.Helpers, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.3.0\lib\net45\System.Web.Helpers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Http, Version=5.2.7.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.Core.5.2.7\lib\net45\System.Web.Http.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Http.WebHost, Version=5.2.7.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.WebHost.5.2.7\lib\net45\System.Web.Http.WebHost.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Mvc, Version=5.3.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Mvc.5.3.0\lib\net45\System.Web.Mvc.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.Razor.3.3.0\lib\net45\System.Web.Razor.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.3.0\lib\net45\System.Web.WebPages.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages.Deployment, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.3.0\lib\net45\System.Web.WebPages.Deployment.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Web.WebPages.Razor, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebPages.3.3.0\lib\net45\System.Web.WebPages.Razor.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Web.Abstractions" />
+    <Reference Include="System.Web.Routing" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Web.Services" />
+    <Reference Include="System.EnterpriseServices" />
+    <Reference Include="Microsoft.Web.Infrastructure, Version=1.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <Private>True</Private>
+      <HintPath>..\packages\Microsoft.Web.Infrastructure.1.0.0.0\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.Http">
+    </Reference>
+    <Reference Include="System.Net.Http.WebRequest">
+    </Reference>
+    <Reference Include="System.Web.Optimization">
+      <HintPath>..\packages\Microsoft.AspNet.Web.Optimization.1.1.3\lib\net40\System.Web.Optimization.dll</HintPath>
+    </Reference>
+    <Reference Include="Telerik.Documents.SpreadsheetStreaming">
+      <HintPath>..\lib\KENDOUIMVC\2018.3.911.545\spreadsheet\binaries\net40\Telerik.Documents.SpreadsheetStreaming.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Telerik.Web.Spreadsheet">
+      <HintPath>..\lib\KENDOUIMVC\2018.3.911.545\spreadsheet\binaries\net40\Telerik.Web.Spreadsheet.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Telerik.Windows.Documents.Core">
+      <HintPath>..\lib\KENDOUIMVC\2018.3.911.545\spreadsheet\binaries\net40\Telerik.Windows.Documents.Core.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Telerik.Windows.Documents.Fixed">
+      <HintPath>..\lib\KENDOUIMVC\2018.3.911.545\spreadsheet\binaries\net40\Telerik.Windows.Documents.Fixed.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Telerik.Windows.Documents.Flow">
+      <HintPath>..\lib\KENDOUIMVC\2018.3.911.545\spreadsheet\binaries\net40\Telerik.Windows.Documents.Flow.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Telerik.Windows.Documents.Flow.FormatProviders.Pdf">
+      <HintPath>..\lib\KENDOUIMVC\2018.3.911.545\spreadsheet\binaries\net40\Telerik.Windows.Documents.Flow.FormatProviders.Pdf.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Telerik.Windows.Documents.Spreadsheet">
+      <HintPath>..\lib\KENDOUIMVC\2018.3.911.545\spreadsheet\binaries\net40\Telerik.Windows.Documents.Spreadsheet.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Telerik.Windows.Documents.Spreadsheet.FormatProviders.OpenXml">
+      <HintPath>..\lib\KENDOUIMVC\2018.3.911.545\spreadsheet\binaries\net40\Telerik.Windows.Documents.Spreadsheet.FormatProviders.OpenXml.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Telerik.Windows.Documents.Spreadsheet.FormatProviders.Pdf">
+      <HintPath>..\lib\KENDOUIMVC\2018.3.911.545\spreadsheet\binaries\net40\Telerik.Windows.Documents.Spreadsheet.FormatProviders.Pdf.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Telerik.Windows.Zip">
+      <HintPath>..\lib\KENDOUIMVC\2018.3.911.545\spreadsheet\binaries\net40\Telerik.Windows.Zip.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="Telerik.Windows.Zip.Extensions">
+      <HintPath>..\lib\KENDOUIMVC\2018.3.911.545\spreadsheet\binaries\net40\Telerik.Windows.Zip.Extensions.dll</HintPath>
+      <Private>True</Private>
+    </Reference>
+    <Reference Include="WebGrease">
+      <Private>True</Private>
+      <HintPath>..\packages\WebGrease.1.5.2\lib\WebGrease.dll</HintPath>
+    </Reference>
+    <Reference Include="Antlr3.Runtime">
+      <Private>True</Private>
+      <HintPath>..\packages\Antlr.3.4.1.9004\lib\Antlr3.Runtime.dll</HintPath>
+    </Reference>
+    <Reference Include="WindowsBase" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="App_GlobalResources\Context.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Context.resx</DependentUpon>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="App_GlobalResources\Context.en-US.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Context.en-US.resx</DependentUpon>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="App_GlobalResources\Context.pt-BR.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>Context.pt-BR.resx</DependentUpon>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Compile>
+    <Compile Include="App_Start\BundleConfig.cs" />
+    <Compile Include="App_Start\FilterConfig.cs" />
+    <Compile Include="App_Start\RouteConfig.cs" />
+    <Compile Include="App_Start\WebApiConfig.cs" />
+    <Compile Include="Controllers\FileAPIController.cs" />
+    <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Global.asax.cs">
+      <DependentUpon>Global.asax</DependentUpon>
+    </Compile>
+    <Compile Include="Helpers\AmilED.cs" />
+    <Compile Include="KeepSessionAlive.ashx.cs">
+      <DependentUpon>KeepSessionAlive.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="Models\CTV_AMIL.Context.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>CTV_AMIL.Context.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\CTV_AMIL.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\CTV_AMIL.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>CTV_AMIL.edmx</DependentUpon>
+    </Compile>
+    <Compile Include="Models\CTV_AMIL1.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>CTV_AMIL.edmx</DependentUpon>
+    </Compile>
+    <Compile Include="Models\DenialCode.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\DialysisFilter.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\Document.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\FileResult.cs" />
+    <Compile Include="Models\frmAnalystProfile.cs" />
+    <Compile Include="Models\frmAnalystProfileDetail.cs" />
+    <Compile Include="Models\frmProviderAssignmentDetail.cs" />
+    <Compile Include="Models\frmProviderAssignments.cs" />
+    <Compile Include="Models\frmProviderUpload.cs" />
+    <Compile Include="Models\frmReferenceMonth.cs" />
+    <Compile Include="Models\frmReferenceMonthDetail.cs" />
+    <Compile Include="Models\Index.cs" />
+    <Compile Include="Models\Justification.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\OutpatientDialysi.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\ProviderAssignmentSearchKey.cs" />
+    <Compile Include="Models\QuantityVsMultipleCode.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\RequiredEfAttribute.cs" />
+    <Compile Include="Models\TipoDeGuia.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\UserDetail.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetActiveReferenceMonthList_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetAllUserClaimDetailForGrid_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetAmilWSExceptions_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetAmilWSGlosasInProcess_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetAmilWSRequestResponse_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetAssociatedProcedures_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetClaim_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetDecisionValues_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetDoctors_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetDuplicateDoctorsAssignments_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetDuplicateNursesAssignments_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetExcludedProviderCountByRule_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetManagers_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetNurses_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetNurseTitles_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetProfileStatusList_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetProviderAssignmentsByProviderIDSet_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetProviderAssignments_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetProviderBatches_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetReferenceMonthByID_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetReferenceMonthByReferenceMonthID_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetReferenceMonthsV2_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetReferenceMonths_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetReviewerRoles_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetReviewTypes_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetRuleCountSummary_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetRuleEntities_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspLogDML_Listar_Result.cs" />
+    <Compile Include="Models\uspLogDML_Regras_Listar_Result.cs" />
+    <Compile Include="Models\uspGetRules_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetTeams_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetUserBatchHeaderInventory_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetUserClaimDetailForGrid_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetUserHeaderInventory_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetUserHistory_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetUserProfileDetail_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetUserProfile_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspGetUserProviders_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspKpiCardsDatapoints_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspKpiClaimCountByDueDate_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspKpiClaimCountByRule_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspKpiClaimCountByStatus_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspKpiClaimDollarsByDueDate_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspKpiClaimDollarsByRule_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspKpiClaimDollarsByStatus_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspPreviewClaimLines_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspProviderExclusions_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspSearchProviderAssignments_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\uspSearchProvider_Result.cs">
+      <DependentUpon>CTV_AMIL.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Services\ImportDMLService.cs" />
+    <Compile Include="Services\LogDMLService.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Content\bootstrap-toggle.css" />
+    <Content Include="Content\bootstrap.css" />
+    <Content Include="Content\bootstrap.min.css" />
+    <Content Include="Content\bootstrap2-toggle.css" />
+    <Content Include="Content\c3.css" />
+    <Content Include="Content\c3.min.css" />
+    <Content Include="Content\FontAwesome\css\all.min.css" />
+    <Content Include="Content\FontAwesome\webfonts\fa-brands-400.svg" />
+    <Content Include="Content\FontAwesome\webfonts\fa-regular-400.svg" />
+    <Content Include="Content\FontAwesome\webfonts\fa-solid-900.svg" />
+    <Content Include="Content\img\active.jpg" />
+    <Content Include="Content\img\add-icon.png" />
+    <Content Include="Content\img\AMILLOGO3.png" />
+    <Content Include="Content\img\Amil_583DFF.png" />
+    <Content Include="Content\img\blackHex.png" />
+    <Content Include="Content\img\BrightRed28Background.jpg" />
+    <Content Include="Content\img\BrightRed45.jpg" />
+    <Content Include="Content\img\BrightRedRing45.jpg" />
+    <Content Include="Content\img\burntOrange.png" />
+    <Content Include="Content\img\check_img.png" />
+    <Content Include="Content\img\CTV ICON.png" />
+    <Content Include="Content\img\CTVAmil30by100blueCircle.jpg" />
+    <Content Include="Content\img\CTVAMILLOGINSCREEN4.jpg" />
+    <Content Include="Content\img\CTVAMILLOGINSCREEN5.jpg" />
+    <Content Include="Content\img\CTVAMILLOGO.jpg" />
+    <Content Include="Content\img\CTVAMILLOGO2.jpg" />
+    <Content Include="Content\img\CTVAMILLOGOHOMESCREEN.png" />
+    <Content Include="Content\img\CTVamil_blk_sm.png" />
+    <Content Include="Content\img\CTVamil_trans_sm.png" />
+    <Content Include="Content\img\darkGreenHex.png" />
+    <Content Include="Content\img\erro.png" />
+    <Content Include="Content\img\greenA28.jpg" />
+    <Content Include="Content\img\icon-DOC.png" />
+    <Content Include="Content\img\icon-DOCX.png" />
+    <Content Include="Content\img\icon-FLDR.png" />
+    <Content Include="Content\img\icon-PDF.png" />
+    <Content Include="Content\img\icon-PPT.png" />
+    <Content Include="Content\img\icon-PPTX.png" />
+    <Content Include="Content\img\icon-TXT.png" />
+    <Content Include="Content\img\icon-XLS.png" />
+    <Content Include="Content\img\icon-XLSX.png" />
+    <Content Include="Content\img\icon-ZIP.png" />
+    <Content Include="Content\img\inactive.jpg" />
+    <Content Include="Content\img\LoginScreenLogo.png" />
+    <Content Include="Content\img\logo-amil-300x107_0.png" />
+    <Content Include="Content\img\logo_CTVAMIL.png" />
+    <Content Include="Content\img\logo_CTVAMIL_sm.png" />
+    <Content Include="Content\img\logo_CTVAMIL_sm_blk.png" />
+    <Content Include="Content\img\logo_CTVAMIL_sm_trn.png" />
+    <Content Include="Content\img\logo_CTVAMIL_sm_trn2.png" />
+    <Content Include="Content\img\logo_CTVAMIL_sm_wht.png" />
+    <Content Include="Content\img\OrangeD28.jpg" />
+    <Content Include="Content\img\orangeHex.png" />
+    <Content Include="Content\img\processingHex28.png" />
+    <Content Include="Content\img\purpleHex.png" />
+    <Content Include="Content\img\RedA45B.jpg" />
+    <Content Include="Content\img\redHex.png" />
+    <Content Include="Content\img\reg_dupli.png" />
+    <Content Include="Content\img\roundClock20.jpg" />
+    <Content Include="Content\img\search.jpg" />
+    <Content Include="Content\img\searchicon.png" />
+    <Content Include="Content\img\search_icon.png" />
+    <Content Include="Content\img\shim.gif" />
+    <Content Include="Content\img\timeout-icon.png" />
+    <Content Include="Content\img\Warning.png" />
+    <Content Include="Content\img\warningCircle.jpg" />
+    <Content Include="Content\img\WarningHS.png" />
+    <Content Include="Content\img\warningYellow45.jpg" />
+    <Content Include="Content\img\YellowT28.jpg" />
+    <Content Include="Content\img\YellowT28.png" />
+    <Content Include="Content\kendo\2018.3.911\Black\editor.png" />
+    <Content Include="Content\kendo\2018.3.911\Black\imagebrowser.png" />
+    <Content Include="Content\kendo\2018.3.911\Black\indeterminate.gif" />
+    <Content Include="Content\kendo\2018.3.911\Black\loading-image.gif" />
+    <Content Include="Content\kendo\2018.3.911\Black\loading.gif" />
+    <Content Include="Content\kendo\2018.3.911\Black\loading_2x.gif" />
+    <Content Include="Content\kendo\2018.3.911\Black\markers.png" />
+    <Content Include="Content\kendo\2018.3.911\Black\markers_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Black\slider-h.gif" />
+    <Content Include="Content\kendo\2018.3.911\Black\slider-v.gif" />
+    <Content Include="Content\kendo\2018.3.911\Black\sprite.png" />
+    <Content Include="Content\kendo\2018.3.911\Black\sprite_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Black\sprite_kpi.png" />
+    <Content Include="Content\kendo\2018.3.911\Black\sprite_kpi_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\BlueOpal\editor.png" />
+    <Content Include="Content\kendo\2018.3.911\BlueOpal\imagebrowser.png" />
+    <Content Include="Content\kendo\2018.3.911\BlueOpal\indeterminate.gif" />
+    <Content Include="Content\kendo\2018.3.911\BlueOpal\loading-image.gif" />
+    <Content Include="Content\kendo\2018.3.911\BlueOpal\loading.gif" />
+    <Content Include="Content\kendo\2018.3.911\BlueOpal\loading_2x.gif" />
+    <Content Include="Content\kendo\2018.3.911\BlueOpal\markers.png" />
+    <Content Include="Content\kendo\2018.3.911\BlueOpal\markers_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\BlueOpal\slider-h.gif" />
+    <Content Include="Content\kendo\2018.3.911\BlueOpal\slider-v.gif" />
+    <Content Include="Content\kendo\2018.3.911\BlueOpal\sprite.png" />
+    <Content Include="Content\kendo\2018.3.911\BlueOpal\sprite_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\BlueOpal\sprite_kpi.png" />
+    <Content Include="Content\kendo\2018.3.911\BlueOpal\sprite_kpi_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Bootstrap\editor.png" />
+    <Content Include="Content\kendo\2018.3.911\Bootstrap\imagebrowser.png" />
+    <Content Include="Content\kendo\2018.3.911\Bootstrap\indeterminate.gif" />
+    <Content Include="Content\kendo\2018.3.911\Bootstrap\loading-image.gif" />
+    <Content Include="Content\kendo\2018.3.911\Bootstrap\loading.gif" />
+    <Content Include="Content\kendo\2018.3.911\Bootstrap\loading_2x.gif" />
+    <Content Include="Content\kendo\2018.3.911\Bootstrap\markers.png" />
+    <Content Include="Content\kendo\2018.3.911\Bootstrap\markers_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Bootstrap\slider-h.gif" />
+    <Content Include="Content\kendo\2018.3.911\Bootstrap\slider-v.gif" />
+    <Content Include="Content\kendo\2018.3.911\Bootstrap\sprite.png" />
+    <Content Include="Content\kendo\2018.3.911\Bootstrap\sprite_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Bootstrap\sprite_kpi.png" />
+    <Content Include="Content\kendo\2018.3.911\Bootstrap\sprite_kpi_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Default\editor.png" />
+    <Content Include="Content\kendo\2018.3.911\Default\imagebrowser.png" />
+    <Content Include="Content\kendo\2018.3.911\Default\indeterminate.gif" />
+    <Content Include="Content\kendo\2018.3.911\Default\loading-image.gif" />
+    <Content Include="Content\kendo\2018.3.911\Default\loading.gif" />
+    <Content Include="Content\kendo\2018.3.911\Default\loading_2x.gif" />
+    <Content Include="Content\kendo\2018.3.911\Default\markers.png" />
+    <Content Include="Content\kendo\2018.3.911\Default\markers_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Default\slider-h.gif" />
+    <Content Include="Content\kendo\2018.3.911\Default\slider-v.gif" />
+    <Content Include="Content\kendo\2018.3.911\Default\sprite.png" />
+    <Content Include="Content\kendo\2018.3.911\Default\sprite_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Default\sprite_kpi.png" />
+    <Content Include="Content\kendo\2018.3.911\Default\sprite_kpi_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Fiori\editor.png" />
+    <Content Include="Content\kendo\2018.3.911\Fiori\imagebrowser.png" />
+    <Content Include="Content\kendo\2018.3.911\Fiori\indeterminate.gif" />
+    <Content Include="Content\kendo\2018.3.911\Fiori\loading-image.gif" />
+    <Content Include="Content\kendo\2018.3.911\Fiori\loading.gif" />
+    <Content Include="Content\kendo\2018.3.911\Fiori\loading_2x.gif" />
+    <Content Include="Content\kendo\2018.3.911\Fiori\markers.png" />
+    <Content Include="Content\kendo\2018.3.911\Fiori\markers_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Fiori\slider-h.gif" />
+    <Content Include="Content\kendo\2018.3.911\Fiori\slider-v.gif" />
+    <Content Include="Content\kendo\2018.3.911\Fiori\sprite.png" />
+    <Content Include="Content\kendo\2018.3.911\Fiori\sprite_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Fiori\sprite_kpi.png" />
+    <Content Include="Content\kendo\2018.3.911\Fiori\sprite_kpi_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Flat\editor.png" />
+    <Content Include="Content\kendo\2018.3.911\Flat\imagebrowser.png" />
+    <Content Include="Content\kendo\2018.3.911\Flat\indeterminate.gif" />
+    <Content Include="Content\kendo\2018.3.911\Flat\loading-image.gif" />
+    <Content Include="Content\kendo\2018.3.911\Flat\loading.gif" />
+    <Content Include="Content\kendo\2018.3.911\Flat\loading_2x.gif" />
+    <Content Include="Content\kendo\2018.3.911\Flat\markers.png" />
+    <Content Include="Content\kendo\2018.3.911\Flat\markers_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Flat\slider-h.gif" />
+    <Content Include="Content\kendo\2018.3.911\Flat\slider-v.gif" />
+    <Content Include="Content\kendo\2018.3.911\Flat\sprite.png" />
+    <Content Include="Content\kendo\2018.3.911\Flat\sprite_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Flat\sprite_kpi.png" />
+    <Content Include="Content\kendo\2018.3.911\Flat\sprite_kpi_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\fonts\DejaVu\LICENSE.txt" />
+    <Content Include="Content\kendo\2018.3.911\fonts\glyphs\KendoUIGlyphs.svg" />
+    <Content Include="Content\kendo\2018.3.911\fonts\glyphs\WebComponentsIcons.svg" />
+    <Content Include="Content\kendo\2018.3.911\HighContrast\editor.png" />
+    <Content Include="Content\kendo\2018.3.911\HighContrast\imagebrowser.png" />
+    <Content Include="Content\kendo\2018.3.911\HighContrast\indeterminate.gif" />
+    <Content Include="Content\kendo\2018.3.911\HighContrast\loading-image.gif" />
+    <Content Include="Content\kendo\2018.3.911\HighContrast\loading.gif" />
+    <Content Include="Content\kendo\2018.3.911\HighContrast\loading_2x.gif" />
+    <Content Include="Content\kendo\2018.3.911\HighContrast\markers.png" />
+    <Content Include="Content\kendo\2018.3.911\HighContrast\markers_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\HighContrast\slider-h.gif" />
+    <Content Include="Content\kendo\2018.3.911\HighContrast\slider-v.gif" />
+    <Content Include="Content\kendo\2018.3.911\HighContrast\sprite.png" />
+    <Content Include="Content\kendo\2018.3.911\HighContrast\sprite_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\HighContrast\sprite_kpi.png" />
+    <Content Include="Content\kendo\2018.3.911\HighContrast\sprite_kpi_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\images\back.png" />
+    <Content Include="Content\kendo\2018.3.911\images\kendoui.svg" />
+    <Content Include="Content\kendo\2018.3.911\images\wp8_icons.png" />
+    <Content Include="Content\kendo\2018.3.911\images\wp8_inverseicons.png" />
+    <Content Include="Content\kendo\2018.3.911\kendo.black.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.black.mobile.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.blueopal.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.blueopal.mobile.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.bootstrap-v4.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.bootstrap.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.bootstrap.mobile.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.common-bootstrap.core.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.common-bootstrap.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.common-fiori.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.common-material.core.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.common-material.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.common-nova.core.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.common-nova.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.common-office365.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.common.core.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.common.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.black.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.blueopal.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.bootstrap.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.default.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.fiori.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.flat.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.highcontrast.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.material.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.materialblack.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.metro.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.metroblack.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.mobile.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.moonlight.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.nova.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.office365.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.silver.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.uniform.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.default-v2.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.default.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.default.mobile.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.fiori.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.fiori.mobile.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.flat.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.flat.mobile.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.highcontrast.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.highcontrast.mobile.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.material-v2.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.material.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.material.mobile.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.materialblack.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.materialblack.mobile.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.metro.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.metro.mobile.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.metroblack.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.metroblack.mobile.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.all.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.android.dark.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.android.light.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.blackberry.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.common.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.fiori.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.flat.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.ios.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.material.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.meego.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.nova.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.office365.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.wp8.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.moonlight.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.moonlight.mobile.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.nova.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.nova.mobile.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.office365.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.office365.mobile.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.rtl.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.silver.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.silver.mobile.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.uniform.min.css" />
+    <Content Include="Content\kendo\2018.3.911\kendo.uniform.mobile.min.css" />
+    <Content Include="Content\kendo\2018.3.911\MaterialBlack\editor.png" />
+    <Content Include="Content\kendo\2018.3.911\MaterialBlack\imagebrowser.png" />
+    <Content Include="Content\kendo\2018.3.911\MaterialBlack\indeterminate.gif" />
+    <Content Include="Content\kendo\2018.3.911\MaterialBlack\loading-image.gif" />
+    <Content Include="Content\kendo\2018.3.911\MaterialBlack\loading.gif" />
+    <Content Include="Content\kendo\2018.3.911\MaterialBlack\loading_2x.gif" />
+    <Content Include="Content\kendo\2018.3.911\MaterialBlack\markers.png" />
+    <Content Include="Content\kendo\2018.3.911\MaterialBlack\markers_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\MaterialBlack\slider-h.gif" />
+    <Content Include="Content\kendo\2018.3.911\MaterialBlack\slider-v.gif" />
+    <Content Include="Content\kendo\2018.3.911\MaterialBlack\sprite.png" />
+    <Content Include="Content\kendo\2018.3.911\MaterialBlack\sprite_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\MaterialBlack\sprite_kpi.png" />
+    <Content Include="Content\kendo\2018.3.911\MaterialBlack\sprite_kpi_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Material\editor.png" />
+    <Content Include="Content\kendo\2018.3.911\Material\imagebrowser.png" />
+    <Content Include="Content\kendo\2018.3.911\Material\indeterminate.gif" />
+    <Content Include="Content\kendo\2018.3.911\Material\loading-image.gif" />
+    <Content Include="Content\kendo\2018.3.911\Material\loading.gif" />
+    <Content Include="Content\kendo\2018.3.911\Material\loading_2x.gif" />
+    <Content Include="Content\kendo\2018.3.911\Material\markers.png" />
+    <Content Include="Content\kendo\2018.3.911\Material\markers_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Material\slider-h.gif" />
+    <Content Include="Content\kendo\2018.3.911\Material\slider-v.gif" />
+    <Content Include="Content\kendo\2018.3.911\Material\sprite.png" />
+    <Content Include="Content\kendo\2018.3.911\Material\sprite_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Material\sprite_kpi.png" />
+    <Content Include="Content\kendo\2018.3.911\Material\sprite_kpi_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\MetroBlack\editor.png" />
+    <Content Include="Content\kendo\2018.3.911\MetroBlack\imagebrowser.png" />
+    <Content Include="Content\kendo\2018.3.911\MetroBlack\indeterminate.gif" />
+    <Content Include="Content\kendo\2018.3.911\MetroBlack\loading-image.gif" />
+    <Content Include="Content\kendo\2018.3.911\MetroBlack\loading.gif" />
+    <Content Include="Content\kendo\2018.3.911\MetroBlack\loading_2x.gif" />
+    <Content Include="Content\kendo\2018.3.911\MetroBlack\markers.png" />
+    <Content Include="Content\kendo\2018.3.911\MetroBlack\markers_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\MetroBlack\slider-h.gif" />
+    <Content Include="Content\kendo\2018.3.911\MetroBlack\slider-v.gif" />
+    <Content Include="Content\kendo\2018.3.911\MetroBlack\sprite.png" />
+    <Content Include="Content\kendo\2018.3.911\MetroBlack\sprite_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\MetroBlack\sprite_kpi.png" />
+    <Content Include="Content\kendo\2018.3.911\MetroBlack\sprite_kpi_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Metro\editor.png" />
+    <Content Include="Content\kendo\2018.3.911\Metro\imagebrowser.png" />
+    <Content Include="Content\kendo\2018.3.911\Metro\indeterminate.gif" />
+    <Content Include="Content\kendo\2018.3.911\Metro\loading-image.gif" />
+    <Content Include="Content\kendo\2018.3.911\Metro\loading.gif" />
+    <Content Include="Content\kendo\2018.3.911\Metro\loading_2x.gif" />
+    <Content Include="Content\kendo\2018.3.911\Metro\markers.png" />
+    <Content Include="Content\kendo\2018.3.911\Metro\markers_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Metro\slider-h.gif" />
+    <Content Include="Content\kendo\2018.3.911\Metro\slider-v.gif" />
+    <Content Include="Content\kendo\2018.3.911\Metro\sprite.png" />
+    <Content Include="Content\kendo\2018.3.911\Metro\sprite_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Metro\sprite_kpi.png" />
+    <Content Include="Content\kendo\2018.3.911\Metro\sprite_kpi_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Moonlight\editor.png" />
+    <Content Include="Content\kendo\2018.3.911\Moonlight\imagebrowser.png" />
+    <Content Include="Content\kendo\2018.3.911\Moonlight\indeterminate.gif" />
+    <Content Include="Content\kendo\2018.3.911\Moonlight\loading-image.gif" />
+    <Content Include="Content\kendo\2018.3.911\Moonlight\loading.gif" />
+    <Content Include="Content\kendo\2018.3.911\Moonlight\loading_2x.gif" />
+    <Content Include="Content\kendo\2018.3.911\Moonlight\markers.png" />
+    <Content Include="Content\kendo\2018.3.911\Moonlight\markers_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Moonlight\slider-h.gif" />
+    <Content Include="Content\kendo\2018.3.911\Moonlight\slider-v.gif" />
+    <Content Include="Content\kendo\2018.3.911\Moonlight\sprite.png" />
+    <Content Include="Content\kendo\2018.3.911\Moonlight\sprite_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Moonlight\sprite_kpi.png" />
+    <Content Include="Content\kendo\2018.3.911\Moonlight\sprite_kpi_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Nova\editor.png" />
+    <Content Include="Content\kendo\2018.3.911\Nova\imagebrowser.png" />
+    <Content Include="Content\kendo\2018.3.911\Nova\indeterminate.gif" />
+    <Content Include="Content\kendo\2018.3.911\Nova\loading-image.gif" />
+    <Content Include="Content\kendo\2018.3.911\Nova\loading.gif" />
+    <Content Include="Content\kendo\2018.3.911\Nova\loading_2x.gif" />
+    <Content Include="Content\kendo\2018.3.911\Nova\markers.png" />
+    <Content Include="Content\kendo\2018.3.911\Nova\markers_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Nova\slider-h.gif" />
+    <Content Include="Content\kendo\2018.3.911\Nova\slider-v.gif" />
+    <Content Include="Content\kendo\2018.3.911\Nova\sprite.png" />
+    <Content Include="Content\kendo\2018.3.911\Nova\sprite_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Nova\sprite_kpi.png" />
+    <Content Include="Content\kendo\2018.3.911\Nova\sprite_kpi_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Office365\editor.png" />
+    <Content Include="Content\kendo\2018.3.911\Office365\imagebrowser.png" />
+    <Content Include="Content\kendo\2018.3.911\Office365\indeterminate.gif" />
+    <Content Include="Content\kendo\2018.3.911\Office365\loading-image.gif" />
+    <Content Include="Content\kendo\2018.3.911\Office365\loading.gif" />
+    <Content Include="Content\kendo\2018.3.911\Office365\loading_2x.gif" />
+    <Content Include="Content\kendo\2018.3.911\Office365\markers.png" />
+    <Content Include="Content\kendo\2018.3.911\Office365\markers_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Office365\slider-h.gif" />
+    <Content Include="Content\kendo\2018.3.911\Office365\slider-v.gif" />
+    <Content Include="Content\kendo\2018.3.911\Office365\sprite.png" />
+    <Content Include="Content\kendo\2018.3.911\Office365\sprite_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Office365\sprite_kpi.png" />
+    <Content Include="Content\kendo\2018.3.911\Office365\sprite_kpi_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Silver\editor.png" />
+    <Content Include="Content\kendo\2018.3.911\Silver\imagebrowser.png" />
+    <Content Include="Content\kendo\2018.3.911\Silver\indeterminate.gif" />
+    <Content Include="Content\kendo\2018.3.911\Silver\loading-image.gif" />
+    <Content Include="Content\kendo\2018.3.911\Silver\loading.gif" />
+    <Content Include="Content\kendo\2018.3.911\Silver\loading_2x.gif" />
+    <Content Include="Content\kendo\2018.3.911\Silver\markers.png" />
+    <Content Include="Content\kendo\2018.3.911\Silver\markers_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Silver\slider-h.gif" />
+    <Content Include="Content\kendo\2018.3.911\Silver\slider-v.gif" />
+    <Content Include="Content\kendo\2018.3.911\Silver\sprite.png" />
+    <Content Include="Content\kendo\2018.3.911\Silver\sprite_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Silver\sprite_kpi.png" />
+    <Content Include="Content\kendo\2018.3.911\Silver\sprite_kpi_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\brushed-metal.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\dots1.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\dots10.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\dots11.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\dots12.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\dots13.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\dots2.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\dots3.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\dots4.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\dots5.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\dots6.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\dots7.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\dots8.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\dots9.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\glass-lighter.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\glass.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\highlight.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\hsv-gradient.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\hue.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\leather1.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\leather2.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\noise.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\stripe1.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\stripe2.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\stripe3.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\stripe4.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\stripe5.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\stripe6.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\transparency.png" />
+    <Content Include="Content\kendo\2018.3.911\textures\transtexture.png" />
+    <Content Include="Content\kendo\2018.3.911\Uniform\editor.png" />
+    <Content Include="Content\kendo\2018.3.911\Uniform\imagebrowser.png" />
+    <Content Include="Content\kendo\2018.3.911\Uniform\indeterminate.gif" />
+    <Content Include="Content\kendo\2018.3.911\Uniform\loading-image.gif" />
+    <Content Include="Content\kendo\2018.3.911\Uniform\loading.gif" />
+    <Content Include="Content\kendo\2018.3.911\Uniform\loading_2x.gif" />
+    <Content Include="Content\kendo\2018.3.911\Uniform\markers.png" />
+    <Content Include="Content\kendo\2018.3.911\Uniform\markers_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Uniform\slider-h.gif" />
+    <Content Include="Content\kendo\2018.3.911\Uniform\slider-v.gif" />
+    <Content Include="Content\kendo\2018.3.911\Uniform\sprite.png" />
+    <Content Include="Content\kendo\2018.3.911\Uniform\sprite_2x.png" />
+    <Content Include="Content\kendo\2018.3.911\Uniform\sprite_kpi.png" />
+    <Content Include="Content\kendo\2018.3.911\Uniform\sprite_kpi_2x.png" />
+    <Content Include="Content\login.css" />
+    <Content Include="Content\Rules.css" />
+    <Content Include="Content\summernote.min.css" />
+    <Content Include="favicon.ico" />
+    <Content Include="fonts\glyphicons-halflings-regular.svg" />
+    <Content Include="Global.asax" />
+    <Content Include="Content\Site.css" />
+    <Content Include="LICENSE.txt" />
+    <Content Include="Models\CTV_AMIL.Context.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>CTV_AMIL.edmx</DependentUpon>
+      <LastGenOutput>CTV_AMIL.Context.cs</LastGenOutput>
+    </Content>
+    <Content Include="Models\CTV_AMIL.tt">
+      <Generator>TextTemplatingFileGenerator</Generator>
+      <DependentUpon>CTV_AMIL.edmx</DependentUpon>
+      <LastGenOutput>CTV_AMIL.cs</LastGenOutput>
+    </Content>
+    <Content Include="Scripts\bootstrap-session-timeout.js" />
+    <Content Include="Scripts\bootstrap-session-timeout.min.js" />
+    <Content Include="Scripts\bootstrap-toggle.min.js" />
+    <Content Include="Scripts\bootstrap.js" />
+    <Content Include="Scripts\bootstrap.min.js" />
+    <Content Include="Content\kendo\2018.3.911\kendo.black.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.black.mobile.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.blueopal.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.blueopal.mobile.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.bootstrap-v4.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.bootstrap.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.bootstrap.mobile.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.common-bootstrap.core.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.common-bootstrap.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.common-fiori.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.common-material.core.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.common-material.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.common-nova.core.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.common-nova.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.common-office365.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.common.core.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.common.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.black.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.blueopal.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.bootstrap.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.default.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.fiori.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.flat.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.highcontrast.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.material.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.materialblack.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.metro.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.metroblack.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.mobile.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.moonlight.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.nova.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.office365.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.silver.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.dataviz.uniform.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.default-v2.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.default.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.default.mobile.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.fiori.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.fiori.mobile.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.flat.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.flat.mobile.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.highcontrast.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.highcontrast.mobile.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.material-v2.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.material.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.material.mobile.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.materialblack.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.materialblack.mobile.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.metro.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.metro.mobile.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.metroblack.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.metroblack.mobile.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.all.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.android.dark.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.android.light.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.blackberry.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.common.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.fiori.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.flat.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.ios.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.material.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.meego.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.nova.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.office365.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.mobile.wp8.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.moonlight.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.moonlight.mobile.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.nova.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.nova.mobile.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.office365.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.office365.mobile.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.rtl.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.silver.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.silver.mobile.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.uniform.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\kendo.uniform.mobile.min.css.map" />
+    <Content Include="Content\kendo\2018.3.911\fonts\DejaVu\DejaVuSans-Bold.ttf" />
+    <Content Include="Content\kendo\2018.3.911\fonts\DejaVu\DejaVuSans-BoldOblique.ttf" />
+    <Content Include="Content\kendo\2018.3.911\fonts\DejaVu\DejaVuSans-ExtraLight.ttf" />
+    <Content Include="Content\kendo\2018.3.911\fonts\DejaVu\DejaVuSans-Oblique.ttf" />
+    <Content Include="Content\kendo\2018.3.911\fonts\DejaVu\DejaVuSans.ttf" />
+    <Content Include="Content\kendo\2018.3.911\fonts\DejaVu\DejaVuSansMono-Bold.ttf" />
+    <Content Include="Content\kendo\2018.3.911\fonts\DejaVu\DejaVuSansMono-BoldOblique.ttf" />
+    <Content Include="Content\kendo\2018.3.911\fonts\DejaVu\DejaVuSansMono-Oblique.ttf" />
+    <Content Include="Content\kendo\2018.3.911\fonts\DejaVu\DejaVuSansMono.ttf" />
+    <Content Include="Content\kendo\2018.3.911\fonts\DejaVu\DejaVuSerif-Bold.ttf" />
+    <Content Include="Content\kendo\2018.3.911\fonts\DejaVu\DejaVuSerif-BoldItalic.ttf" />
+    <Content Include="Content\kendo\2018.3.911\fonts\DejaVu\DejaVuSerif-Italic.ttf" />
+    <Content Include="Content\kendo\2018.3.911\fonts\DejaVu\DejaVuSerif.ttf" />
+    <Content Include="Content\kendo\2018.3.911\fonts\glyphs\KendoUIGlyphs.eot" />
+    <Content Include="Content\kendo\2018.3.911\fonts\glyphs\KendoUIGlyphs.ttf" />
+    <Content Include="Content\kendo\2018.3.911\fonts\glyphs\KendoUIGlyphs.woff" />
+    <Content Include="Content\kendo\2018.3.911\fonts\glyphs\WebComponentsIcons.eot" />
+    <Content Include="Content\kendo\2018.3.911\fonts\glyphs\WebComponentsIcons.ttf" />
+    <Content Include="Content\kendo\2018.3.911\fonts\glyphs\WebComponentsIcons.woff" />
+    <Content Include="Content\kendo\2018.3.911\images\kendoui.ttf" />
+    <Content Include="Content\kendo\2018.3.911\images\kendoui.woff" />
+    <EntityDeploy Include="Models\CTV_AMIL.edmx">
+      <Generator>EntityModelCodeGenerator</Generator>
+      <LastGenOutput>CTV_AMIL1.Designer.cs</LastGenOutput>
+    </EntityDeploy>
+    <Content Include="Models\CTV_AMIL.edmx.diagram">
+      <DependentUpon>CTV_AMIL.edmx</DependentUpon>
+    </Content>
+    <Content Include="Content\FontAwesome\webfonts\fa-brands-400.eot" />
+    <Content Include="Content\FontAwesome\webfonts\fa-brands-400.ttf" />
+    <Content Include="Content\FontAwesome\webfonts\fa-brands-400.woff" />
+    <Content Include="Content\FontAwesome\webfonts\fa-brands-400.woff2" />
+    <Content Include="Content\FontAwesome\webfonts\fa-regular-400.eot" />
+    <Content Include="Content\FontAwesome\webfonts\fa-regular-400.ttf" />
+    <Content Include="Content\FontAwesome\webfonts\fa-regular-400.woff" />
+    <Content Include="Content\FontAwesome\webfonts\fa-regular-400.woff2" />
+    <Content Include="Content\FontAwesome\webfonts\fa-solid-900.eot" />
+    <Content Include="Content\FontAwesome\webfonts\fa-solid-900.ttf" />
+    <Content Include="Content\FontAwesome\webfonts\fa-solid-900.woff" />
+    <Content Include="Content\FontAwesome\webfonts\fa-solid-900.woff2" />
+    <Content Include="Scripts\bootstrap2-toggle.min.js" />
+    <Content Include="Scripts\c3.js" />
+    <Content Include="Scripts\c3.min.js" />
+    <Content Include="Scripts\Chart.js" />
+    <Content Include="Scripts\Chart.min.js" />
+    <Content Include="Scripts\d3.js" />
+    <Content Include="Scripts\d3.min.js" />
+    <Content Include="Scripts\index-copy-value-items.js" />
+    <Content Include="Scripts\innersvg.js" />
+    <Content Include="Scripts\jquery-2.2.1.js" />
+    <Content Include="Scripts\jquery-2.2.1.min.js" />
+    <Content Include="Scripts\jquery-2.2.1.min.map" />
+    <Content Include="App_GlobalResources\Context.en-US.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Context.en-US.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="App_GlobalResources\Context.pt-BR.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <LastGenOutput>Context.pt-BR.Designer.cs</LastGenOutput>
+      <SubType>Designer</SubType>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="KeepSessionAlive.ashx" />
+    <Content Include="Docs\CTVUploadTemplate.xlsx" />
+    <Content Include="Docs\REGRA_1_LINHA_DE_INFUSAO_FOTOSSENSIVEL.xlsx" />
+    <Content Include="Docs\REGRA_3_ LINHA_DE_INFUSAO_PVC_FREE.xlsx" />
+    <Content Include="Docs\REGRAS_DE_DERMATOLOGIA_1_a_8.xlsx" />
+    <Content Include="Docs\RegrasTecnicas.xlsx" />
+    <Content Include="Docs\REGRAS_DE_DIALISE_1_e_2.xlsx" />
+    <Content Include="Docs\REGRAS_DE_FISIOTERAPIA_1_a_12.xlsx" />
+    <Content Include="Content\font\summernote.eot" />
+    <Content Include="Content\font\summernote.ttf" />
+    <Content Include="Content\font\summernote.woff" />
+    <Content Include="Content\font\summernote.woff2" />
+    <Content Include="particles.json" />
+    <None Include="Properties\PublishProfiles\DEV_BR.pubxml" />
+    <None Include="Properties\PublishProfiles\DEV_US.pubxml" />
+    <None Include="Properties\PublishProfiles\Local-Published.pubxml" />
+    <Content Include="Scripts\cultures\kendo.culture.pt-BR.min.js.map" />
+    <None Include="Properties\PublishProfiles\PROD_BR.pubxml" />
+    <None Include="Properties\PublishProfiles\QA_BR.pubxml" />
+    <None Include="Properties\PublishProfiles\STAGE_BR.pubxml" />
+    <Content Include="Scripts\bootstrap2-toggle.min.js.map" />
+    <Content Include="Scripts\bootstrap-toggle.min.js.map" />
+    <None Include="Scripts\jquery.validate-vsdoc.js" />
+    <Content Include="Scripts\jquery.richtext.min.js" />
+    <Content Include="Scripts\jquery.validate.js" />
+    <Content Include="Scripts\jquery.validate.min.js" />
+    <Content Include="Scripts\jquery.validate.unobtrusive.js" />
+    <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
+    <Content Include="Scripts\cultures\kendo.culture.pt-BR.min.js" />
+    <Content Include="Scripts\kendo.modernizr.custom.js" />
+    <Content Include="Scripts\kendo\2018.3.911\angular.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\jquery.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\jszip.min.js" />
+    <None Include="Scripts\kendo\2018.3.911\kendo.all-vsdoc.js" />
+    <None Include="Scripts\kendo\2018.3.911\kendo.all.min.intellisense.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.all.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.angular.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.aspnetmvc.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.autocomplete.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.binder.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.button.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.buttongroup.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.calendar.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.chat.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.color.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.colorpicker.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.columnmenu.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.columnsorter.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.combobox.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.core.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.data.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.data.odata.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.data.signalr.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.data.xml.min.js" />
+    <None Include="Scripts\kendo\2018.3.911\kendo.dataviz-vsdoc.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.barcode.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.chart.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.core.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.diagram.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.gauge.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.map.min.js" />
+    <None Include="Scripts\kendo\2018.3.911\kendo.dataviz.min.intellisense.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.mobile.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.qrcode.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.sparkline.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.stock.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.themes.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.treemap.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dateinput.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.datepicker.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.datetimepicker.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dialog.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dom.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.draganddrop.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.drawing.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dropdownlist.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dropdowntree.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.editable.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.editor.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.excel.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.filebrowser.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.filtercell.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.filtermenu.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.fx.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.gantt.list.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.gantt.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.gantt.timeline.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.grid.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.groupable.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.imagebrowser.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.list.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.listbox.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.listview.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.maskedtextbox.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mediaplayer.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.menu.min.js" />
+    <None Include="Scripts\kendo\2018.3.911\kendo.mobile-vsdoc.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.actionsheet.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.application.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.button.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.buttongroup.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.collapsible.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.drawer.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.listview.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.loader.min.js" />
+    <None Include="Scripts\kendo\2018.3.911\kendo.mobile.min.intellisense.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.modalview.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.navbar.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.pane.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.popover.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.scroller.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.scrollview.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.shim.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.splitview.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.switch.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.tabstrip.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.view.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.multicolumncombobox.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.multiselect.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.notification.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.numerictextbox.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.ooxml.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.pager.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.panelbar.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.pdf.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.pivot.configurator.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.pivot.fieldmenu.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.pivotgrid.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.popup.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.progressbar.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.reorderable.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.resizable.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.responsivepanel.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.router.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.scheduler.agendaview.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.scheduler.dayview.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.scheduler.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.scheduler.monthview.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.scheduler.recurrence.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.scheduler.timelineview.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.scheduler.view.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.selectable.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.slider.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.sortable.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.splitter.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.spreadsheet.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.tabstrip.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.timepicker.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.timezones.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.toolbar.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.tooltip.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.touch.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.treelist.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.treeview.draganddrop.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.treeview.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.upload.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.userevents.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.validator.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.view.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.virtuallist.min.js" />
+    <None Include="Scripts\kendo\2018.3.911\kendo.web-vsdoc.js" />
+    <None Include="Scripts\kendo\2018.3.911\kendo.web.min.intellisense.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.web.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.webcomponents.js" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.window.min.js" />
+    <Content Include="Scripts\kendo\2018.3.911\pako_deflate.min.js" />
+    <Content Include="Scripts\messages\kendo.messages.pt-BR.min.js" />
+    <Content Include="Scripts\modernizr-2.6.2.js" />
+    <Content Include="Scripts\particles.js" />
+    <Content Include="Scripts\prepAccentsLigaturesForJS.js" />
+    <Content Include="Scripts\respond.js" />
+    <Content Include="Scripts\respond.min.js" />
+    <Content Include="Scripts\summernote-pt-BR.min.js" />
+    <Content Include="Scripts\summernote.min.js" />
+    <Content Include="Scripts\sweetalert.min.js" />
+    <Content Include="Scripts\_references.js" />
+    <Content Include="Web.config">
+      <SubType>Designer</SubType>
+    </Content>
+    <Content Include="Web.Debug.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </Content>
+    <Content Include="Web.Release.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </Content>
+    <Content Include="Views\Web.config">
+      <SubType>Designer</SubType>
+    </Content>
+    <Content Include="Views\_ViewStart.cshtml" />
+    <Content Include="Views\Shared\Error.cshtml" />
+    <Content Include="Views\Shared\_Layout.cshtml" />
+    <Content Include="Scripts\kendo\2018.3.911\jquery.min.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.all.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.angular.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.aspnetmvc.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.autocomplete.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.binder.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.button.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.buttongroup.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.calendar.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.chat.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.color.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.colorpicker.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.columnmenu.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.columnsorter.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.combobox.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.core.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.data.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.data.odata.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.data.signalr.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.data.xml.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.barcode.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.chart.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.core.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.diagram.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.gauge.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.map.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.mobile.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.qrcode.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.sparkline.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.stock.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.themes.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dataviz.treemap.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dateinput.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.datepicker.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.datetimepicker.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dialog.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dom.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.draganddrop.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.drawing.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dropdownlist.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.dropdowntree.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.editable.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.editor.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.excel.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.filebrowser.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.filtercell.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.filtermenu.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.fx.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.gantt.list.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.gantt.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.gantt.timeline.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.grid.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.groupable.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.imagebrowser.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.list.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.listbox.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.listview.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.maskedtextbox.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mediaplayer.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.menu.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.actionsheet.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.application.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.button.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.buttongroup.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.collapsible.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.drawer.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.listview.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.loader.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.modalview.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.navbar.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.pane.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.popover.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.scroller.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.scrollview.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.shim.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.splitview.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.switch.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.tabstrip.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.mobile.view.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.multicolumncombobox.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.multiselect.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.notification.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.numerictextbox.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.ooxml.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.pager.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.panelbar.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.pdf.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.pivot.configurator.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.pivot.fieldmenu.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.pivotgrid.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.popup.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.progressbar.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.reorderable.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.resizable.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.responsivepanel.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.router.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.scheduler.agendaview.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.scheduler.dayview.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.scheduler.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.scheduler.monthview.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.scheduler.recurrence.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.scheduler.timelineview.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.scheduler.view.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.selectable.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.slider.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.sortable.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.splitter.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.spreadsheet.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.tabstrip.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.timepicker.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.timezones.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.toolbar.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.tooltip.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.touch.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.treelist.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.treeview.draganddrop.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.treeview.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.upload.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.userevents.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.validator.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.view.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.virtuallist.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.web.min.js.map" />
+    <Content Include="Scripts\kendo\2018.3.911\kendo.window.min.js.map" />
+    <Content Include="Views\Shared\EditorTemplates\Boolean.cshtml" />
+    <Content Include="Views\Shared\EditorTemplates\Currency.cshtml" />
+    <Content Include="Views\Shared\EditorTemplates\Date.cshtml" />
+    <Content Include="Views\Shared\EditorTemplates\DateTime.cshtml" />
+    <Content Include="Views\Shared\EditorTemplates\Email.cshtml" />
+    <Content Include="Views\Shared\EditorTemplates\EmailAddress.cshtml" />
+    <Content Include="Views\Shared\EditorTemplates\GridForeignKey.cshtml" />
+    <Content Include="Views\Shared\EditorTemplates\Integer.cshtml" />
+    <Content Include="Views\Shared\EditorTemplates\Number.cshtml" />
+    <Content Include="Views\Shared\EditorTemplates\Password.cshtml" />
+    <Content Include="Views\Shared\EditorTemplates\String.cshtml" />
+    <Content Include="Views\Shared\EditorTemplates\Time.cshtml" />
+    <Content Include="Views\Shared\EditorTemplates\Url.cshtml" />
+    <Content Include="Views\Shared\_LayoutNoNav.cshtml" />
+    <Content Include="Views\Home\Login.cshtml" />
+    <Content Include="Views\Home\SessionExpired.cshtml" />
+    <Content Include="Views\Home\Index.cshtml" />
+    <Content Include="Views\Home\frmAnalystProfileUI.cshtml" />
+    <Content Include="Views\Home\frmAnalystProfileDetailUI.cshtml" />
+    <Content Include="Views\Home\frmProviderAssignmentsUI.cshtml" />
+    <Content Include="Views\Home\frmProviderAssignmentDetailUI.cshtml" />
+    <Content Include="Views\Home\frmProviderUploadUI.cshtml" />
+    <Content Include="Views\Home\frmReferenceMonthUI.cshtml" />
+    <Content Include="Views\Home\frmReferenceMonthDetailUI.cshtml" />
+    <Content Include="Views\Home\Manage.cshtml" />
+    <Content Include="Views\Home\Rules.cshtml" />
+    <Content Include="Views\Home\Error.cshtml" />
+    <Content Include="Scripts\summernote.min.js.map" />
+    <Content Include="Views\Home\Metrics.cshtml" />
+    <Content Include="Views\Home\Logs.cshtml" />
+    <Content Include="Views\Shared\_LayoutAnimBG.cshtml" />
+    <Content Include="Views\Shared\EditorTemplates\TipoDeGuia.cshtml" />
+    <Content Include="Views\Home\Documents.cshtml" />
+    <Content Include="Views\Home\zWS.cshtml" />
+    <Content Include="Views\Shared\_LayoutWide.cshtml" />
+    <Content Include="Scripts\messages\kendo.messages.pt-BR.min.js.map" />
+    <None Include="Web.DEV_BR.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </None>
+    <None Include="Web.DEV_US.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </None>
+    <None Include="Web.PROD_BR.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </None>
+    <None Include="Web.QA_BR.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </None>
+    <None Include="Web.STAGE_BR.config">
+      <DependentUpon>Web.config</DependentUpon>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="App_Data\" />
+    <Folder Include="Views\Home\img\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="fonts\glyphicons-halflings-regular.woff" />
+    <Content Include="fonts\glyphicons-halflings-regular.ttf" />
+    <Content Include="fonts\glyphicons-halflings-regular.eot" />
+    <Content Include="packages.config" />
+    <None Include="Project_Readme.html" />
+  </ItemGroup>
+  <ItemGroup>
+    <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="App_GlobalResources\Context.resx">
+      <Generator>GlobalResourceProxyGenerator</Generator>
+      <LastGenOutput>Context.Designer.cs</LastGenOutput>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <PropertyGroup>
+    <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
+    <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
+  </PropertyGroup>
+  <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
+  <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
+  <Target Name="MvcBuildViews" AfterTargets="AfterBuild" Condition="'$(MvcBuildViews)'=='true'">
+    <AspNetCompiler VirtualPath="temp" PhysicalPath="$(WebProjectOutputDir)" />
+  </Target>
+  <ProjectExtensions>
+    <VisualStudio>
+      <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
+        <WebProjectProperties>
+          <UseIIS>False</UseIIS>
+          <AutoAssignPort>True</AutoAssignPort>
+          <DevelopmentServerPort>60461</DevelopmentServerPort>
+          <DevelopmentServerVPath>/</DevelopmentServerVPath>
+          <IISUrl>http://localhost:60461/</IISUrl>
+          <NTLMAuthentication>False</NTLMAuthentication>
+          <UseCustomServer>False</UseCustomServer>
+          <CustomServerUrl>
+          </CustomServerUrl>
+          <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
+        </WebProjectProperties>
+      </FlavorProperties>
+      <UserProperties UseCdnSupport="False" />
+    </VisualStudio>
+  </ProjectExtensions>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Microsoft.Net.Compilers.1.0.0\build\Microsoft.Net.Compilers.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.Net.Compilers.1.0.0\build\Microsoft.Net.Compilers.props'))" />
+    <Error Condition="!Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.1.0.0\build\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.1.0.0\build\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props'))" />
+    <Error Condition="!Exists('..\packages\Grpc.Core.2.46.6\build\net45\Grpc.Core.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Grpc.Core.2.46.6\build\net45\Grpc.Core.targets'))" />
+  </Target>
+  <Import Project="..\packages\Grpc.Core.2.46.6\build\net45\Grpc.Core.targets" Condition="Exists('..\packages\Grpc.Core.2.46.6\build\net45\Grpc.Core.targets')" />
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it.
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target> -->
+</Project>

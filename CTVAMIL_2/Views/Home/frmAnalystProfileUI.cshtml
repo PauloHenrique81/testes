@@ -1,0 +1,177 @@
+﻿@model  CTVAMIL_2.Models.frmAnalystProfile
+@{
+    ViewBag.Title = "frmAnalystProfileUI";
+    PageData["ShowMenu"] = true;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    if (ViewBag.ShouldClose == null)
+    {
+        ViewBag.ShouldClose = false;
+
+    }
+
+    if (ViewBag.ShouldClose)
+    {
+        <script type="text/javascript">
+            window.close();
+            history.go(-1);
+        </script>
+
+    }
+}
+
+
+@section scripts
+ {
+    <script>
+
+    $(document).ready(function () {
+        $('.loading').fadeOut();
+    });
+
+    var selectedRow = null;
+    function onRowSelected(e)
+    {
+        //kendo.ui.progress($('#profile-grid-inner-container'), true);
+        var row = this.select();
+        if (row.length > 0 )
+        {
+            selectedRow = e.sender.select();
+            var item = e.sender.dataItem(selectedRow);
+            var link = $('#profid' + item.UserDetailID).attr('href');
+
+            link = link.replace('Length=', 'UserDetailID=');
+            link = link.replace(new RegExp("[0-9]", "g"), "");
+
+            var link2 = link +  item.UserDetailID;
+
+            console.log('link: ' + link)
+            console.log('link2: ' + link2)
+            if (link.length > 0) {
+                $("#GridProfiles").data("kendoGrid").dataSource.sync();
+                window.open(link2, '');
+            }
+        }
+    }
+
+    function translateAtivo(item) {
+        var isActive = (item.IsActive) ? "Verdade" : "Falso";
+        return isActive;
+    }
+    function translateRegras(item) {
+        var regras = (item.FiltroRegra) ? "Verdade" : "Falso";
+        return regras;
+    }
+    function translatePrestador(item) {
+        var prestador = (item.FiltroPrestador) ? "Verdade" : "Falso";
+        return prestador;
+    }
+
+    $('#btnAddProfile').click(function () {
+        event.preventDefault();
+        window.open('@(Url.Action("frmAnalystProfileDetailUI", "Home", new { UserDetailID = "0"}))', 'frmProfileDetail');
+    });
+
+    $('#btnRefreshProfileGrid').click(function () {
+        $('#GridProfiles').data('kendoGrid').dataSource.read();
+        $('#GridProfiles').data('kendoGrid').refresh();
+    });
+
+        $("#btnExportExcel").click(function (e) {
+            e.preventDefault();
+            var grid = $("#GridProfiles").data("kendoGrid");
+            grid.saveAsExcel();
+
+        });
+
+
+    </script>
+    <style>
+        .container {
+            max-width: 100% !important;
+        }
+    </style>
+}
+
+@using (@Html.BeginForm())
+
+{
+    @*<div style="clear:both;">&nbsp;</div>
+    <div class="row">
+        <div class="col-md-5">&nbsp;</div>
+        <div class="col-md-5">
+            <h3 title="Detalhes do Usuario (User Details)">Detalhes do Usuario</h3>
+        </div>
+        <div class="col-md-2">&nbsp;</div>
+    </div>*@
+
+    <br /><br />
+    <div class="row">
+        <div class="col-md-12">
+            <div>
+                <div style="float:left;">
+                    <h2 title="Usuários (Users)">Usuários</h2>
+                    @*<h2 title="Detalhes do Usuario (User Details)">Detalhes do Usuario</h2>*@
+                </div>
+                <div style="float:right; padding-top:20px;">
+                    <button id="btnAddProfile" class="btn btn-xs btn-default">Adicionar usuário</button>
+                    <button id="btnExportExcel" class="btn btn-xs btn-primary" title="Exportar para Excel. (Export to Excel.)">Exportar para Excel. <i class="far fa-file-excel"></i></button>
+                </div>
+                <div class="clearboth"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        @*<div class="col-md-1">&nbsp;</div>*@
+        <div class="col-md-12">
+            <div id="profile-grid-inner-container">
+                @(Html.Kendo().Grid<CTVAMIL_2.Models.uspGetUserProfile_Result>()
+                    .Name("GridProfiles")
+                    .Filterable(filtering => filtering.Enabled(true))
+                    .Events(events => events
+                        .Change("onRowSelected")
+                    )
+                    .Excel(excel => excel
+                        .AllPages(true)
+                    )
+                    .DataSource(dataSource => dataSource
+                    .Ajax()
+                    .Read(read => read.Action("GetUserProfile_Result_Read", "Home"))
+                    .PageSize(1000)
+                    )
+                    //.ToolBar(toolBar => toolBar.Template("<div id='toolBarContainer'><a id='btnAddProfile' class='k-button k-button-icontext' href='#'>" + @Resources.Context.AddUser + "</a> <a id='btnRefreshProfileGrid' class='k-button k-button-icontext' href='#' >" + @Resources.Context.Refresh + "</a>   </div>  "))
+                    .Columns(columns =>
+                    {
+                        columns.Bound(ProfilesDetailViews => ProfilesDetailViews.IsActiveHTML).Title("Ativo").Width(80).Encoded(false).HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:left;" });
+                        columns.Bound(ProfilesDetailViews => ProfilesDetailViews.FirstName).Title(@Resources.Context.FirstName);
+                        columns.Bound(ProfilesDetailViews => ProfilesDetailViews.LastName).Title(@Resources.Context.LastName);
+                        columns.Bound(ProfilesDetailViews => ProfilesDetailViews.LoginName).Title(@Resources.Context.UserName);
+                        columns.Bound(ProfilesDetailViews => ProfilesDetailViews.ManagerName).Title(@Resources.Context.Manager);
+                        columns.Bound(ProfilesDetailViews => ProfilesDetailViews.TeamName).Title(@Resources.Context.Team);
+                        columns.Bound(ProfilesDetailViews => ProfilesDetailViews.UserDetailID).ClientTemplate(@Html.ActionLink("#=UserDetailID#", "frmAnalystProfileDetailUI", "Home", new { UserDetailID = "#=UserDetailID#", target = "_blank", id = "profid#=UserDetailID#" }).ToHtmlString()).Width(50).Title("UserDetailID").Hidden(true);
+                        columns.Bound(ProfilesDetailViews => ProfilesDetailViews.LastAccess).Title("Último login").HeaderHtmlAttributes(new { @style = "text-align:left;", @title = "Último login" }).Format("{0:d/M/yy}");
+                        columns.Bound(ProfilesDetailViews => ProfilesDetailViews.ContasItems).Title("Contas/Itens").HtmlAttributes(new { style = "text-align: center;" }).HeaderHtmlAttributes(new { @style = "text-align:center;", @title = "Número de contas e itens atribuídos. Não inclui itens que foram concluídos." });
+                    })
+                    .Pageable(pager => pager
+                        .Refresh(true)
+                        .PageSizes(false)
+                        .Info(true)
+                        .Numeric(false)
+                        .PreviousNext(false)
+                    )
+                    .Sortable(x => x.SortMode(GridSortMode.MultipleColumn).AllowUnsort(true).ShowIndexes(true))
+                    .Resizable(resize => resize.Columns(true))
+                    .Scrollable(s => s.Height("400px"))
+                    .Selectable(selectable => selectable
+                    .Mode(GridSelectionMode.Single))
+                    .HtmlAttributes(new { style = "max-height: 1000px" })
+                    .Groupable()
+                )
+            </div>
+        </div>
+    </div>
+
+}
+
+

@@ -1,0 +1,684 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Assigned" xml:space="preserve">
+    <value>ASSIGNED</value>
+  </data>
+  <data name="ClaimsByRule" xml:space="preserve">
+    <value>Reivindicações por regra</value>
+  </data>
+  <data name="ClaimServiceReview" xml:space="preserve">
+    <value>Claim/ServiceReview</value>
+  </data>
+  <data name="CurrencyByRule" xml:space="preserve">
+    <value>CurrencyByRule</value>
+  </data>
+  <data name="Enterclaimnumber" xml:space="preserve">
+    <value>Digite o número da reivindicação</value>
+  </data>
+  <data name="ExpDate" xml:space="preserve">
+    <value>Exp Date</value>
+  </data>
+  <data name="GetNextClaimDetail" xml:space="preserve">
+    <value>Get Next</value>
+  </data>
+  <data name="Help" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="Individual" xml:space="preserve">
+    <value>Individual</value>
+  </data>
+  <data name="Logout" xml:space="preserve">
+    <value>Logout</value>
+  </data>
+  <data name="MyInventory" xml:space="preserve">
+    <value>MyInventory</value>
+  </data>
+  <data name="Performance" xml:space="preserve">
+    <value>Performance</value>
+  </data>
+  <data name="POTENTIALSAVINGSFORALLCLAIMS" xml:space="preserve">
+    <value>POTENTIALSAVINGSFORALLCLAIMS</value>
+  </data>
+  <data name="Rule" xml:space="preserve">
+    <value>Rule</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Team" xml:space="preserve">
+    <value>Team</value>
+  </data>
+  <data name="TotalClaims" xml:space="preserve">
+    <value>TotalClaims</value>
+  </data>
+  <data name="Unassigned" xml:space="preserve">
+    <value>UNASSIGNED</value>
+  </data>
+  <data name="AssignedTo" xml:space="preserve">
+    <value>Assigned To</value>
+  </data>
+  <data name="Batch" xml:space="preserve">
+    <value>Batch</value>
+  </data>
+  <data name="Beneficiary" xml:space="preserve">
+    <value>Beneficiary</value>
+  </data>
+  <data name="Billed" xml:space="preserve">
+    <value>Billed</value>
+  </data>
+  <data name="ClaimDenialCode" xml:space="preserve">
+    <value>Claim Denial Code</value>
+  </data>
+  <data name="ClaimLine" xml:space="preserve">
+    <value>ClaimLine</value>
+  </data>
+  <data name="ClaimRule" xml:space="preserve">
+    <value>ClaimRule</value>
+  </data>
+  <data name="DueDate" xml:space="preserve">
+    <value>Due Date</value>
+  </data>
+  <data name="LineItemID" xml:space="preserve">
+    <value>LineItemID</value>
+  </data>
+  <data name="Position" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="Provider" xml:space="preserve">
+    <value>Provider</value>
+  </data>
+  <data name="ApprovedAmount" xml:space="preserve">
+    <value>Approved Amount</value>
+  </data>
+  <data name="BeneficiaryID" xml:space="preserve">
+    <value>Beneficiary ID</value>
+  </data>
+  <data name="BilledAmount" xml:space="preserve">
+    <value>BilledAmount</value>
+  </data>
+  <data name="Claim" xml:space="preserve">
+    <value>Claim</value>
+  </data>
+  <data name="ClaimType" xml:space="preserve">
+    <value>Claim Type</value>
+  </data>
+  <data name="ClinicalInd" xml:space="preserve">
+    <value>ClinicalInd</value>
+  </data>
+  <data name="ClinicalIndication" xml:space="preserve">
+    <value>Clinical Indication</value>
+  </data>
+  <data name="Decision" xml:space="preserve">
+    <value>Decision</value>
+  </data>
+  <data name="HasAttachment" xml:space="preserve">
+    <value>HasAttachment</value>
+  </data>
+  <data name="Identifier" xml:space="preserve">
+    <value>Identifier</value>
+  </data>
+  <data name="InitialDenial" xml:space="preserve">
+    <value>Initial Denial</value>
+  </data>
+  <data name="Item" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="Procedure" xml:space="preserve">
+    <value>Procedure</value>
+  </data>
+  <data name="ProcedureCode" xml:space="preserve">
+    <value>ProcedureCode</value>
+  </data>
+  <data name="ProviderID" xml:space="preserve">
+    <value>Provider ID</value>
+  </data>
+  <data name="QuantityApproved" xml:space="preserve">
+    <value>QuantityApproved</value>
+  </data>
+  <data name="QuantityBilled" xml:space="preserve">
+    <value>QuantityBilled</value>
+  </data>
+  <data name="QuantityDenied" xml:space="preserve">
+    <value>QuantityDenied</value>
+  </data>
+  <data name="RefMonth" xml:space="preserve">
+    <value>RefMonth</value>
+  </data>
+  <data name="SentToPayment" xml:space="preserve">
+    <value>Previously SentToPayment</value>
+  </data>
+  <data name="Treatment" xml:space="preserve">
+    <value>Treatment</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="CompleteReview" xml:space="preserve">
+    <value>CompleteReview</value>
+  </data>
+  <data name="ContractRate" xml:space="preserve">
+    <value>ContractRate</value>
+  </data>
+  <data name="CultureName" xml:space="preserve">
+    <value>en-US</value>
+  </data>
+  <data name="Denial" xml:space="preserve">
+    <value>Denial</value>
+  </data>
+  <data name="DenialJustification" xml:space="preserve">
+    <value>DenialJustification</value>
+  </data>
+  <data name="KendoCultureFolderPath" xml:space="preserve">
+    <value>~/Scripts/kendo.culture.en-US.min.js</value>
+  </data>
+  <data name="Notes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="Pay" xml:space="preserve">
+    <value>Pay</value>
+  </data>
+  <data name="SavePending" xml:space="preserve">
+    <value>SavePending</value>
+  </data>
+  <data name="SavePendingAndGetNextClaim" xml:space="preserve">
+    <value>Save Pending And Get Next</value>
+  </data>
+  <data name="SystemDenial" xml:space="preserve">
+    <value>SystemDenial</value>
+  </data>
+  <data name="TechnicalDenial" xml:space="preserve">
+    <value>Glosa Técnica</value>
+  </data>
+  <data name="AmountSaved" xml:space="preserve">
+    <value>AMOUNT SAVED</value>
+  </data>
+  <data name="UnsavedChanges" xml:space="preserve">
+    <value>You have unsaved changes.</value>
+  </data>
+  <data name="AccountNo" xml:space="preserve">
+    <value>AccountNo</value>
+  </data>
+  <data name="ClaimReview" xml:space="preserve">
+    <value>ClaimReview</value>
+  </data>
+  <data name="ClaimsByExpirationDate" xml:space="preserve">
+    <value>Claims By Expiration Date</value>
+  </data>
+  <data name="ClaimsByStatus" xml:space="preserve">
+    <value>ClaimsByStatus</value>
+  </data>
+  <data name="CompletedInventory" xml:space="preserve">
+    <value>CompletedInventory</value>
+  </data>
+  <data name="CurrencyByExpirationDate" xml:space="preserve">
+    <value>CurrencyByExpirationDate</value>
+  </data>
+  <data name="CurrencyByStatus" xml:space="preserve">
+    <value>CurrencyByStatus</value>
+  </data>
+  <data name="InventoryID" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="Line" xml:space="preserve">
+    <value>Line</value>
+  </data>
+  <data name="MyClaims" xml:space="preserve">
+    <value>MyClaims</value>
+  </data>
+  <data name="SelectADenialCode" xml:space="preserve">
+    <value>Select a Denial Code</value>
+  </data>
+  <data name="Savings" xml:space="preserve">
+    <value>Savings</value>
+  </data>
+  <data name="Senha" xml:space="preserve">
+    <value>Senha</value>
+  </data>
+  <data name="DeadlineDate" xml:space="preserve">
+    <value>DeadlineDate</value>
+  </data>
+  <data name="Updated" xml:space="preserve">
+    <value>Updated</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="AssignReAssignReviewer" xml:space="preserve">
+    <value>Assign / Re-Assign Reviewer</value>
+  </data>
+  <data name="Enter" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="UserName" xml:space="preserve">
+    <value>User Name</value>
+  </data>
+  <data name="POTENTIALSAVINGSFORMYCLAIMS" xml:space="preserve">
+    <value>POTENTIAL SAVINGS FOR MY CLAIMS</value>
+  </data>
+  <data name="SelectaJustificationCode" xml:space="preserve">
+    <value>Select a Justification Code</value>
+  </data>
+  <data name="InvalidAccount" xml:space="preserve">
+    <value>ERROR: This account is not valid.</value>
+  </data>
+  <data name="InvalidLogin" xml:space="preserve">
+    <value>ERROR: Invalid username or password.</value>
+  </data>
+  <data name="KPI_days" xml:space="preserve">
+    <value>days</value>
+  </data>
+  <data name="KPI_DaysFromNow" xml:space="preserve">
+    <value>days from now</value>
+  </data>
+  <data name="KPI_DueMoreThan" xml:space="preserve">
+    <value>Due more than</value>
+  </data>
+  <data name="KPI_DueToday" xml:space="preserve">
+    <value>Due today</value>
+  </data>
+  <data name="KPI_DueWithin" xml:space="preserve">
+    <value>Due within</value>
+  </data>
+  <data name="KPI_PastDue" xml:space="preserve">
+    <value>Past due</value>
+  </data>
+  <data name="claims" xml:space="preserve">
+    <value>claims</value>
+  </data>
+  <data name="QuantityAbbreviated" xml:space="preserve">
+    <value>Qty</value>
+  </data>
+  <data name="DecisionAbbrev" xml:space="preserve">
+    <value>Dec</value>
+  </data>
+  <data name="CompleteAll" xml:space="preserve">
+    <value>Complete All</value>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="CaseNumber" xml:space="preserve">
+    <value>Case Number</value>
+  </data>
+  <data name="DenialCode" xml:space="preserve">
+    <value>DenialCode</value>
+  </data>
+  <data name="DTE" xml:space="preserve">
+    <value>DTE</value>
+  </data>
+  <data name="InitialDenialColumn" xml:space="preserve">
+    <value>Initial Denial</value>
+  </data>
+  <data name="Lines" xml:space="preserve">
+    <value>Lines</value>
+  </data>
+  <data name="Providers" xml:space="preserve">
+    <value>Providers</value>
+  </data>
+  <data name="Rank" xml:space="preserve">
+    <value>Rank</value>
+  </data>
+  <data name="ClickToCopy" xml:space="preserve">
+    <value>Click to copy to clipboard.</value>
+  </data>
+  <data name="DateOfService" xml:space="preserve">
+    <value>Date of Service</value>
+  </data>
+  <data name="NumberOfLines" xml:space="preserve">
+    <value>Number Of Lines</value>
+  </data>
+  <data name="DueDatePgto" xml:space="preserve">
+    <value>Due Date</value>
+  </data>
+  <data name="AmountApprovedHelpTip" xml:space="preserve">
+    <value>Amount Approved</value>
+  </data>
+  <data name="AmountBilledHelpTip" xml:space="preserve">
+    <value>Amount Billed</value>
+  </data>
+  <data name="AmountDeniedHelpTip" xml:space="preserve">
+    <value>Amount Denied</value>
+  </data>
+  <data name="QuantityApprovedHelpTip" xml:space="preserve">
+    <value>Quantity Approved </value>
+  </data>
+  <data name="QuantityBilledHelpTip" xml:space="preserve">
+    <value>Quantity Billed</value>
+  </data>
+  <data name="QuantityDeniedHelpTip" xml:space="preserve">
+    <value>Quantity Denied </value>
+  </data>
+  <data name="ClaimCount" xml:space="preserve">
+    <value>Claim Count</value>
+  </data>
+  <data name="ContractRateHelpTip" xml:space="preserve">
+    <value>Contract Rate </value>
+  </data>
+  <data name="SavingsHelpTip" xml:space="preserve">
+    <value>Savings</value>
+  </data>
+  <data name="DeniedAmount" xml:space="preserve">
+    <value>Denied Amount</value>
+  </data>
+  <data name="SavingsAmount" xml:space="preserve">
+    <value>Saving Amount</value>
+  </data>
+  <data name="ClaimDetailGridTitle" xml:space="preserve">
+    <value>Claim Detail Grid </value>
+  </data>
+  <data name="DisputedClaimFlag" xml:space="preserve">
+    <value>Disputed Claim</value>
+  </data>
+  <data name="BeneficiaryAge" xml:space="preserve">
+    <value>Beneficiary Age</value>
+  </data>
+  <data name="DataRealizacao" xml:space="preserve">
+    <value>DataRealizacao</value>
+  </data>
+  <data name="InformadoProcedure" xml:space="preserve">
+    <value>Informado Procedure</value>
+  </data>
+  <data name="InformadoProcedureCode" xml:space="preserve">
+    <value>Informado Proced Code</value>
+  </data>
+  <data name="SisAmilProcedure" xml:space="preserve">
+    <value>SisAmil Procedure</value>
+  </data>
+  <data name="SisAmilProcedureCode" xml:space="preserve">
+    <value>SisAmil Proced Code</value>
+  </data>
+  <data name="AddUser" xml:space="preserve">
+    <value>AddUser</value>
+  </data>
+  <data name="FirstName" xml:space="preserve">
+    <value>FirstName</value>
+  </data>
+  <data name="LastName" xml:space="preserve">
+    <value>LastName</value>
+  </data>
+  <data name="Manager" xml:space="preserve">
+    <value>Manager</value>
+  </data>
+  <data name="ManagerTools" xml:space="preserve">
+    <value>Manager Tools</value>
+  </data>
+  <data name="UserDetail" xml:space="preserve">
+    <value>Users</value>
+  </data>
+  <data name="ClaimLines" xml:space="preserve">
+    <value>ClaimLines</value>
+  </data>
+  <data name="GlosaTecnica" xml:space="preserve">
+    <value>GlosaTecnica</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Home</value>
+  </data>
+  <data name="FunctionType" xml:space="preserve">
+    <value>FunctionType</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Doctor" xml:space="preserve">
+    <value>Doctor</value>
+  </data>
+  <data name="GroupLeader" xml:space="preserve">
+    <value>GroupLeader</value>
+  </data>
+  <data name="Nurse" xml:space="preserve">
+    <value>Nurse</value>
+  </data>
+  <data name="ProviderAssigner" xml:space="preserve">
+    <value>Provider Assigner</value>
+  </data>
+  <data name="Reviewer" xml:space="preserve">
+    <value>Reviewer</value>
+  </data>
+  <data name="Coordinator" xml:space="preserve">
+    <value>Coordinator</value>
+  </data>
+  <data name="Supervisor" xml:space="preserve">
+    <value>Supervisor</value>
+  </data>
+  <data name="Analyst" xml:space="preserve">
+    <value>Analyst</value>
+  </data>
+  <data name="ProviderAssignments" xml:space="preserve">
+    <value>ProviderAssignments</value>
+  </data>
+  <data name="UpdateProviderAssignments" xml:space="preserve">
+    <value>Provider Assignments</value>
+  </data>
+  <data name="ProviderAssignment" xml:space="preserve">
+    <value>Provider Assignment</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="Both" xml:space="preserve">
+    <value>Both</value>
+  </data>
+  <data name="ProviderUpload" xml:space="preserve">
+    <value>Provider Upload</value>
+  </data>
+  <data name="ProviderServices" xml:space="preserve">
+    <value>ProviderServices</value>
+  </data>
+  <data name="Options" xml:space="preserve">
+    <value>Options</value>
+  </data>
+  <data name="Select" xml:space="preserve">
+    <value>Select</value>
+  </data>
+  <data name="Submit" xml:space="preserve">
+    <value>Submit</value>
+  </data>
+  <data name="ReturnMessage" xml:space="preserve">
+    <value>ReturnMessage</value>
+  </data>
+  <data name="Warning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="Motivo" xml:space="preserve">
+    <value>Motivo</value>
+  </data>
+  <data name="RobotStatus" xml:space="preserve">
+    <value>RobotStatus</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Procurar</value>
+  </data>
+  <data name="ClaimHeaderID" xml:space="preserve">
+    <value>Claim Header ID</value>
+  </data>
+  <data name="GuideNumber" xml:space="preserve">
+    <value>GuideNumber</value>
+  </data>
+  <data name="AnalystTeam" xml:space="preserve">
+    <value>AnalystTeam</value>
+  </data>
+  <data name="BatchStatus" xml:space="preserve">
+    <value>BatchStatus</value>
+  </data>
+  <data name="LineStatus" xml:space="preserve">
+    <value>Line Status</value>
+  </data>
+  <data name="NurseTitle" xml:space="preserve">
+    <value>NurseTitle</value>
+  </data>
+  <data name="SituacaoContaStatus" xml:space="preserve">
+    <value>Situacao Conta Status</value>
+  </data>
+  <data name="ActiveInactive" xml:space="preserve">
+    <value>Active/Inactive</value>
+  </data>
+  <data name="ActiveInactiveMsg" xml:space="preserve">
+    <value>A reviewer marked as inactive permanently disappears from view</value>
+  </data>
+  <data name="MissingClaimDetail" xml:space="preserve">
+    <value>Please go to the Detalhe do Usario section to add these users</value>
+  </data>
+  <data name="RuleName" xml:space="preserve">
+    <value>RuleName</value>
+  </data>
+  <data name="EndDate" xml:space="preserve">
+    <value>EndDate</value>
+  </data>
+  <data name="StartDate" xml:space="preserve">
+    <value>Start Date</value>
+  </data>
+  <data name="ReferenceMonthDetailUITitle" xml:space="preserve">
+    <value>Reference Month </value>
+  </data>
+  <data name="UpdateReferenceMonth" xml:space="preserve">
+    <value>UpdateReferenceMonth</value>
+  </data>
+  <data name="AddReference" xml:space="preserve">
+    <value>AddReference</value>
+  </data>
+  <data name="DuplicateDoctors" xml:space="preserve">
+    <value>There were multiple doctors assigned to the same provider.</value>
+  </data>
+  <data name="DuplicateNurses" xml:space="preserve">
+    <value>There were multiple nurses assigned to the same provider.</value>
+  </data>
+  <data name="ReferenceMonthUploadForDDL" xml:space="preserve">
+    <value>Select Referencia for Assignment upload</value>
+  </data>
+  <data name="VerifyLoginNameMsg" xml:space="preserve">
+    <value>Verify login name is a valid AMIL login name.</value>
+  </data>
+  <data name="Information" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="Inventory" xml:space="preserve">
+    <value>Inventory</value>
+  </data>
+  <data name="Login" xml:space="preserve">
+    <value>Login</value>
+  </data>
+</root>

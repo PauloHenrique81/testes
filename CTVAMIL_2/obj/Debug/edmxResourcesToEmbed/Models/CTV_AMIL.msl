@@ -1,0 +1,996 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+  <EntityContainerMapping StorageEntityContainer="CTV_AmilModelStoreContainer" CdmEntityContainer="CTV_AmilEntities">
+    <FunctionImportMapping FunctionImportName="uspGetNextBestClaimDetail" FunctionName="CTV_AmilModel.Store.uspGetNextBestClaimDetail" />
+    <FunctionImportMapping FunctionImportName="uspKpiClaimCountByRule" FunctionName="CTV_AmilModel.Store.uspKpiClaimCountByRule">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspKpiClaimCountByRule_Result">
+          <ScalarProperty Name="ClaimCount" ColumnName="ClaimCount" />
+          <ScalarProperty Name="Abbreviation" ColumnName="Abbreviation" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspKpiClaimCountByStatus" FunctionName="CTV_AmilModel.Store.uspKpiClaimCountByStatus">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspKpiClaimCountByStatus_Result">
+          <ScalarProperty Name="ClaimCount" ColumnName="ClaimCount" />
+          <ScalarProperty Name="Status" ColumnName="Status" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspKpiClaimCountByDueDate" FunctionName="CTV_AmilModel.Store.uspKpiClaimCountByDueDate">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspKpiClaimCountByDueDate_Result">
+          <ScalarProperty Name="ThresholdDays" ColumnName="ThresholdDays" />
+          <ScalarProperty Name="ThresholdDate" ColumnName="ThresholdDate" />
+          <ScalarProperty Name="Green_Outside_Threshold" ColumnName="Green_Outside_Threshold" />
+          <ScalarProperty Name="Yellow_Inside_Threshold" ColumnName="Yellow_Inside_Threshold" />
+          <ScalarProperty Name="Orange_Due_Today" ColumnName="Orange_Due_Today" />
+          <ScalarProperty Name="Red_Past_Due" ColumnName="Red_Past_Due" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspUpdateClaimDetail" FunctionName="CTV_AmilModel.Store.uspUpdateClaimDetail" />
+    <FunctionImportMapping FunctionImportName="uspCompleteAllAssociatedClaimDetails" FunctionName="CTV_AmilModel.Store.uspCompleteAllAssociatedClaimDetails" />
+    <FunctionImportMapping FunctionImportName="uspGetProfileStatusList" FunctionName="CTV_AmilModel.Store.uspGetProfileStatusList">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetProfileStatusList_Result">
+          <ScalarProperty Name="ProfileStatusCode" ColumnName="ProfileStatusCode" />
+          <ScalarProperty Name="ProfileStatusCodeDescription" ColumnName="ProfileStatusCodeDescription" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetManagers" FunctionName="CTV_AmilModel.Store.uspGetManagers">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetManagers_Result">
+          <ScalarProperty Name="UserDetailID" ColumnName="UserDetailID" />
+          <ScalarProperty Name="ManagerName" ColumnName="ManagerName" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetReviewerRoles" FunctionName="CTV_AmilModel.Store.uspGetReviewerRoles">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetReviewerRoles_Result">
+          <ScalarProperty Name="ReviewerRoleID" ColumnName="ReviewerRoleID" />
+          <ScalarProperty Name="ReviewerRoleName" ColumnName="ReviewerRoleName" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetReviewTypes" FunctionName="CTV_AmilModel.Store.uspGetReviewTypes">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetReviewTypes_Result">
+          <ScalarProperty Name="SystemFunctionID" ColumnName="SystemFunctionID" />
+          <ScalarProperty Name="SystemFunctionName" ColumnName="SystemFunctionName" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetTeams" FunctionName="CTV_AmilModel.Store.uspGetTeams">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetTeams_Result">
+          <ScalarProperty Name="ReviewerTypeID" ColumnName="ReviewerTypeID" />
+          <ScalarProperty Name="ReviewerType" ColumnName="ReviewerType" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetSystemFunctionIDForUser" FunctionName="CTV_AmilModel.Store.uspGetSystemFunctionIDForUser" />
+    <FunctionImportMapping FunctionImportName="uspUpdateSystemFunctionForDoctorNurseRole" FunctionName="CTV_AmilModel.Store.uspUpdateSystemFunctionForDoctorNurseRole" />
+    <FunctionImportMapping FunctionImportName="uspUpdateSystemFunctionForAccessRole" FunctionName="CTV_AmilModel.Store.uspUpdateSystemFunctionForAccessRole" />
+    <FunctionImportMapping FunctionImportName="uspGetProviderAssignments" FunctionName="CTV_AmilModel.Store.uspGetProviderAssignments">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetProviderAssignments_Result">
+          <ScalarProperty Name="ResultMessage" ColumnName="ResultMessage" />
+          <ScalarProperty Name="ProviderCode" ColumnName="ProviderCode" />
+          <ScalarProperty Name="NurseLogin" ColumnName="NurseLogin" />
+          <ScalarProperty Name="DoctorLogin" ColumnName="DoctorLogin" />
+          <ScalarProperty Name="ProviderName" ColumnName="ProviderName" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetDoctors" FunctionName="CTV_AmilModel.Store.uspGetDoctors">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetDoctors_Result">
+          <ScalarProperty Name="UserDetailID" ColumnName="UserDetailID" />
+          <ScalarProperty Name="FirstLastName" ColumnName="FirstLastName" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetNurses" FunctionName="CTV_AmilModel.Store.uspGetNurses">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetNurses_Result">
+          <ScalarProperty Name="UserDetailID" ColumnName="UserDetailID" />
+          <ScalarProperty Name="FirstLastName" ColumnName="FirstLastName" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetTabelas" FunctionName="CTV_AmilModel.Store.uspGetTabelas">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetTabelas_Result">
+          <ScalarProperty Name="ClaimRuleObjectId" ColumnName="ClaimRuleObjectId" />
+          <ScalarProperty Name="NomeTabela" ColumnName="NomeTabela" />
+          <ScalarProperty Name="AliasTabela" ColumnName="AliasTabela" />
+          <ScalarProperty Name="CorFundoAliasHex" ColumnName="CorFundoAliasHex" />
+          <ScalarProperty Name="CorTextoAliasHex" ColumnName="CorTextoAliasHex" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspUpdateProviderUpdateList" FunctionName="CTV_AmilModel.Store.uspUpdateProviderUpdateList" />
+    <FunctionImportMapping FunctionImportName="uspTruncateProviderUpdate" FunctionName="CTV_AmilModel.Store.uspTruncateProviderUpdate" />
+    <FunctionImportMapping FunctionImportName="uspGetUserHierarchyRole" FunctionName="CTV_AmilModel.Store.uspGetUserHierarchyRole" />
+    <FunctionImportMapping FunctionImportName="uspGetUserDetailIDByLoginName" FunctionName="CTV_AmilModel.Store.uspGetUserDetailIDByLoginName" />
+    <FunctionImportMapping FunctionImportName="uspAssignOpenClaims" FunctionName="CTV_AmilModel.Store.uspAssignOpenClaims" />
+    <FunctionImportMapping FunctionImportName="uspGetNurseTitles" FunctionName="CTV_AmilModel.Store.uspGetNurseTitles">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetNurseTitles_Result">
+          <ScalarProperty Name="NurseTitleID" ColumnName="NurseTitleID" />
+          <ScalarProperty Name="NurseTitleDescription" ColumnName="NurseTitleDescription" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspUpdateUserDetail" FunctionName="CTV_AmilModel.Store.uspUpdateUserDetail" />
+    <FunctionImportMapping FunctionImportName="uspGetReviewersNotOnUserDetail" FunctionName="CTV_AmilModel.Store.uspGetReviewersNotOnUserDetail" />
+    <FunctionImportMapping FunctionImportName="uspGetAllUserClaimDetailForGrid" FunctionName="CTV_AmilModel.Store.uspGetAllUserClaimDetailForGrid">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetAllUserClaimDetailForGrid_Result">
+          <ScalarProperty Name="ClaimDetailID" ColumnName="ClaimDetailID" />
+          <ScalarProperty Name="ClaimHeaderID" ColumnName="ClaimHeaderID" />
+          <ScalarProperty Name="LineNumber" ColumnName="LineNumber" />
+          <ScalarProperty Name="InformedProcedureCode" ColumnName="InformedProcedureCode" />
+          <ScalarProperty Name="InformedProcedureName" ColumnName="InformedProcedureName" />
+          <ScalarProperty Name="DateRealizacaoCulture" ColumnName="DateRealizacaoCulture" />
+          <ScalarProperty Name="BilledAmount" ColumnName="BilledAmount" />
+          <ScalarProperty Name="ApproveddAmount" ColumnName="ApproveddAmount" />
+          <ScalarProperty Name="QuantityBilled" ColumnName="QuantityBilled" />
+          <ScalarProperty Name="RuleAbbreviation" ColumnName="RuleAbbreviation" />
+          <ScalarProperty Name="Rule" ColumnName="Rule" />
+          <ScalarProperty Name="LineItemDenial" ColumnName="LineItemDenial" />
+          <ScalarProperty Name="SystemDenial" ColumnName="SystemDenial" />
+          <ScalarProperty Name="PhysicianType" ColumnName="PhysicianType" />
+          <ScalarProperty Name="Status" ColumnName="Status" />
+          <ScalarProperty Name="Decision" ColumnName="Decision" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetReferenceMonths" FunctionName="CTV_AmilModel.Store.uspGetReferenceMonths">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetReferenceMonths_Result">
+          <ScalarProperty Name="ResultMessage" ColumnName="ResultMessage" />
+          <ScalarProperty Name="ReferenceID" ColumnName="ReferenceID" />
+          <ScalarProperty Name="MonthYearReference" ColumnName="MonthYearReference" />
+          <ScalarProperty Name="StartDate" ColumnName="StartDate" />
+          <ScalarProperty Name="EndDate" ColumnName="EndDate" />
+          <ScalarProperty Name="ActiveInd" ColumnName="ActiveInd" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetReferenceMonthByReferenceMonthID" FunctionName="CTV_AmilModel.Store.uspGetReferenceMonthByReferenceMonthID">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetReferenceMonthByReferenceMonthID_Result">
+          <ScalarProperty Name="ResultMessage" ColumnName="ResultMessage" />
+          <ScalarProperty Name="MonthYearReferenceID" ColumnName="MonthYearReferenceID" />
+          <ScalarProperty Name="MonthYearReference" ColumnName="MonthYearReference" />
+          <ScalarProperty Name="StartDate" ColumnName="StartDate" />
+          <ScalarProperty Name="EndDate" ColumnName="EndDate" />
+          <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspInsertMonthYearReference" FunctionName="CTV_AmilModel.Store.uspInsertMonthYearReference" />
+    <FunctionImportMapping FunctionImportName="uspUpdateMonthYearReference" FunctionName="CTV_AmilModel.Store.uspUpdateMonthYearReference" />
+    <FunctionImportMapping FunctionImportName="uspGetDuplicateDoctorsAssignments" FunctionName="CTV_AmilModel.Store.uspGetDuplicateDoctorsAssignments">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetDuplicateDoctorsAssignments_Result">
+          <ScalarProperty Name="ProviderCode" ColumnName="ProviderCode" />
+          <ScalarProperty Name="DoctorLogin" ColumnName="DoctorLogin" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetDuplicateNursesAssignments" FunctionName="CTV_AmilModel.Store.uspGetDuplicateNursesAssignments">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetDuplicateNursesAssignments_Result">
+          <ScalarProperty Name="ProviderCode" ColumnName="ProviderCode" />
+          <ScalarProperty Name="NurseLogin" ColumnName="NurseLogin" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspAddOrUpdateSingleUser" FunctionName="CTV_AmilModel.Store.uspAddOrUpdateSingleUser" />
+    <FunctionImportMapping FunctionImportName="uspGetReferenceMonthByID" FunctionName="CTV_AmilModel.Store.uspGetReferenceMonthByID">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetReferenceMonthByID_Result">
+          <ScalarProperty Name="ResultMessage" ColumnName="ResultMessage" />
+          <ScalarProperty Name="MonthYearReferenceID" ColumnName="MonthYearReferenceID" />
+          <ScalarProperty Name="MonthYearReference" ColumnName="MonthYearReference" />
+          <ScalarProperty Name="StartDate" ColumnName="StartDate" />
+          <ScalarProperty Name="EndDate" ColumnName="EndDate" />
+          <ScalarProperty Name="ActiveInd" ColumnName="ActiveInd" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspUpdateProviderCrosswalk" FunctionName="CTV_AmilModel.Store.uspUpdateProviderCrosswalk" />
+    <FunctionImportMapping FunctionImportName="uspSearchProviderAssignments" FunctionName="CTV_AmilModel.Store.uspSearchProviderAssignments">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspSearchProviderAssignments_Result">
+          <ScalarProperty Name="ProviderCode" ColumnName="ProviderCode" />
+          <ScalarProperty Name="ProviderName" ColumnName="ProviderName" />
+          <ScalarProperty Name="LoginName" ColumnName="LoginName" />
+          <ScalarProperty Name="ReviewerRoleName" ColumnName="ReviewerRoleName" />
+          <ScalarProperty Name="MonthYearReference" ColumnName="MonthYearReference" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspArchiveProviderUpdate" FunctionName="CTV_AmilModel.Store.uspArchiveProviderUpdate" />
+    <FunctionImportMapping FunctionImportName="uspInsertUserDetail" FunctionName="CTV_AmilModel.Store.uspInsertUserDetail" />
+    <FunctionImportMapping FunctionImportName="CheckIfRobotReturnErrors" FunctionName="CTV_AmilModel.Store.CheckIfRobotReturnErrors" />
+    <FunctionImportMapping FunctionImportName="uspGetUserProviders" FunctionName="CTV_AmilModel.Store.uspGetUserProviders">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetUserProviders_Result">
+          <ScalarProperty Name="ProviderCode" ColumnName="ProviderCode" />
+          <ScalarProperty Name="ProviderName" ColumnName="ProviderName" />
+          <ScalarProperty Name="ReferralMonth" ColumnName="ReferralMonth" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetProviderAssignmentsByProviderIDSet" FunctionName="CTV_AmilModel.Store.uspGetProviderAssignmentsByProviderIDSet">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetProviderAssignmentsByProviderIDSet_Result">
+          <ScalarProperty Name="ProviderCode" ColumnName="ProviderCode" />
+          <ScalarProperty Name="ProviderName" ColumnName="ProviderName" />
+          <ScalarProperty Name="LoginName" ColumnName="LoginName" />
+          <ScalarProperty Name="ReviewerRoleName" ColumnName="ReviewerRoleName" />
+          <ScalarProperty Name="MonthYearReference" ColumnName="MonthYearReference" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetUserProfileDetail" FunctionName="CTV_AmilModel.Store.uspGetUserProfileDetail">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetUserProfileDetail_Result">
+          <ScalarProperty Name="UserDetailID" ColumnName="UserDetailID" />
+          <ScalarProperty Name="FirstName" ColumnName="FirstName" />
+          <ScalarProperty Name="LastName" ColumnName="LastName" />
+          <ScalarProperty Name="LoginName" ColumnName="LoginName" />
+          <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+          <ScalarProperty Name="AddBy" ColumnName="AddBy" />
+          <ScalarProperty Name="AddDate" ColumnName="AddDate" />
+          <ScalarProperty Name="ChangeBy" ColumnName="ChangeBy" />
+          <ScalarProperty Name="ChangeDate" ColumnName="ChangeDate" />
+          <ScalarProperty Name="ManagerUserDetailID" ColumnName="ManagerUserDetailID" />
+          <ScalarProperty Name="ManagerName" ColumnName="ManagerName" />
+          <ScalarProperty Name="ReviewerTypeID" ColumnName="ReviewerTypeID" />
+          <ScalarProperty Name="NurseTitleID" ColumnName="NurseTitleID" />
+          <ScalarProperty Name="ReviewerRoleID" ColumnName="ReviewerRoleID" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspInsertUpdateRuleEntities" FunctionName="CTV_AmilModel.Store.uspInsertUpdateRuleEntities" />
+    <FunctionImportMapping FunctionImportName="uspGetRuleEntities" FunctionName="CTV_AmilModel.Store.uspGetRuleEntities">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetRuleEntities_Result">
+          <ScalarProperty Name="EntityID" ColumnName="EntityID" />
+          <ScalarProperty Name="EntityCode" ColumnName="EntityCode" />
+          <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+          <ScalarProperty Name="EntityName" ColumnName="EntityName" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <EntitySetMapping Name="UserDetails">
+      <EntityTypeMapping TypeName="CTV_AmilModel.UserDetail">
+        <MappingFragment StoreEntitySet="UserDetail">
+          <ScalarProperty Name="NurseTitleID" ColumnName="NurseTitleID" />
+          <ScalarProperty Name="ReviewerRoleID" ColumnName="ReviewerRoleID" />
+          <ScalarProperty Name="ChangeDate" ColumnName="ChangeDate" />
+          <ScalarProperty Name="ChangeBy" ColumnName="ChangeBy" />
+          <ScalarProperty Name="AddDate" ColumnName="AddDate" />
+          <ScalarProperty Name="AddBy" ColumnName="AddBy" />
+          <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+          <ScalarProperty Name="HighThresholdAmount" ColumnName="HighThresholdAmount" />
+          <ScalarProperty Name="LowThresholdAmount" ColumnName="LowThresholdAmount" />
+          <ScalarProperty Name="ProviderFilterFlag" ColumnName="ProviderFilterFlag" />
+          <ScalarProperty Name="RuleFilterFlag" ColumnName="RuleFilterFlag" />
+          <ScalarProperty Name="ReviewerTypeID" ColumnName="ReviewerTypeID" />
+          <ScalarProperty Name="LoginName" ColumnName="LoginName" />
+          <ScalarProperty Name="LastName" ColumnName="LastName" />
+          <ScalarProperty Name="FirstName" ColumnName="FirstName" />
+          <ScalarProperty Name="ManagerUserDetailID" ColumnName="ManagerUserDetailID" />
+          <ScalarProperty Name="UserDetailID" ColumnName="UserDetailID" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="DenialCodes">
+      <EntityTypeMapping TypeName="CTV_AmilModel.DenialCode">
+        <MappingFragment StoreEntitySet="DenialCode">
+          <ScalarProperty Name="IsViewableToUser" ColumnName="IsViewableToUser" />
+          <ScalarProperty Name="DenialTypeID" ColumnName="DenialTypeID" />
+          <ScalarProperty Name="ChangeDate" ColumnName="ChangeDate" />
+          <ScalarProperty Name="ChangeBy" ColumnName="ChangeBy" />
+          <ScalarProperty Name="AddDate" ColumnName="AddDate" />
+          <ScalarProperty Name="AddBy" ColumnName="AddBy" />
+          <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+          <ScalarProperty Name="DenialDescription" ColumnName="DenialDescription" />
+          <ScalarProperty Name="DenialCode1" ColumnName="DenialCode" />
+          <ScalarProperty Name="DenialID" ColumnName="DenialID" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="Justifications">
+      <EntityTypeMapping TypeName="CTV_AmilModel.Justification">
+        <MappingFragment StoreEntitySet="Justification">
+          <ScalarProperty Name="IsViewableToUser" ColumnName="IsViewableToUser" />
+          <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+          <ScalarProperty Name="ChangeDate" ColumnName="ChangeDate" />
+          <ScalarProperty Name="ChangeBy" ColumnName="ChangeBy" />
+          <ScalarProperty Name="AddDate" ColumnName="AddDate" />
+          <ScalarProperty Name="AddBy" ColumnName="AddBy" />
+          <ScalarProperty Name="JustificationDescription" ColumnName="JustificationDescription" />
+          <ScalarProperty Name="JustificationCode" ColumnName="JustificationCode" />
+          <ScalarProperty Name="JustificationID" ColumnName="JustificationID" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <FunctionImportMapping FunctionImportName="uspUpdateRuleDetails" FunctionName="CTV_AmilModel.Store.uspUpdateRuleDetails" />
+    <FunctionImportMapping FunctionImportName="uspMergeProviderRuleCrosswalk" FunctionName="CTV_AmilModel.Store.uspMergeProviderRuleCrosswalk" />
+    <FunctionImportMapping FunctionImportName="uspUpdateAllProviderRuleCrosswalk" FunctionName="CTV_AmilModel.Store.uspUpdateAllProviderRuleCrosswalk" />
+    <FunctionImportMapping FunctionImportName="uspGetExcludedProviderCountByRule" FunctionName="CTV_AmilModel.Store.uspGetExcludedProviderCountByRule">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetExcludedProviderCountByRule_Result">
+          <ScalarProperty Name="excluded" ColumnName="excluded" />
+          <ScalarProperty Name="included" ColumnName="included" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspProviderExclusions" FunctionName="CTV_AmilModel.Store.uspProviderExclusions">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspProviderExclusions_Result">
+          <ScalarProperty Name="ProviderID" ColumnName="ProviderID" />
+          <ScalarProperty Name="ProviderCode" ColumnName="ProviderCode" />
+          <ScalarProperty Name="ProviderName" ColumnName="ProviderName" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspSearchProvider" FunctionName="CTV_AmilModel.Store.uspSearchProvider">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspSearchProvider_Result">
+          <ScalarProperty Name="ProviderID" ColumnName="ProviderID" />
+          <ScalarProperty Name="ProviderCode" ColumnName="ProviderCode" />
+          <ScalarProperty Name="ProviderName" ColumnName="ProviderName" />
+          <ScalarProperty Name="ProviderCodeHL" ColumnName="ProviderCodeHL" />
+          <ScalarProperty Name="ProviderNameHL" ColumnName="ProviderNameHL" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <EntitySetMapping Name="QuantityVsMultipleCodes">
+      <EntityTypeMapping TypeName="CTV_AmilModel.QuantityVsMultipleCode">
+        <MappingFragment StoreEntitySet="QuantityVsMultipleCodes">
+          <ScalarProperty Name="ChangeDate" ColumnName="ChangeDate" />
+          <ScalarProperty Name="ChangeBy" ColumnName="ChangeBy" />
+          <ScalarProperty Name="AddDate" ColumnName="AddDate" />
+          <ScalarProperty Name="AddedBy" ColumnName="AddedBy" />
+          <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+          <ScalarProperty Name="Quantity" ColumnName="Quantity" />
+          <ScalarProperty Name="SisAmilDesc" ColumnName="SisAmilDesc" />
+          <ScalarProperty Name="ProcedureCode" ColumnName="ProcedureCode" />
+          <ScalarProperty Name="Rule02ID" ColumnName="Rule02ID" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="OutpatientDialysis">
+      <EntityTypeMapping TypeName="CTV_AmilModel.OutpatientDialysi">
+        <MappingFragment StoreEntitySet="OutpatientDialysis">
+          <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+          <ScalarProperty Name="ChangeDate" ColumnName="ChangeDate" />
+          <ScalarProperty Name="ChangeBy" ColumnName="ChangeBy" />
+          <ScalarProperty Name="AddDate" ColumnName="AddDate" />
+          <ScalarProperty Name="AddedBy" ColumnName="AddedBy" />
+          <ScalarProperty Name="TipoDaGuia" ColumnName="TipoDaGuia" />
+          <ScalarProperty Name="SisAmilDesc" ColumnName="SisAmilDesc" />
+          <ScalarProperty Name="ProcedureCode" ColumnName="ProcedureCode" />
+          <ScalarProperty Name="Rule01_AmbulatorioID" ColumnName="Rule01_AmbulatorioID" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="TipoDeGuias">
+      <EntityTypeMapping TypeName="CTV_AmilModel.TipoDeGuia">
+        <MappingFragment StoreEntitySet="TipoDeGuia">
+          <ScalarProperty Name="UpdateDate" ColumnName="UpdateDate" />
+          <ScalarProperty Name="UpdateBy" ColumnName="UpdateBy" />
+          <ScalarProperty Name="AddDate" ColumnName="AddDate" />
+          <ScalarProperty Name="AddBy" ColumnName="AddBy" />
+          <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+          <ScalarProperty Name="TipoDeGuiaText" ColumnName="TipoDeGuiaText" />
+          <ScalarProperty Name="TipoDeGuiaValue" ColumnName="TipoDeGuiaValue" />
+          <ScalarProperty Name="TipoDeGuiaID" ColumnName="TipoDeGuiaID" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="DialysisFilters">
+      <EntityTypeMapping TypeName="CTV_AmilModel.DialysisFilter">
+        <MappingFragment StoreEntitySet="DialysisFilter">
+          <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+          <ScalarProperty Name="ChangeDate" ColumnName="ChangeDate" />
+          <ScalarProperty Name="ChangeBy" ColumnName="ChangeBy" />
+          <ScalarProperty Name="AddDate" ColumnName="AddDate" />
+          <ScalarProperty Name="AddedBy" ColumnName="AddedBy" />
+          <ScalarProperty Name="Quantity" ColumnName="Quantity" />
+          <ScalarProperty Name="TipoDaGuia" ColumnName="TipoDaGuia" />
+          <ScalarProperty Name="SisAmilDesc" ColumnName="SisAmilDesc" />
+          <ScalarProperty Name="ProcedureCode" ColumnName="ProcedureCode" />
+          <ScalarProperty Name="Rule02_FiltroID" ColumnName="Rule02_FiltroID" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <FunctionImportMapping FunctionImportName="uspGetAmilWSExceptions" FunctionName="CTV_AmilModel.Store.uspGetAmilWSExceptions">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetAmilWSExceptions_Result">
+          <ScalarProperty Name="ExceptionID" ColumnName="ExceptionID" />
+          <ScalarProperty Name="ClaimDetailID" ColumnName="ClaimDetailID" />
+          <ScalarProperty Name="CodigoTsConta" ColumnName="CodigoTsConta" />
+          <ScalarProperty Name="CodigoTsItem" ColumnName="CodigoTsItem" />
+          <ScalarProperty Name="Key" ColumnName="Key" />
+          <ScalarProperty Name="Message" ColumnName="Message" />
+          <ScalarProperty Name="RequestGUID" ColumnName="RequestGUID" />
+          <ScalarProperty Name="AddDate" ColumnName="AddDate" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetAmilWSGlosasInProcess" FunctionName="CTV_AmilModel.Store.uspGetAmilWSGlosasInProcess">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetAmilWSGlosasInProcess_Result">
+          <ScalarProperty Name="ClaimDetailID" ColumnName="ClaimDetailID" />
+          <ScalarProperty Name="RequestGUID" ColumnName="RequestGUID" />
+          <ScalarProperty Name="AddDate" ColumnName="AddDate" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetAmilWSRequestResponse" FunctionName="CTV_AmilModel.Store.uspGetAmilWSRequestResponse">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetAmilWSRequestResponse_Result">
+          <ScalarProperty Name="RequestResponseID" ColumnName="RequestResponseID" />
+          <ScalarProperty Name="TokenEndpoint" ColumnName="TokenEndpoint" />
+          <ScalarProperty Name="GlosasEndpoint" ColumnName="GlosasEndpoint" />
+          <ScalarProperty Name="RequestToken" ColumnName="RequestToken" />
+          <ScalarProperty Name="RequestJSON" ColumnName="RequestJSON" />
+          <ScalarProperty Name="RequestBody" ColumnName="RequestBody" />
+          <ScalarProperty Name="RequestDateTime" ColumnName="RequestDateTime" />
+          <ScalarProperty Name="RequestGUID" ColumnName="RequestGUID" />
+          <ScalarProperty Name="ResponseStatusCode" ColumnName="ResponseStatusCode" />
+          <ScalarProperty Name="ResponseBody" ColumnName="ResponseBody" />
+          <ScalarProperty Name="ResponseMessage" ColumnName="ResponseMessage" />
+          <ScalarProperty Name="ResponseDateTime" ColumnName="ResponseDateTime" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <EntitySetMapping Name="Documents">
+      <EntityTypeMapping TypeName="CTV_AmilModel.Document">
+        <MappingFragment StoreEntitySet="Documents">
+          <ScalarProperty Name="Divider" ColumnName="Divider" />
+          <ScalarProperty Name="Description" ColumnName="Description" />
+          <ScalarProperty Name="UpdateDate" ColumnName="UpdateDate" />
+          <ScalarProperty Name="UpdateBy" ColumnName="UpdateBy" />
+          <ScalarProperty Name="AddDate" ColumnName="AddDate" />
+          <ScalarProperty Name="AddBy" ColumnName="AddBy" />
+          <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+          <ScalarProperty Name="MenuSequence" ColumnName="MenuSequence" />
+          <ScalarProperty Name="URL" ColumnName="URL" />
+          <ScalarProperty Name="ContentType" ColumnName="ContentType" />
+          <ScalarProperty Name="Filename" ColumnName="Filename" />
+          <ScalarProperty Name="Data" ColumnName="Data" />
+          <ScalarProperty Name="Name" ColumnName="Name" />
+          <ScalarProperty Name="DocumentID" ColumnName="DocumentID" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <FunctionImportMapping FunctionImportName="uspUpdateDocument" FunctionName="CTV_AmilModel.Store.uspUpdateDocument" />
+    <FunctionImportMapping FunctionImportName="uspAddActivityEvent" FunctionName="CTV_AmilModel.Store.uspAddActivityEvent" />
+    <FunctionImportMapping FunctionImportName="uspGetUserClaimDetailForGrid" FunctionName="CTV_AmilModel.Store.uspGetUserClaimDetailForGrid">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetUserClaimDetailForGrid_Result">
+          <ScalarProperty Name="ClaimDetailID" ColumnName="ClaimDetailID" />
+          <ScalarProperty Name="ClaimHeaderID" ColumnName="ClaimHeaderID" />
+          <ScalarProperty Name="LineNumber" ColumnName="LineNumber" />
+          <ScalarProperty Name="InformedProcedureCode" ColumnName="InformedProcedureCode" />
+          <ScalarProperty Name="InformedProcedureName" ColumnName="InformedProcedureName" />
+          <ScalarProperty Name="DateRealizacaoCulture" ColumnName="DateRealizacaoCulture" />
+          <ScalarProperty Name="BilledAmount" ColumnName="BilledAmount" />
+          <ScalarProperty Name="ApproveddAmount" ColumnName="ApproveddAmount" />
+          <ScalarProperty Name="QuantityBilled" ColumnName="QuantityBilled" />
+          <ScalarProperty Name="RuleAbbreviation" ColumnName="RuleAbbreviation" />
+          <ScalarProperty Name="Rule" ColumnName="Rule" />
+          <ScalarProperty Name="LineItemDenial" ColumnName="LineItemDenial" />
+          <ScalarProperty Name="SystemDenial" ColumnName="SystemDenial" />
+          <ScalarProperty Name="PhysicianType" ColumnName="PhysicianType" />
+          <ScalarProperty Name="Status" ColumnName="Status" />
+          <ScalarProperty Name="Decision" ColumnName="Decision" />
+          <ScalarProperty Name="DateOfService" ColumnName="DateOfService" />
+          <ScalarProperty Name="MemberID" ColumnName="MemberID" />
+          <ScalarProperty Name="MonthYearReference" ColumnName="MonthYearReference" />
+          <ScalarProperty Name="providerID" ColumnName="providerID" />
+          <ScalarProperty Name="member" ColumnName="member" />
+          <ScalarProperty Name="ruleID" ColumnName="ruleID" />
+          <ScalarProperty Name="AutoDownAdjustFlag" ColumnName="AutoDownAdjustFlag" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetUserHeaderInventory" FunctionName="CTV_AmilModel.Store.uspGetUserHeaderInventory">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetUserHeaderInventory_Result">
+          <ScalarProperty Name="AccountNumber" ColumnName="AccountNumber" />
+          <ScalarProperty Name="ClaimHeaderID" ColumnName="ClaimHeaderID" />
+          <ScalarProperty Name="ClaimLines" ColumnName="ClaimLines" />
+          <ScalarProperty Name="Position" ColumnName="Position" />
+          <ScalarProperty Name="ClaimNumber" ColumnName="ClaimNumber" />
+          <ScalarProperty Name="DueDate" ColumnName="DueDate" />
+          <ScalarProperty Name="DueDateFormattedUS" ColumnName="DueDateFormattedUS" />
+          <ScalarProperty Name="DueDateFormattedCulture" ColumnName="DueDateFormattedCulture" />
+          <ScalarProperty Name="DueDateStatusColor" ColumnName="DueDateStatusColor" />
+          <ScalarProperty Name="AssignedTo" ColumnName="AssignedTo" />
+          <ScalarProperty Name="AssignedToID" ColumnName="AssignedToID" />
+          <ScalarProperty Name="ProviderID" ColumnName="ProviderID" />
+          <ScalarProperty Name="ProviderName" ColumnName="ProviderName" />
+          <ScalarProperty Name="Batch" ColumnName="Batch" />
+          <ScalarProperty Name="BeneficiaryID" ColumnName="BeneficiaryID" />
+          <ScalarProperty Name="BeneficiaryName" ColumnName="BeneficiaryName" />
+          <ScalarProperty Name="RuleAbbreviation" ColumnName="RuleAbbreviation" />
+          <ScalarProperty Name="Rule" ColumnName="Rule" />
+          <ScalarProperty Name="BilledAmount" ColumnName="BilledAmount" />
+          <ScalarProperty Name="ApprovedAmount" ColumnName="ApprovedAmount" />
+          <ScalarProperty Name="ClaimDenialCode" ColumnName="ClaimDenialCode" />
+          <ScalarProperty Name="ReferralMonth" ColumnName="ReferralMonth" />
+          <ScalarProperty Name="Identifier" ColumnName="Identifier" />
+          <ScalarProperty Name="ClaimType" ColumnName="ClaimType" />
+          <ScalarProperty Name="Treatment" ColumnName="Treatment" />
+          <ScalarProperty Name="HasAttachment" ColumnName="HasAttachment" />
+          <ScalarProperty Name="DateOfService" ColumnName="DateOfService" />
+          <ScalarProperty Name="AssociatesCount" ColumnName="AssociatesCount" />
+          <ScalarProperty Name="HasAssociates" ColumnName="HasAssociates" />
+          <ScalarProperty Name="CaseNumber" ColumnName="CaseNumber" />
+          <ScalarProperty Name="GuideNumber" ColumnName="GuideNumber" />
+          <ScalarProperty Name="RuleID" ColumnName="RuleID" />
+          <ScalarProperty Name="AutoDownAdjustFlag" ColumnName="AutoDownAdjustFlag" />
+          <ScalarProperty Name="NextClaimDetailID" ColumnName="NextClaimDetailID" />
+          <ScalarProperty Name="NextClaimDetailLineStatus" ColumnName="NextClaimDetailLineStatus" />
+          <ScalarProperty Name="IncompleteClaimLines" ColumnName="IncompleteClaimLines" />
+          <ScalarProperty Name="PlanID" ColumnName="PlanID" />
+          <ScalarProperty Name="SpecialAssociatedLines" ColumnName="SpecialAssociatedLines" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetRuleCountSummary" FunctionName="CTV_AmilModel.Store.uspGetRuleCountSummary">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetRuleCountSummary_Result">
+          <ScalarProperty Name="CTV_RULE_COUNT" ColumnName="CTV_RULE_COUNT" />
+          <ScalarProperty Name="PI_RULE_COUNT" ColumnName="PI_RULE_COUNT" />
+          <ScalarProperty Name="ACTIVE_RULE_COUNT" ColumnName="ACTIVE_RULE_COUNT" />
+          <ScalarProperty Name="CHANGED_LAST_30" ColumnName="CHANGED_LAST_30" />
+          <ScalarProperty Name="CHANGED_LAST_60" ColumnName="CHANGED_LAST_60" />
+          <ScalarProperty Name="CHANGED_LAST_90" ColumnName="CHANGED_LAST_90" />
+          <ScalarProperty Name="INACTIVE_CTV_RULE_COUNT" ColumnName="INACTIVE_CTV_RULE_COUNT" />
+          <ScalarProperty Name="INACTIVE_PI_RULE_COUNT" ColumnName="INACTIVE_PI_RULE_COUNT" />
+          <ScalarProperty Name="INACTIVE_RULE_COUNT" ColumnName="INACTIVE_RULE_COUNT" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetProviderBatches" FunctionName="CTV_AmilModel.Store.uspGetProviderBatches">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetProviderBatches_Result">
+          <ScalarProperty Name="ReferralMonth" ColumnName="ReferralMonth" />
+          <ScalarProperty Name="ProviderID" ColumnName="ProviderID" />
+          <ScalarProperty Name="ProviderName" ColumnName="ProviderName" />
+          <ScalarProperty Name="DueDate" ColumnName="DueDate" />
+          <ScalarProperty Name="DTE" ColumnName="DTE" />
+          <ScalarProperty Name="ClaimRuleCount" ColumnName="ClaimRuleCount" />
+          <ScalarProperty Name="ProviderRecordCount" ColumnName="ProviderRecordCount" />
+          <ScalarProperty Name="Amount" ColumnName="Amount" />
+          <ScalarProperty Name="ContrasCount" ColumnName="ContrasCount" />
+          <ScalarProperty Name="DeadlineDate" ColumnName="DeadlineDate" />
+          <ScalarProperty Name="AnalystTeam" ColumnName="AnalystTeam" />
+          <ScalarProperty Name="SituacaoContaCode" ColumnName="SituacaoContaCode" />
+          <ScalarProperty Name="SituacaoContaDescription" ColumnName="SituacaoContaDescription" />
+          <ScalarProperty Name="RulesStr" ColumnName="RulesStr" />
+          <ScalarProperty Name="RulesTTStr" ColumnName="RulesTTStr" />
+          <ScalarProperty Name="ContasTotal" ColumnName="ContasTotal" />
+          <ScalarProperty Name="LinhasTotal" ColumnName="LinhasTotal" />
+          <ScalarProperty Name="ValInformadoTotal" ColumnName="ValInformadoTotal" />
+          <ScalarProperty Name="ProvidersCount" ColumnName="ProvidersCount" />
+          <ScalarProperty Name="DistinctRuleCount" ColumnName="DistinctRuleCount" />
+          <ScalarProperty Name="DistinctRulesTTStr" ColumnName="DistinctRulesTTStr" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetActiveReferenceMonthList" FunctionName="CTV_AmilModel.Store.uspGetActiveReferenceMonthList">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetActiveReferenceMonthList_Result">
+          <ScalarProperty Name="MonthYearReferenceID" ColumnName="MonthYearReferenceID" />
+          <ScalarProperty Name="MonthYearReferenceFMT" ColumnName="MonthYearReferenceFMT" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetReferenceMonthsV2" FunctionName="CTV_AmilModel.Store.uspGetReferenceMonthsV2">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetReferenceMonthsV2_Result">
+          <ScalarProperty Name="MonthYearReferenceID" ColumnName="MonthYearReferenceID" />
+          <ScalarProperty Name="MonthYearReferenceFMT" ColumnName="MonthYearReferenceFMT" />
+          <ScalarProperty Name="StartDate" ColumnName="StartDate" />
+          <ScalarProperty Name="EndDate" ColumnName="EndDate" />
+          <ScalarProperty Name="ActiveInd" ColumnName="ActiveInd" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetUserProfile" FunctionName="CTV_AmilModel.Store.uspGetUserProfile">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetUserProfile_Result">
+          <ScalarProperty Name="UserDetailID" ColumnName="UserDetailID" />
+          <ScalarProperty Name="ManagerID" ColumnName="ManagerID" />
+          <ScalarProperty Name="ManagerName" ColumnName="ManagerName" />
+          <ScalarProperty Name="FirstName" ColumnName="FirstName" />
+          <ScalarProperty Name="LastName" ColumnName="LastName" />
+          <ScalarProperty Name="LoginName" ColumnName="LoginName" />
+          <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+          <ScalarProperty Name="IsActiveHTML" ColumnName="IsActiveHTML" />
+          <ScalarProperty Name="AddBy" ColumnName="AddBy" />
+          <ScalarProperty Name="AddDate" ColumnName="AddDate" />
+          <ScalarProperty Name="ChangeBy" ColumnName="ChangeBy" />
+          <ScalarProperty Name="ChangeDate" ColumnName="ChangeDate" />
+          <ScalarProperty Name="ReviewerTypeID" ColumnName="ReviewerTypeID" />
+          <ScalarProperty Name="TeamName" ColumnName="TeamName" />
+          <ScalarProperty Name="LastAccess" ColumnName="LastAccess" />
+          <ScalarProperty Name="AssignedItems" ColumnName="AssignedItems" />
+          <ScalarProperty Name="AssignedContas" ColumnName="AssignedContas" />
+          <ScalarProperty Name="ContasItems" ColumnName="ContasItems" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspApproveAllRemainingLines" FunctionName="CTV_AmilModel.Store.uspApproveAllRemainingLines" />
+    <FunctionImportMapping FunctionImportName="uspGetNewNextClaim" FunctionName="CTV_AmilModel.Store.uspGetNewNextClaim" />
+    <FunctionImportMapping FunctionImportName="uspKpiCardsDatapoints" FunctionName="CTV_AmilModel.Store.uspKpiCardsDatapoints">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspKpiCardsDatapoints_Result">
+          <ScalarProperty Name="TotalActiveClaims" ColumnName="TotalActiveClaims" />
+          <ScalarProperty Name="TotalActiveClaimsFMT" ColumnName="TotalActiveClaimsFMT" />
+          <ScalarProperty Name="TotalActiveAssigned" ColumnName="TotalActiveAssigned" />
+          <ScalarProperty Name="TotalActiveUnassigned" ColumnName="TotalActiveUnassigned" />
+          <ScalarProperty Name="TotalActiveAssignedFMT" ColumnName="TotalActiveAssignedFMT" />
+          <ScalarProperty Name="TotalActiveUnassignedFMT" ColumnName="TotalActiveUnassignedFMT" />
+          <ScalarProperty Name="ActiveAssignedToUser" ColumnName="ActiveAssignedToUser" />
+          <ScalarProperty Name="ActiveAssignedToUserFMT" ColumnName="ActiveAssignedToUserFMT" />
+          <ScalarProperty Name="DollarsActiveClaimsAssignedToUserFMT" ColumnName="DollarsActiveClaimsAssignedToUserFMT" />
+          <ScalarProperty Name="DollarsActiveClaimsAssignedToUser" ColumnName="DollarsActiveClaimsAssignedToUser" />
+          <ScalarProperty Name="DollarsTotalActiveClaimsFMT" ColumnName="DollarsTotalActiveClaimsFMT" />
+          <ScalarProperty Name="DollarsTotalActiveClaims" ColumnName="DollarsTotalActiveClaims" />
+          <ScalarProperty Name="DollarsTotalActiveAssignedClaimsFMT" ColumnName="DollarsTotalActiveAssignedClaimsFMT" />
+          <ScalarProperty Name="DollarsTotalActiveAssignedClaims" ColumnName="DollarsTotalActiveAssignedClaims" />
+          <ScalarProperty Name="DollarsTotalActiveUnassignedClaimsFMT" ColumnName="DollarsTotalActiveUnassignedClaimsFMT" />
+          <ScalarProperty Name="DollarsTotalActiveUnassignedClaims" ColumnName="DollarsTotalActiveUnassignedClaims" />
+          <ScalarProperty Name="TotalClaimsWithStatus" ColumnName="TotalClaimsWithStatus" />
+          <ScalarProperty Name="TotalClaimsWithStatusFMT" ColumnName="TotalClaimsWithStatusFMT" />
+          <ScalarProperty Name="TotalActiveClaimsRuleHit" ColumnName="TotalActiveClaimsRuleHit" />
+          <ScalarProperty Name="TotalActiveClaimsRuleHitUser" ColumnName="TotalActiveClaimsRuleHitUser" />
+          <ScalarProperty Name="TotalDollarsActiveClaimsAssignedFMT" ColumnName="TotalDollarsActiveClaimsAssignedFMT" />
+          <ScalarProperty Name="TotalDollarsActiveClaimsAssigned" ColumnName="TotalDollarsActiveClaimsAssigned" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspKpiClaimDollarsByDueDate" FunctionName="CTV_AmilModel.Store.uspKpiClaimDollarsByDueDate">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspKpiClaimDollarsByDueDate_Result">
+          <ScalarProperty Name="ThresholdDays" ColumnName="ThresholdDays" />
+          <ScalarProperty Name="ThresholdDate" ColumnName="ThresholdDate" />
+          <ScalarProperty Name="Green_Outside_Threshold" ColumnName="Green_Outside_Threshold" />
+          <ScalarProperty Name="Yellow_Inside_Threshold" ColumnName="Yellow_Inside_Threshold" />
+          <ScalarProperty Name="Orange_Due_Today" ColumnName="Orange_Due_Today" />
+          <ScalarProperty Name="Red_Past_Due" ColumnName="Red_Past_Due" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspKpiClaimDollarsByRule" FunctionName="CTV_AmilModel.Store.uspKpiClaimDollarsByRule">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspKpiClaimDollarsByRule_Result">
+          <ScalarProperty Name="DollarAmount" ColumnName="DollarAmount" />
+          <ScalarProperty Name="Abbreviation" ColumnName="Abbreviation" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspKpiClaimDollarsByStatus" FunctionName="CTV_AmilModel.Store.uspKpiClaimDollarsByStatus">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspKpiClaimDollarsByStatus_Result">
+          <ScalarProperty Name="DollarAmount" ColumnName="DollarAmount" />
+          <ScalarProperty Name="Status" ColumnName="Status" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetUserHistory" FunctionName="CTV_AmilModel.Store.uspGetUserHistory">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetUserHistory_Result">
+          <ScalarProperty Name="ClaimHeaderID" ColumnName="ClaimHeaderID" />
+          <ScalarProperty Name="ClaimDetailID" ColumnName="ClaimDetailID" />
+          <ScalarProperty Name="RuleAbbreviation" ColumnName="RuleAbbreviation" />
+          <ScalarProperty Name="RuleName" ColumnName="RuleName" />
+          <ScalarProperty Name="Batch" ColumnName="Batch" />
+          <ScalarProperty Name="AccountNumber" ColumnName="AccountNumber" />
+          <ScalarProperty Name="Senha" ColumnName="Senha" />
+          <ScalarProperty Name="DecisionShort" ColumnName="DecisionShort" />
+          <ScalarProperty Name="Decision" ColumnName="Decision" />
+          <ScalarProperty Name="Position" ColumnName="Position" />
+          <ScalarProperty Name="LineStatus" ColumnName="LineStatus" />
+          <ScalarProperty Name="Status" ColumnName="Status" />
+          <ScalarProperty Name="UpdatedDate" ColumnName="UpdatedDate" />
+          <ScalarProperty Name="Savings" ColumnName="Savings" />
+          <ScalarProperty Name="ReferralMonth" ColumnName="ReferralMonth" />
+          <ScalarProperty Name="ProviderID" ColumnName="ProviderID" />
+          <ScalarProperty Name="ProviderName" ColumnName="ProviderName" />
+          <ScalarProperty Name="BeneficiaryID" ColumnName="BeneficiaryID" />
+          <ScalarProperty Name="BeneficiaryName" ColumnName="BeneficiaryName" />
+          <ScalarProperty Name="SisAmilProcedureCode" ColumnName="SisAmilProcedureCode" />
+          <ScalarProperty Name="SisAmilProcedureName" ColumnName="SisAmilProcedureName" />
+          <ScalarProperty Name="ClaimNumber" ColumnName="ClaimNumber" />
+          <ScalarProperty Name="Identifier" ColumnName="Identifier" />
+          <ScalarProperty Name="ClaimType" ColumnName="ClaimType" />
+          <ScalarProperty Name="DateOfService" ColumnName="DateOfService" />
+          <ScalarProperty Name="BilledAmount" ColumnName="BilledAmount" />
+          <ScalarProperty Name="ApprovedAmount" ColumnName="ApprovedAmount" />
+          <ScalarProperty Name="DeniedAmount" ColumnName="DeniedAmount" />
+          <ScalarProperty Name="SystemDenial" ColumnName="SystemDenial" />
+          <ScalarProperty Name="DenialCode" ColumnName="DenialCode" />
+          <ScalarProperty Name="ClaimLines" ColumnName="ClaimLines" />
+          <ScalarProperty Name="TechnicalDenial" ColumnName="TechnicalDenial" />
+          <ScalarProperty Name="InformedProcedureCode" ColumnName="InformedProcedureCode" />
+          <ScalarProperty Name="InformedProcedureName" ColumnName="InformedProcedureName" />
+          <ScalarProperty Name="GuideNumber" ColumnName="GuideNumber" />
+          <ScalarProperty Name="SituacaoContaDescription" ColumnName="SituacaoContaDescription" />
+          <ScalarProperty Name="SituacaoContaCode" ColumnName="SituacaoContaCode" />
+          <ScalarProperty Name="ErrorMessage" ColumnName="ErrorMessage" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetClaim" FunctionName="CTV_AmilModel.Store.uspGetClaim">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetClaim_Result">
+          <ScalarProperty Name="ClaimHeaderID" ColumnName="ClaimHeaderID" />
+          <ScalarProperty Name="ClaimDetailID" ColumnName="ClaimDetailID" />
+          <ScalarProperty Name="ClaimLines" ColumnName="ClaimLines" />
+          <ScalarProperty Name="LineNumber" ColumnName="LineNumber" />
+          <ScalarProperty Name="Position" ColumnName="Position" />
+          <ScalarProperty Name="ClaimNumber" ColumnName="ClaimNumber" />
+          <ScalarProperty Name="NumGuia" ColumnName="NumGuia" />
+          <ScalarProperty Name="Status" ColumnName="Status" />
+          <ScalarProperty Name="DueDate" ColumnName="DueDate" />
+          <ScalarProperty Name="DueDateFormatted" ColumnName="DueDateFormatted" />
+          <ScalarProperty Name="DueDateStatusColor" ColumnName="DueDateStatusColor" />
+          <ScalarProperty Name="DueDateWithColor" ColumnName="DueDateWithColor" />
+          <ScalarProperty Name="AssignedToID" ColumnName="AssignedToID" />
+          <ScalarProperty Name="AssignedToName" ColumnName="AssignedToName" />
+          <ScalarProperty Name="ProviderID" ColumnName="ProviderID" />
+          <ScalarProperty Name="ProviderName" ColumnName="ProviderName" />
+          <ScalarProperty Name="Batch" ColumnName="Batch" />
+          <ScalarProperty Name="BeneficiaryID" ColumnName="BeneficiaryID" />
+          <ScalarProperty Name="BeneficiaryName" ColumnName="BeneficiaryName" />
+          <ScalarProperty Name="Rule" ColumnName="Rule" />
+          <ScalarProperty Name="RuleAbbreviation" ColumnName="RuleAbbreviation" />
+          <ScalarProperty Name="Decision" ColumnName="Decision" />
+          <ScalarProperty Name="QuantityBilled" ColumnName="QuantityBilled" />
+          <ScalarProperty Name="QuantityApproved" ColumnName="QuantityApproved" />
+          <ScalarProperty Name="BilledAmount" ColumnName="BilledAmount" />
+          <ScalarProperty Name="ApprovedAmount" ColumnName="ApprovedAmount" />
+          <ScalarProperty Name="ValCalculado" ColumnName="ValCalculado" />
+          <ScalarProperty Name="ValCoProcedimento" ColumnName="ValCoProcedimento" />
+          <ScalarProperty Name="ValCalculadoFilme" ColumnName="ValCalculadoFilme" />
+          <ScalarProperty Name="ValCalculadoTotal" ColumnName="ValCalculadoTotal" />
+          <ScalarProperty Name="DenialID" ColumnName="DenialID" />
+          <ScalarProperty Name="Comments" ColumnName="Comments" />
+          <ScalarProperty Name="ClaimDenialCode" ColumnName="ClaimDenialCode" />
+          <ScalarProperty Name="ClaimDenialCodeColor" ColumnName="ClaimDenialCodeColor" />
+          <ScalarProperty Name="ReferralMonth" ColumnName="ReferralMonth" />
+          <ScalarProperty Name="Identifier" ColumnName="Identifier" />
+          <ScalarProperty Name="ClaimType" ColumnName="ClaimType" />
+          <ScalarProperty Name="Treatment" ColumnName="Treatment" />
+          <ScalarProperty Name="HasAttachment" ColumnName="HasAttachment" />
+          <ScalarProperty Name="InformedProcedureCode" ColumnName="InformedProcedureCode" />
+          <ScalarProperty Name="InformedProcedureName" ColumnName="InformedProcedureName" />
+          <ScalarProperty Name="SisAmilProcedureCode" ColumnName="SisAmilProcedureCode" />
+          <ScalarProperty Name="SisAmilProcedureName" ColumnName="SisAmilProcedureName" />
+          <ScalarProperty Name="InitialDenial" ColumnName="InitialDenial" />
+          <ScalarProperty Name="ItemRealizationDate" ColumnName="ItemRealizationDate" />
+          <ScalarProperty Name="PositionTitle" ColumnName="PositionTitle" />
+          <ScalarProperty Name="SavedDenialCode" ColumnName="SavedDenialCode" />
+          <ScalarProperty Name="SavedDenialType" ColumnName="SavedDenialType" />
+          <ScalarProperty Name="JustificationID" ColumnName="JustificationID" />
+          <ScalarProperty Name="ClinicalIndication" ColumnName="ClinicalIndication" />
+          <ScalarProperty Name="response" ColumnName="response" />
+          <ScalarProperty Name="Mode" ColumnName="Mode" />
+          <ScalarProperty Name="CaseNumber" ColumnName="CaseNumber" />
+          <ScalarProperty Name="BilledAmount_ValInformado" ColumnName="BilledAmount_ValInformado" />
+          <ScalarProperty Name="DisputedClaimFlag" ColumnName="DisputedClaimFlag" />
+          <ScalarProperty Name="DisputedClaimFlagColor" ColumnName="DisputedClaimFlagColor" />
+          <ScalarProperty Name="BeneficiaryAge" ColumnName="BeneficiaryAge" />
+          <ScalarProperty Name="LineItemDenial" ColumnName="LineItemDenial" />
+          <ScalarProperty Name="AutoDownAdjustFlag" ColumnName="AutoDownAdjustFlag" />
+          <ScalarProperty Name="DownAdjustMsg" ColumnName="DownAdjustMsg" />
+          <ScalarProperty Name="RuleInstructions" ColumnName="RuleInstructions" />
+          <ScalarProperty Name="SituacaoContaCode" ColumnName="SituacaoContaCode" />
+          <ScalarProperty Name="SituacaoContaDescription" ColumnName="SituacaoContaDescription" />
+          <ScalarProperty Name="SituacaoDisplay" ColumnName="SituacaoDisplay" />
+          <ScalarProperty Name="AssociatedClaims" ColumnName="AssociatedClaims" />
+          <ScalarProperty Name="RemainingClaims" ColumnName="RemainingClaims" />
+          <ScalarProperty Name="AssociatedClaimIDs" ColumnName="AssociatedClaimIDs" />
+          <ScalarProperty Name="RemainingClaimIDs" ColumnName="RemainingClaimIDs" />
+          <ScalarProperty Name="SpecialAssociatedLines" ColumnName="SpecialAssociatedLines" />
+          <ScalarProperty Name="RemainingSpecialAssociatedLines" ColumnName="RemainingSpecialAssociatedLines" />
+          <ScalarProperty Name="SpecialAssociatedIDs" ColumnName="SpecialAssociatedIDs" />
+          <ScalarProperty Name="RemainingSpecialAssociatedIDs" ColumnName="RemainingSpecialAssociatedIDs" />
+          <ScalarProperty Name="AllAssociatedLines" ColumnName="AllAssociatedLines" />
+          <ScalarProperty Name="AllRemainingAssociatedLines" ColumnName="AllRemainingAssociatedLines" />
+          <ScalarProperty Name="AllAssociatedIDs" ColumnName="AllAssociatedIDs" />
+          <ScalarProperty Name="AllRemainingAssociatedIDs" ColumnName="AllRemainingAssociatedIDs" />
+          <ScalarProperty Name="CIDConta" ColumnName="CIDConta" />
+          <ScalarProperty Name="NomeCIDConta" ColumnName="NomeCIDConta" />
+          <ScalarProperty Name="CIDAutorizacao" ColumnName="CIDAutorizacao" />
+          <ScalarProperty Name="NomeCIDAutorizacao" ColumnName="NomeCIDAutorizacao" />
+          <ScalarProperty Name="NextClaimDetailID" ColumnName="NextClaimDetailID" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspCompleteClaimLines" FunctionName="CTV_AmilModel.Store.uspCompleteClaimLines" />
+    <FunctionImportMapping FunctionImportName="uspPreviewClaimLines" FunctionName="CTV_AmilModel.Store.uspPreviewClaimLines">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspPreviewClaimLines_Result">
+          <ScalarProperty Name="ClaimDetailID" ColumnName="ClaimDetailID" />
+          <ScalarProperty Name="LineNumber" ColumnName="LineNumber" />
+          <ScalarProperty Name="DisplaySequence" ColumnName="DisplaySequence" />
+          <ScalarProperty Name="BilledAmount" ColumnName="BilledAmount" />
+          <ScalarProperty Name="ValCalculado" ColumnName="ValCalculado" />
+          <ScalarProperty Name="ValorGlosado" ColumnName="ValorGlosado" />
+          <ScalarProperty Name="ApprovedAmount" ColumnName="ApprovedAmount" />
+          <ScalarProperty Name="QuantityBilled" ColumnName="QuantityBilled" />
+          <ScalarProperty Name="ItemRealizationDate" ColumnName="ItemRealizationDate" />
+          <ScalarProperty Name="Decision" ColumnName="Decision" />
+          <ScalarProperty Name="Comments" ColumnName="Comments" />
+          <ScalarProperty Name="TechnicalDenial" ColumnName="TechnicalDenial" />
+          <ScalarProperty Name="JustificationID" ColumnName="JustificationID" />
+          <ScalarProperty Name="Result" ColumnName="Result" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetDecisionValues" FunctionName="CTV_AmilModel.Store.uspGetDecisionValues">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetDecisionValues_Result">
+          <ScalarProperty Name="selValAprovado" ColumnName="selValAprovado" />
+          <ScalarProperty Name="selValInformado" ColumnName="selValInformado" />
+          <ScalarProperty Name="selValCalculado" ColumnName="selValCalculado" />
+          <ScalarProperty Name="selValCoProcedimento" ColumnName="selValCoProcedimento" />
+          <ScalarProperty Name="selValCalculadoFilme" ColumnName="selValCalculadoFilme" />
+          <ScalarProperty Name="selValCalculadoTotal" ColumnName="selValCalculadoTotal" />
+          <ScalarProperty Name="remValAprovado" ColumnName="remValAprovado" />
+          <ScalarProperty Name="remValInformado" ColumnName="remValInformado" />
+          <ScalarProperty Name="remValCalculado" ColumnName="remValCalculado" />
+          <ScalarProperty Name="remValCoProcedimento" ColumnName="remValCoProcedimento" />
+          <ScalarProperty Name="remValCalculadoFilme" ColumnName="remValCalculadoFilme" />
+          <ScalarProperty Name="remValCalculadoTotal" ColumnName="remValCalculadoTotal" />
+          <ScalarProperty Name="allValAprovado" ColumnName="allValAprovado" />
+          <ScalarProperty Name="allValInformado" ColumnName="allValInformado" />
+          <ScalarProperty Name="allValCalculado" ColumnName="allValCalculado" />
+          <ScalarProperty Name="allValCoProcedimento" ColumnName="allValCoProcedimento" />
+          <ScalarProperty Name="allValCalculadoFilme" ColumnName="allValCalculadoFilme" />
+          <ScalarProperty Name="allValCalculadoTotal" ColumnName="allValCalculadoTotal" />
+          <ScalarProperty Name="isedeligible" ColumnName="isedeligible" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspCheckForCodGlosaItem" FunctionName="CTV_AmilModel.Store.uspCheckForCodGlosaItem" />
+    <FunctionImportMapping FunctionImportName="uspGetAssociatedProcedures" FunctionName="CTV_AmilModel.Store.uspGetAssociatedProcedures">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetAssociatedProcedures_Result">
+          <ScalarProperty Name="ClaimHeaderID" ColumnName="ClaimHeaderID" />
+          <ScalarProperty Name="GuideNumber" ColumnName="GuideNumber" />
+          <ScalarProperty Name="ClaimDetailID" ColumnName="ClaimDetailID" />
+          <ScalarProperty Name="AccountNumber" ColumnName="AccountNumber" />
+          <ScalarProperty Name="LineNumber" ColumnName="LineNumber" />
+          <ScalarProperty Name="Status" ColumnName="Status" />
+          <ScalarProperty Name="Decision" ColumnName="Decision" />
+          <ScalarProperty Name="QuantityBilled" ColumnName="QuantityBilled" />
+          <ScalarProperty Name="QuantityApproved" ColumnName="QuantityApproved" />
+          <ScalarProperty Name="BilledAmount" ColumnName="BilledAmount" />
+          <ScalarProperty Name="ApprovedAmount" ColumnName="ApprovedAmount" />
+          <ScalarProperty Name="ValCalculado" ColumnName="ValCalculado" />
+          <ScalarProperty Name="DenialCode" ColumnName="DenialCode" />
+          <ScalarProperty Name="DenialID" ColumnName="DenialID" />
+          <ScalarProperty Name="Comments" ColumnName="Comments" />
+          <ScalarProperty Name="InformedProcedureCode" ColumnName="InformedProcedureCode" />
+          <ScalarProperty Name="InformedProcedureName" ColumnName="InformedProcedureName" />
+          <ScalarProperty Name="SisAmilProcedureCode" ColumnName="SisAmilProcedureCode" />
+          <ScalarProperty Name="SisAmilProcedureName" ColumnName="SisAmilProcedureName" />
+          <ScalarProperty Name="InitialDenial" ColumnName="InitialDenial" />
+          <ScalarProperty Name="ItemRealizationDate" ColumnName="ItemRealizationDate" />
+          <ScalarProperty Name="PositionTitle" ColumnName="PositionTitle" />
+          <ScalarProperty Name="SavedDenialCode" ColumnName="SavedDenialCode" />
+          <ScalarProperty Name="SavedDenialType" ColumnName="SavedDenialType" />
+          <ScalarProperty Name="JustificationID" ColumnName="JustificationID" />
+          <ScalarProperty Name="ClinicalIndication" ColumnName="ClinicalIndication" />
+          <ScalarProperty Name="Rule" ColumnName="Rule" />
+          <ScalarProperty Name="RuleAbbreviation" ColumnName="RuleAbbreviation" />
+          <ScalarProperty Name="response" ColumnName="response" />
+          <ScalarProperty Name="CTV" ColumnName="CTV" />
+          <ScalarProperty Name="GECode" ColumnName="GECode" />
+          <ScalarProperty Name="CodGlosaContaIcon" ColumnName="CodGlosaContaIcon" />
+          <ScalarProperty Name="IsAutoDenial" ColumnName="IsAutoDenial" />
+          <ScalarProperty Name="IsAutoDenialHTML" ColumnName="IsAutoDenialHTML" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetUserBatchHeaderInventory" FunctionName="CTV_AmilModel.Store.uspGetUserBatchHeaderInventory">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetUserBatchHeaderInventory_Result">
+          <ScalarProperty Name="AccountNumber" ColumnName="AccountNumber" />
+          <ScalarProperty Name="ClaimHeaderID" ColumnName="ClaimHeaderID" />
+          <ScalarProperty Name="ClaimLines" ColumnName="ClaimLines" />
+          <ScalarProperty Name="Position" ColumnName="Position" />
+          <ScalarProperty Name="ClaimNumber" ColumnName="ClaimNumber" />
+          <ScalarProperty Name="DueDate" ColumnName="DueDate" />
+          <ScalarProperty Name="DueDateFormattedUS" ColumnName="DueDateFormattedUS" />
+          <ScalarProperty Name="DueDateFormattedCulture" ColumnName="DueDateFormattedCulture" />
+          <ScalarProperty Name="DueDateStatusColor" ColumnName="DueDateStatusColor" />
+          <ScalarProperty Name="AssignedTo" ColumnName="AssignedTo" />
+          <ScalarProperty Name="AssignedToID" ColumnName="AssignedToID" />
+          <ScalarProperty Name="ProviderID" ColumnName="ProviderID" />
+          <ScalarProperty Name="ProviderName" ColumnName="ProviderName" />
+          <ScalarProperty Name="Batch" ColumnName="Batch" />
+          <ScalarProperty Name="BeneficiaryID" ColumnName="BeneficiaryID" />
+          <ScalarProperty Name="BeneficiaryName" ColumnName="BeneficiaryName" />
+          <ScalarProperty Name="RuleAbbreviation" ColumnName="RuleAbbreviation" />
+          <ScalarProperty Name="Rule" ColumnName="Rule" />
+          <ScalarProperty Name="BilledAmount" ColumnName="BilledAmount" />
+          <ScalarProperty Name="ApprovedAmount" ColumnName="ApprovedAmount" />
+          <ScalarProperty Name="ClaimDenialCode" ColumnName="ClaimDenialCode" />
+          <ScalarProperty Name="ReferralMonth" ColumnName="ReferralMonth" />
+          <ScalarProperty Name="Identifier" ColumnName="Identifier" />
+          <ScalarProperty Name="ClaimType" ColumnName="ClaimType" />
+          <ScalarProperty Name="Treatment" ColumnName="Treatment" />
+          <ScalarProperty Name="HasAttachment" ColumnName="HasAttachment" />
+          <ScalarProperty Name="DateOfService" ColumnName="DateOfService" />
+          <ScalarProperty Name="AssociatesCount" ColumnName="AssociatesCount" />
+          <ScalarProperty Name="HasAssociates" ColumnName="HasAssociates" />
+          <ScalarProperty Name="CaseNumber" ColumnName="CaseNumber" />
+          <ScalarProperty Name="GuideNumber" ColumnName="GuideNumber" />
+          <ScalarProperty Name="RuleID" ColumnName="RuleID" />
+          <ScalarProperty Name="AutoDownAdjustFlag" ColumnName="AutoDownAdjustFlag" />
+          <ScalarProperty Name="NextClaimDetailID" ColumnName="NextClaimDetailID" />
+          <ScalarProperty Name="NextClaimDetailLineStatus" ColumnName="NextClaimDetailLineStatus" />
+          <ScalarProperty Name="IncompleteClaimLines" ColumnName="IncompleteClaimLines" />
+          <ScalarProperty Name="PlanID" ColumnName="PlanID" />
+          <ScalarProperty Name="SpecialAssociatedLines" ColumnName="SpecialAssociatedLines" />
+          <ScalarProperty Name="SituacaoConta" ColumnName="SituacaoConta" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+    <FunctionImportMapping FunctionImportName="uspGetRules" FunctionName="CTV_AmilModel.Store.uspGetRules">
+      <ResultMapping>
+        <ComplexTypeMapping TypeName="CTV_AmilModel.uspGetRules_Result">
+          <ScalarProperty Name="ClaimRuleID" ColumnName="ClaimRuleID" />
+          <ScalarProperty Name="ClaimRuleDescription" ColumnName="ClaimRuleDescription" />
+          <ScalarProperty Name="Abbreviation" ColumnName="Abbreviation" />
+          <ScalarProperty Name="ClaimRuleName" ColumnName="ClaimRuleName" />
+          <ScalarProperty Name="IsActive" ColumnName="IsActive" />
+          <ScalarProperty Name="IsActiveHTML" ColumnName="IsActiveHTML" />
+          <ScalarProperty Name="IsActiveYN" ColumnName="IsActiveYN" />
+          <ScalarProperty Name="AddBy" ColumnName="AddBy" />
+          <ScalarProperty Name="AddDate" ColumnName="AddDate" />
+          <ScalarProperty Name="ChangeBy" ColumnName="ChangeBy" />
+          <ScalarProperty Name="ChangeDate" ColumnName="ChangeDate" />
+          <ScalarProperty Name="ChangeByName" ColumnName="ChangeByName" />
+          <ScalarProperty Name="LoginName" ColumnName="LoginName" />
+          <ScalarProperty Name="FirstInitialLast" ColumnName="FirstInitialLast" />
+          <ScalarProperty Name="SortORder" ColumnName="SortORder" />
+          <ScalarProperty Name="IsAutoDenial" ColumnName="IsAutoDenial" />
+          <ScalarProperty Name="IsAutoDenialHTML" ColumnName="IsAutoDenialHTML" />
+          <ScalarProperty Name="IsAutoDenialYN" ColumnName="IsAutoDenialYN" />
+          <ScalarProperty Name="RuleSourceID" ColumnName="RuleSourceID" />
+          <ScalarProperty Name="IsInUI" ColumnName="IsInUI" />
+          <ScalarProperty Name="IsRobotEligible" ColumnName="IsRobotEligible" />
+          <ScalarProperty Name="IsRobotEligibleHTML" ColumnName="IsRobotEligibleHTML" />
+          <ScalarProperty Name="IsRobotEligibleYN" ColumnName="IsRobotEligibleYN" />
+          <ScalarProperty Name="Instructions" ColumnName="Instructions" />
+          <ScalarProperty Name="HasInstructions" ColumnName="HasInstructions" />
+          <ScalarProperty Name="HasInstructionsYN" ColumnName="HasInstructionsYN" />
+          <ScalarProperty Name="ExcludedProviders" ColumnName="ExcludedProviders" />
+          <ScalarProperty Name="IncludedProviders" ColumnName="IncludedProviders" />
+        </ComplexTypeMapping>
+      </ResultMapping>
+    </FunctionImportMapping>
+  </EntityContainerMapping>
+</Mapping>
